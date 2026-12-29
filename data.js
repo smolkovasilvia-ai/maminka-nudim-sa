@@ -279,10 +279,12 @@ listy:{w:"Kopu nahrabte vy, nie hotovú z ulice. Môže v nej byť sklo, palica 
 for(const x of [...DB,...SEASON]){const o=OPRAVY[x.id];if(!o)continue;if(o.bez)x.p=x.p.filter(k=>!o.bez.split(" ").includes(k));for(const k of ["w","r","a","od"])if(o[k])x[k]=o[k]}
 /* upozornenie podľa miesta, pripojí sa ku každej hre */
 const MIESTO_POZOR={kupanie:VODA,more:"Pri mori majte dieťa stále na očiach, malé na dosah ruky. Chráňte ho pred slnkom.",auto:"Vodič sa hrá len hlasom a stále sleduje cestu. Dotykové hry sú pre toho, kto sedí vedľa dieťaťa."};
+/* vyradené hry: nikde sa neponúkajú, no staré spomienky v denníku ostanú */
+for(const x of [...DB,...SEASON])if(["satka","zamrznute"].includes(x.id)){x.zrus=1;x.p=[]}
 
 const MONTH=new Date().getMonth()+1;
 const SEASON_NAME={12:"Advent a Vianoce",1:"Zima",2:"Zima",3:"Jar a Veľká noc",4:"Jar a Veľká noc",5:"Jar",6:"Leto",7:"Leto",8:"Leto",9:"Jeseň",10:"Jeseň",11:"Jeseň"};
-const INSEASON=SEASON.filter(x=>x.s.includes(MONTH));
+const INSEASON=SEASON.filter(x=>x.s.includes(MONTH)&&!x.zrus);
 INSEASON.forEach(x=>x.sez=1);
 const POOL=[...DB,...INSEASON];
 const ALL=[...DB,...SEASON];

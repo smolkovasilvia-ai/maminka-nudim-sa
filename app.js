@@ -319,7 +319,7 @@ async function renderDiary(){
     if($("dn"))mountNudi($("dn"),store.wear);
     for(const i of el.querySelectorAll("[data-ph]")){try{const s=await foto.get(i.dataset.ph);if(seq!==dSeq)return;if(s)i.src=s;else i.remove()}catch(e){i.remove()}}
   }else{
-    const fav=dTab==="fav",L=(fav?store.fav:Object.keys(store.hidden)).filter(id=>byId[id]);
+    const fav=dTab==="fav",L=(fav?store.fav:Object.keys(store.hidden)).filter(id=>byId[id]&&!byId[id].zrus);
     el.innerHTML=L.length?L.map(id=>`<article class="mem">${ill(byId[id])}<div><b>${byId[id].n}</b>${fav?tags(byId[id])+`<button type="button" class="link" data-again="${id}">Zahrať</button> <button type="button" class="link" data-unfav="${id}">Odobrať</button>`:`<small>${store.hidden[id]==="known"?"Už poznáme":"Nebaví nás"}</small><button type="button" class="link" data-unhide="${id}">Vrátiť medzi nápady</button>`}</div></article>`).join(""):`<p class="empty">${fav?"Pri hre ťuknite na srdiečko a nájdete ju tu.":"Nemáte skryté žiadne hry."}</p>`;
   }
 }
