@@ -402,6 +402,12 @@ function openPouk(x){
   };
   $("tkz").onclick=()=>{if(x.used){x.used=0;save();sfx.pop();openPouk(x)}else closeOver()};
 }
+/* rozlúčka: hru možno kedykoľvek ukončiť, body ostávajú */
+function koncime(el,B,dalej,navyse=""){
+  const spat=overBack;overBack=null;el.className="stage";const b=B.mam();sfx.magic();
+  el.innerHTML=`<div class="gn" id="gk0"></div><p class="big">Pekne ste si zahrali!</p>${navyse}<p class="ktip">${b?"Body vám ostávajú, nabudúce pokračujete:":"Nabudúce získate prvý bod."}</p>${B.cesta()}<button type="button" class="cta" id="ke">Koniec</button><button type="button" class="act" id="kn2">Predsa ešte hráme</button>`;
+  mountNudi($("gk0"),store.wear);mood($("gk0"),"dance",1800);$("ke").onclick=closeOver;$("kn2").onclick=()=>{overBack=spat;dalej()};
+}
 /* spoločné body jednej hry; rozohratá hra sa dá dokončiť aj neskôr */
 function bodovanie(el,win,h){
   if(!store.klas)store.klas={};
@@ -427,11 +433,11 @@ function bodovanie(el,win,h){
     const koniec=()=>win("Zvládli ste všetkých 15! Ste majstri: "+h.n);
     if(o){sfx.win();confetti()}else{sfx.magic();spark(innerWidth/2,innerHeight*.35,14)}
     const zobraz=()=>{const x=store.klas[h.k];store.klas[h.k]=b;const c=cesta();store.klas[h.k]=x;return c};
-    el.innerHTML=`${nadpis}<p class="kplus">+1 bod</p>${zobraz()}<button type="button" class="cta" id="kd">${o?"Otvoriť odmenu!":"Ďalšie kolo"}</button>`;
+    el.classList.remove("sibs");el.innerHTML=`${nadpis}<p class="kplus">+1 bod</p>${zobraz()}<button type="button" class="cta" id="kd">${o?"Otvoriť odmenu!":"Ďalšie kolo"}</button>${o?"":'<button type="button" class="act" id="kz">Stačilo, končíme</button>'}`;if(!o)$("kz").onclick=()=>koncime(el,R,dalej);
     if(b>=15){store.klasN=store.klasN||{};store.klasN[h.k]=(store.klasN[h.k]||0)+1;save()}
     $("kd").onclick=()=>o?poklad(b,b===15?koniec:dalej):dalej();
   };
-  return {bod,cesta,mam};
+  const R={bod,cesta,mam};return R;
 }
 /* kto je na rade: deti a dospelí sa striedajú */
 const hraci=()=>{const d=st.kidSel.length?names():store.kids.map(menoD),a=Array.isArray(store.adults)&&store.adults.length?store.adults:["Rodič"],D=d.length?d:["Dieťa"],o=[];for(let i=0;i<Math.max(D.length,a.length);i++){if(a[i])o.push(a[i]);if(D[i])o.push(D[i])}return o.map(n=>n==="Rodič"||n==="Dieťa"?n.toLowerCase():n)};
