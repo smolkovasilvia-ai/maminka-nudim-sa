@@ -34,7 +34,7 @@ function naradie(x){
   const c=NARADIE[x.id];if(!c)return ()=>{};
   const up=c.t==="up",board=(c.p&&!c.solo)||c.z,box=$("tool");
   let run=0,from=0,acc=0,set=up?0:c.t*1000,wait=0,edit=false,rang=false;
-  const kids=st.kidSel.length?names():store.kids.map(k=>k.name);
+  const kids=st.kidSel.length?names():store.kids.map(menoD);
   if(!Array.isArray(store.adults))store.adults=["Rodič"];
   const P=c.solo?[{n:"Spolu",v:0,z:[]}]:[...(kids.length?kids:["Dieťa"]).map(n=>({n,v:0,z:[]})),...store.adults.map(n=>({n,v:0,z:[],ad:1}))];
   const now=()=>acc+(run?Date.now()-from:0);

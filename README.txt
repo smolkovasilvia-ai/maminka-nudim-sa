@@ -1,4 +1,4 @@
-MAMI, NUDÍM SA (verzia 33)
+MAMI, NUDÍM SA (verzia 34)
 
 Appka: https://smolkovasilvia-ai.github.io/maminka-nudim-sa/
 
@@ -13,8 +13,8 @@ lame.min.js  prevod do MP3 (lamejs 1.2.1, licencia LGPL, lame-LICENSE.txt; súbo
 klasiky.js   overené klasiky, hry hrané v mobile
 naradie.js   stopky, minútka a body v hrách
 svety.js     čarovné vajíčka, nálepky a svety
-app.js       výber nápadov, karty, koleso, režim hry, denník
-sw.js        fungovanie bez internetu; pri každej zmene zvýšte číslo v CACHE
+app.js       výber nápadov, karty, koleso, režim hry, denník, menu, nastavenia a záloha
+sw.js        fungovanie bez internetu; pri každej zmene zvýšte číslo v CACHE, v app.js (VERZIA) a tu hore
 fonts/       písma Baloo 2 a Nunito (licencia SIL Open Font License)
 fresh-start.html  záchranná stránka, ak mobil ukazuje starú verziu
 

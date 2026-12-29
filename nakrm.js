@@ -83,7 +83,7 @@ HRY.unshift({k:"nakrm",n:"Nakŕm Nudiho",v:"od 3 rokov",c:"#ff9f8e",e:"🍽️",
     if($("gk"))$("gk").onclick=()=>{if(!stoj&&tan.length)podaj()};
     nova();
   };
-  const deti=store.kids.map(k=>[k.name,k.age<5?0:k.age<8?1:2]);
+  const deti=store.kids.map(k=>[menoD(k),k.age<5?0:k.age<8?1:2]);
   el.innerHTML=`<p class="big">Nudi je hladný!</p><div class="plev">${JEDALEN.map((U,i)=>{const d=deti.filter(x=>x[1]===i).map(x=>esc(x[0])).join(", ");return `<button type="button" data-l="${i}" class="${d?"moj":""}"><b>${U.n}</b><span>${U.p}</span><small>Od ${U.vek} rokov, ${i?`najviac ${U.h+1}`:1} ⭐</small>${d?`<br><small class="kto">${d}</small>`:""}</button>`}).join("")}</div>`;
   el.querySelector(".plev").onclick=e=>{const b=e.target.closest("[data-l]");if(b){ac();hraj(+b.dataset.l)}};
   return()=>{T.forEach(clearTimeout);clearInterval(iv);el.classList.remove("jed")};

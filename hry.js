@@ -62,7 +62,7 @@ const HRY=[
     };
     uloha();t=setInterval(add,U.i);add();add();
   };
-  const deti=store.kids.map(k=>[k.name,k.age<3?0:k.age<6?1:k.age<9?2:3]);
+  const deti=store.kids.map(k=>[menoD(k),k.age<3?0:k.age<6?1:k.age<9?2:3]);
   el.innerHTML=`<p class="big">Čo budeme praskať?</p><div class="plev">${BUBL.map((U,i)=>{const d=deti.filter(x=>x[1]===i).map(x=>esc(x[0])).join(", ");return `<button type="button" data-l="${i}" class="${d?"moj":""}"><b>${U.n}</b><span>${U.p}, ${i?`najviac ${i+2}`:1} ⭐</span>${d?`<small class="kto">${d}</small>`:""}</button>`}).join("")}</div>`;
   el.querySelector(".plev").onclick=e=>{const b=e.target.closest("[data-l]");if(b){ac();hraj(+b.dataset.l)}};
   return()=>{clearInterval(t);el.classList.remove("sea")};
