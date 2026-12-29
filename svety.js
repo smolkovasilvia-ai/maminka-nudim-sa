@@ -179,11 +179,9 @@ function openWorld(w,fresh){
 function farby(){const cs=SVETY.filter(w=>w.col&&maOdmenu(w));return cs.length?[["","Tyrkysový Nudi","#6fdcc6"],...cs.map(w=>[w.col,w.cn,w.col==="duhovy"?"conic-gradient(#ff6f7d,#ffe45e,#6fd98a,#5cb8ff,#a77bff,#ff6f7d)":LIDS[w.col][0]])].map(c=>`<button type="button" data-col="${c[0]}" aria-pressed="${(store.color||"")===c[0]}" aria-label="${c[1]}" style="background:${c[2]}"></button>`).join(""):"";}
 function renderMagic(){
   const h=new Date().getHours();document.querySelector("#kidsv .world").classList.toggle("night",h>=19||h<6);
-  const cur=SVETY.find(w=>!cely(w))||SVETY[store.eggs%SVETY.length],e=store.eggs,nz=matt().length,nt=matt().filter(x=>store.trb[x.id]).length,NZ=vsetky().length;
+  const nz=matt().length,nt=matt().filter(x=>store.trb[x.id]).length,NZ=vsetky().length;
   $("zbier").textContent=`Nálepky ${nz} z ${NZ}`+(nt?`, trblietavé ${nt} z ${NZ}.`:".");
-  $("eggs").innerHTML=
-    `<button type="button" id="eggGo" class="${e?"ready":""}" ${e?"":"disabled"}>${eggSVG(cur,0,e%6)}${e?`<i>${e}</i>`:""}</button><div class="eggt"><b>${e?(e===1?"Čaká na teba vajíčko!":`${e<5?"Čakajú":"Čaká"} na teba ${e} ${e<5?"vajíčka":"vajíčok"}!`):"Kde je ďalšie vajíčko?"}</b><span>${e?"Ťukni a pozri, čo sa vyliahne.":"Dohraj hru. Za hru naozaj dostaneš hneď tri!"}</span></div>`;
-  if($("eggGo"))$("eggGo").onclick=openEgg;
+  $("eggs").innerHTML=eggBtn(0);
   let prev=true;
   $("worlds").innerHTML=SVETY.map((w,i)=>{const n=have(w),open=prev||n>0;prev=maOdmenu(w)||i<2;return `<button type="button" data-wk="${w.k}" ${open?"":"disabled"} class="${cely(w)?"full":""}"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${w.bg("t_"+w.k)}</svg><span class="minis">${w.st.map((s,j)=>store.got[w.k+j]?`<span>${s[0]}</span>`:"").join("")}</span><b>${open?w.n:"Tajný svet"}</b><small>${open?n+" z "+CELY+(n>=ODM?" 🎁":"")+(w.st.some((_,j)=>store.trb[w.k+j])?" ✨"+w.st.filter((_,j)=>store.trb[w.k+j]).length:""):"Čoskoro sa otvorí"}</small></button>`}).join("");
 }

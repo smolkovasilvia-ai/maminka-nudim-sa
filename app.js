@@ -1,5 +1,5 @@
 /* číslo verzie: rovnaké ako v sw.js a README.txt */
-const VERZIA=34;
+const VERZIA=35;
 /* ---------- Uložené údaje ---------- */
 const LS="mamiNudimSa.v1";
 let store={fav:[],liked:{},last:null,hidden:{},kids:[],diary:[],games:{},stars:0,seen:{},wear:"",sound:true,eggs:null,got:{},pos:{},day:{},color:"",wheel:[]};
@@ -11,8 +11,9 @@ snd.on=store.sound!==false;
 if(typeof store.eggs!=="number"){store.eggs=0;addEggs(Math.max(1,Math.min(store.stars||0,8)))}
 
 poukStart();
-const st={ages:[],place:"doma",time:null,mood:null,have:[],quiet:null,kidSel:[]};
+const st={ages:[],place:"doma",time:null,mood:null,have:[],quiet:null,parent:null,kidSel:[]};
 if(store.last)for(const k of Object.keys(st))if(store.last[k]!=null)st[k]=store.last[k];
+if(!["spolu","samo"].includes(st.parent))st.parent=null;
 if(st.place==="kaviaren")st.place="restauracia";
 if(!PLACES.some(p=>p.k===st.place))st.place="doma";
 st.kidSel=st.kidSel.filter(id=>store.kids.some(k=>k.id===id));
@@ -89,7 +90,8 @@ function renderHome(){
   const base=["doma","vonku","auto","energia","restauracia","spanie"];if(!base.includes(st.place))base[5]=st.place;
   const ps=allPlaces?PLACES:base.map(k=>PLACES.find(p=>p.k===k));
   $("places").innerHTML=ps.map(p=>`<button type="button" data-p="${p.k}" aria-pressed="${st.place===p.k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p.i}</svg>${p.k==="energia"?"Vybiť energiu":p.n}</button>`).join("")+`<button type="button" class="moreP" id="moreP">${allPlaces?"Menej miest":"Ďalšie miesta"}</button>`;
-  document.querySelectorAll("[data-f]").forEach(el=>{const f=el.dataset.f;el.innerHTML=F[f].map(([v,l])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${f==="have"?st.have.includes(v):st[f]===v}">${l}</button>`).join("")});
+  document.querySelectorAll("#more [data-f]").forEach(el=>{const f=el.dataset.f;el.innerHTML=F[f].map(([v,l])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${f==="have"?st.have.includes(v):st[f]===v}">${l}</button>`).join("")});
+  $("ako").innerHTML=F.parent.map(([v,l,s])=>`<button type="button" data-v="${v}" aria-pressed="${(st.parent||"")===v}"><b>${l}</b><small>${s}</small></button>`).join("");
   const fn=[st.time,st.mood,st.quiet].filter(Boolean).length+(st.have.length?1:0);
   $("more").firstElementChild.textContent="Spresniť výber"+(fn?` (${fn})`:"");
   const se=INSEASON.filter(x=>!store.hidden[x.id]&&(!st.ages.length||st.ages.some(a=>x.a.includes(a))));
@@ -116,6 +118,7 @@ $("more").addEventListener("click",e=>{
   if(f==="have"){if(v==="nic")st.have=st.have.includes("nic")?[]:["nic"];else{st.have=st.have.filter(x=>x!=="nic");st.have=st.have.includes(v)?st.have.filter(x=>x!==v):[...st.have,v]}}else st[f]=st[f]===v?null:v;
   renderHome();persist();
 });
+$("ako").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.parent=b.dataset.v||null;sfx.tap();renderHome();persist();$("ako").querySelector("[aria-pressed=true]").focus({preventScroll:true})});
 $("season").addEventListener("click",e=>{const b=e.target.closest("[data-sez]");if(b)openDeck([byId[b.dataset.sez],...shuffle(INSEASON.filter(x=>x.id!==b.dataset.sez&&!store.hidden[x.id]))],"")});
 function needAge(){
   dopisane();
@@ -124,7 +127,7 @@ function needAge(){
   $(store.kids.length?"preKoho":"deti").scrollIntoView({behavior:calmMotion()?"auto":"smooth",block:"center"});return true;
 }
 $("go").addEventListener("click",()=>{if(needAge())return;ac();const r=pick({});openDeck(r.list,r.note)});
-function desatMin(){if(needAge())return;const r=pick({solo:true});openDeck(r.list,r.note||"Dieťa sa zabaví samo, vy buďte v dosluchu.")}
+
 
 /* ---------- Výber nápadov ---------- */
 const HOMEP=["doma","energia","chore","navsteva","spanie","kupanie"];
@@ -143,14 +146,17 @@ function pick(o){
   const base=POOL.filter(x=>!store.hidden[x.id]&&x.p.includes(st.place)),notes=[];
   let c=base.filter(x=>st.ages.every(a=>x.a.includes(a)));
   if(c.length<3&&st.ages.length>1){c=base.filter(x=>st.ages.some(a=>x.a.includes(a)));notes.push("Spoločných hier je tu málo, pridali sme aj hry pre jedno z detí.")}
-  if(o.solo){
-    let q=c.filter(x=>x.r==="samo");
-    if(q.length<3){q=POOL.filter(x=>!store.hidden[x.id]&&x.r==="samo"&&x.p.includes(st.place)&&st.ages.some(a=>x.a.includes(a)))}
-    if(st.ages.includes(0)&&st.ages.length===1){notes.push("Bábätko potrebuje vašu blízkosť stále, preto sú tu pokojné hry, pri ktorých si aj vy oddýchnete.");const k=c.filter(x=>x.m==="calm"||x.r==="samo");if(k.length)c=k}
-    else if(q.length){c=q;if(st.ages.includes(1))notes.push("Batoľa sa pri týchto hrách zabaví popri vás. Majte ho stále na očiach.")}else notes.push("Na tomto mieste nemáme hry, ktoré dieťa zvládne samo. Tu sú tie spoločné.");
-  }
   if(st.quiet){const q=c.filter(x=>x.q);if(q.length)c=q}
-  return {list:c.map(x=>({x,s:score(x)})).sort((a,b)=>b.s-a.s).map(o=>o.x),note:notes.join(" ")};
+  /* spolu alebo samo: vhodné hry idú prvé; ak ich je málo, za nimi sú ostatné. Koleso ide zo všetkých. */
+  let prve=()=>0;
+  if(st.parent&&!o.vsetky){
+    const samo=st.parent==="samo",baby=samo&&st.ages.includes(0),len=baby&&st.ages.length===1,q=c.filter(x=>len?x.m==="calm"||x.r==="samo":x.r===st.parent);
+    if(baby)notes.push(len?"Bábätko potrebuje vašu blízkosť stále, preto sú tu pokojné hry, pri ktorých si aj vy oddýchnete.":"Bábätko potrebuje vašu blízkosť stále, aj keď sa staršie dieťa hrá samo.");
+    if(q.length>=3)c=q;
+    else{prve=x=>q.includes(x)?0:1;if(!len&&c.length>q.length)notes.push(samo?(q.length?"Hier, ktoré tu dieťa zvládne samo, je málo. Za nimi sú aj spoločné.":"Na tomto mieste nemáme hry, ktoré dieťa zvládne samo. Tu sú tie spoločné."):(q.length?"Spoločných hier je tu málo. Za nimi sú aj tie, ktoré dieťa zvládne samo.":"Na tomto mieste nemáme spoločné hry. Tu sú tie, ktoré dieťa zvládne samo."))}
+    if(samo&&q.length>=3&&!baby)notes.push(st.ages.includes(1)?"Batoľa sa pri hrách zabaví popri vás. Majte ho stále na očiach.":"Dieťa sa zabaví samo, vy buďte v dosluchu.");
+  }
+  return {list:c.map(x=>({x,p:prve(x),s:score(x)})).sort((a,b)=>a.p-b.p||b.s-a.s).map(o=>o.x),note:notes.join(" ")};
 }
 /* starší text rozdelí na kroky po vetách, vety v úvodzovkách drží pokope */
 function steps(x){
@@ -221,7 +227,7 @@ function shareText(t){
 const wheelOut=id=>{if(!store.wheel.includes(id))store.wheel.push(id)};
 function openWheel(){
   overBack=null;
-  let list=st.ages.length?pick({}).list:shuffle(POOL.filter(x=>x.p.includes(st.place)&&x.a.includes(2)&&!store.hidden[x.id]));
+  let list=st.ages.length?pick({vsetky:true}).list:shuffle(POOL.filter(x=>x.p.includes(st.place)&&x.a.includes(2)&&!store.hidden[x.id]));
   if(!list.length){toast("Tu nemáme čo losovať. Skúste iné miesto.");return}
   /* vytočené a dohraté hry sa nevrátia, kým sa neminú všetky ostatné */
   const full=list;let left=full.filter(x=>!store.wheel.includes(x.id));
@@ -286,9 +292,9 @@ function addStars(n){
 }
 function finish(x){
   const id=Date.now().toString(36)+rnd(1e6).toString(36),entry={id,aid:x.id,ts:Date.now(),who:joinA(mena()),place:st.place,r:0,note:"",ph:false};
-  const first=!store.diary.some(d=>d.ts>(store.od||0)&&THEME_OF[d.aid]===THEME_OF[x.id]);store.diary.unshift(entry);wheelOut(x.id);const o=addStars(2),eg=addEggs(3);save();
+  store.diary.unshift(entry);wheelOut(x.id);const o=addStars(2),eg=addEggs(3);save();
   overBack=null;
-  openOver("done",`<div class="gn" id="fn" data-base="happy"></div><h2 class="big">Hurá, dohrali ste!</h2><p class="plus">+2 hviezdy${first?" a nový odznak":""}</p>${eggBtn(eg)}${unlock(o)}
+  openOver("done",`<div class="gn" id="fn" data-base="happy"></div><h2 class="big">Hurá, dohrali ste!</h2><p class="plus">+2 hviezdy</p>${novyOdz(pocetNaozaj(kdeOdz(st.place)))}${eggBtn(eg)}${unlock(o)}
   <h3>Ako to dieťa bavilo?</h3><div class="react"><button type="button" data-r="3">Super!</button><button type="button" data-r="2">Dobré</button><button type="button" data-r="1">Nič moc</button></div>
   <label class="fl">Spomienka<input id="fNote" maxlength="140" placeholder="Čo vás rozosmialo?" autocomplete="off"></label>
   <label class="act file">Pridať fotku<input type="file" id="fPh" accept="image/*"></label><p class="hint" id="fMsg">Fotka ostane len v tomto zariadení.</p>
@@ -301,7 +307,7 @@ function finish(x){
 }
 const eggText=e=>e===1?"Čaká na teba ešte 1 vajíčko!":e<5?`Čakajú na teba ešte ${e} vajíčka!`:`Čaká na teba ešte ${e} vajíčok!`;
 const eggBtn=n=>store.eggs?`<button type="button" class="eggw" data-egg>${eggSVG(SVETY.find(w=>!cely(w))||SVETY[store.eggs%SVETY.length],0,store.eggs%6)}<b>${n>1?"Máš tri nové čarovné vajíčka!":n?"Máš čarovné vajíčko!":eggText(store.eggs)}<small>Ťukni a otvor</small></b></button>`:"";
-for(const k of["overB","homeEgg"])$(k).addEventListener("click",e=>{if(e.target.closest("[data-egg]"))openEgg()});
+for(const k of["overB","homeEgg","eggs"])$(k).addEventListener("click",e=>{if(e.target.closest("[data-egg]"))openEgg()});
 const unlock=o=>o?`<div class="unl"><b>Nové oblečenie: ${o.n}</b><button type="button" class="act on" id="uW">Obliecť Nudiho</button></div>`:"";
 function bindUnlock(o,el){if(o)$("uW").onclick=()=>{if(!naSebe(store.wear).includes(o))store.wear=oblec(store.wear,o.k);save();mountNudi(el,store.wear);mood(el,"jump",700);sfx.giggle();$("uW").textContent="Oblečené!"}}
 function shrink(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.8))};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u})}
@@ -314,6 +320,21 @@ let kidT=0;
 function sleepyLater(){clearTimeout(kidT);kidT=setTimeout(()=>{if(!$("kidsv").hidden&&$("over").hidden){mood($("kidNudi"),"sleepy");$("kidHello").textContent="Zzz… zobuď ma!"}},16000)}
 /* diamant: 0 bronzový, 1 strieborný, 2 zlatý; nezískaný je len obrys */
 const diam=(i,ok)=>{const c=[["#d08a4e","#f0b985","#a3622b"],["#b4c0d3","#eef3fa","#8492ab"],["#ffc21a","#ffe98a","#d99400"]][i];return `<svg viewBox="0 0 24 22" aria-hidden="true" class="${ok?"ok":""}">${ok?`<path d="M6 1h12l5 7-11 13L1 8z" fill="${c[0]}"/><path d="M6 1l2 7h8l2-7zM8 8l4 13 4-13z" fill="${c[1]}"/>`:""}<path d="M6 1h12l5 7-11 13L1 8zM1 8h22" fill="none" stroke="${ok?c[2]:"currentColor"}" stroke-width="1.5" stroke-linejoin="round"/></svg>`};
+/* odznaky: jeden za každú hru v mobile (berú sa zo zoznamov HRY a KLASIKY) a tri za hry naozaj podľa miesta */
+const ODZ=[3,10,20],KOVY=["bronz","striebro","zlato"],KOVA=["Bronzový","Strieborný","Zlatý"];
+const NAOZAJ=[{k:"doma",n:"Hry doma",e:"🏠",c:"#ffd9a0",kde:"doma",m:"doma"},{k:"vonku",n:"Hry vonku",e:"🌳",c:"#bfe8a8",kde:"vonku",m:"vonku",p:["vonku","more"]},{k:"cesty",n:"Hry na cestách",e:"🚗",c:"#b5d8ff",kde:"na cestách",m:"auto",p:["auto","vlak","lietadlo","restauracia","kaviaren","cakaren","obchod","lekar","rad"]}];
+const kdeOdz=p=>(NAOZAJ.find(o=>o.p&&o.p.includes(p))||NAOZAJ[0]).k;
+const pocetNaozaj=k=>store.diary.filter(d=>d.ts>(store.od||0)&&kdeOdz(d.place)===k).length;
+const odznaky=()=>[["Hry naozaj",NAOZAJ.map(o=>({...o,r:1,x:pocetNaozaj(o.k)}))],["Hry s Nudim",HRY.map(h=>({...h,x:store.games[h.k]||0}))],["Overené klasiky",KLASIKY.map(h=>({...h,x:store.games[h.k]||0}))]];
+const stupen=x=>ODZ.filter(m=>x>=m).length;
+const dias=x=>`<span class="dia" aria-hidden="true">${ODZ.map((m,i)=>diam(i,x>=m)).join("")}</span>`;
+const novyOdz=x=>{const i=ODZ.indexOf(x);return i<0?"":`<p class="ndia">${diam(i,1)} ${KOVA[i]} odznak!</p>`};
+function openOdznak(o){
+  overBack=null;ac();const s=stupen(o.x),z=ODZ[s]-o.x,kolko=z===1?"ešte raz":`ešte ${z}-krát`;
+  openOver("magic odzv",`<p class="big">${o.n}</p><div class="odz s${s}"><span class="em" style="background:${o.c}" aria-hidden="true">${o.e}</span></div>${dias(o.x)}<p class="big">${s?`Máš ${KOVY[s-1]}!`:"Tento odznak ešte len čaká"}</p><p class="plus">${s===3?"Vyššie sa už nedá. Si majster!":o.r?`Dohraj hru ${o.kde} ${kolko} a získaš ${KOVY[s]}! Rátajú sa hry z Nápadov, ktoré hráte naozaj.`:`Zahraj túto hru ${kolko} a získaš ${KOVY[s]}!`}</p><button type="button" class="cta" id="oH">${o.r?"Vybrať hru":"Hrať"}</button>`,null,"Odznak: "+o.n);
+  $("over").style.setProperty("--g",o.c);
+  $("oH").onclick=()=>{if(!o.r)return playGame([...HRY,...KLASIKY].find(h=>h.k===o.k));if(kdeOdz(st.place)!==o.k){st.place=o.m;persist()}closeOver();show("ideas")};
+}
 /* stránka Hry: nová kategória = ďalší nadpis a .games v index.html a riadok tu */
 function renderHry(){
   const dlazd=h=>`<button type="button" data-g="${h.k}" style="background:${h.c}"><span class="em" aria-hidden="true">${h.e}</span><b>${h.n}</b><small>${h.v}</small></button>`;
@@ -326,17 +347,15 @@ function renderKids(){
   renderPouk();
   const nx=OUTFITS.find(o=>!o.w&&o.s>store.stars);
   $("wearHint").textContent=nx?`Ešte ${nx.s-store.stars} ${hv(nx.s-store.stars)} a Nudi dostane: ${nx.n.toLowerCase()}. Hra na obrazovke dáva aspoň 1 hviezdu, hra naozaj 2.`:"Nudi má všetko oblečenie za hviezdy. Ďalšie získaš v čarovných svetoch!";
-  const cnt={};store.diary.forEach(d=>{if(d.ts<=(store.od||0))return;const t=THEME_OF[d.aid];cnt[t]=(cnt[t]||0)+1});const T=Object.entries(THEMES),NM={hladanie:"Hľadač",pohyb:"Športovec",kreslenie:"Maliar",hudba:"Muzikant",varenie:"Kuchár",slova:"Rečník",priroda:"Prírodovedec",stavanie:"Staviteľ",dotyk:"Maznáčik",rozpravka:"Rozprávkar",voda:"Námorník",pocty:"Počtár",sviatky:"Sviatočný"};
-  const cells=[...T.map(([k,[c,d]])=>[cnt[k]||0,pic(c,d),NM[k]]),...[...KLASIKY,...HRY].map(h=>[store.games[h.k]||0,`<span class="em" style="background:${h.c}">${h.e}</span>`,h.n])];
-  $("albHint").textContent=`Máš ${cells.filter(c=>c[0]).length} z ${cells.length}. Čím viac sa hráš, tým viac diamantov získaš:`;$("albLeg").innerHTML=["1 hra","3 hry","7 hier"].map((t,i)=>`<span>${diam(i,1)}${t}</span>`).join("");
-  $("album").innerHTML=cells.map(c=>`<div class="${c[0]?"got "+(c[0]>6?"zl":c[0]>2?"st":"br"):""}">${c[1]}<small>${c[2]}</small><span class="dia" role="img" aria-label="Diamanty: ${c[0]>6?3:c[0]>2?2:c[0]?1:0} z 3">${[1,3,7].map((m,i)=>diam(i,c[0]>=m)).join("")}</span></div>`).join("");
+  $("albLeg").innerHTML=["3 hry","10 hier","20 hier"].map((t,i)=>`<span>${diam(i,1)}${t}</span>`).join("");
+  $("album").innerHTML=odznaky().map(([n,L])=>`<h3>${n}</h3><div class="album ${L[0].r?"naoz":""}">${L.map(o=>{const s=stupen(o.x),t=s===3?"Zlato!":`${o.x} z ${ODZ[s]}`;return `<button type="button" data-o="${o.k}" class="${s?"got "+["br","st","zl"][s-1]:""}"><span class="em" style="background:${o.c}" aria-hidden="true">${o.e}</span><small>${o.n}</small>${dias(o.x)}<small class="kol">${t}</small></button>`}).join("")}</div>`).join("");
   $("sound").checked=snd.on;renderMagic();sleepyLater();
 }
 $("kidNudi").addEventListener("click",()=>{ac();mood($("kidNudi"),["jump","dance","jump"][rnd(3)],1100);const t=SAYS[rnd(SAYS.length)];$("kidHello").textContent=t;babble(Math.min(8,Math.ceil(t.length/4)));sleepyLater()});
 $("homeNudi").addEventListener("click",()=>{ac();sfx.giggle();mood($("homeNudi"),"jump",800)});
-for(const b of["kidWheel","hryWheel"])$(b).addEventListener("click",()=>openWheel());
-$("kidHry").addEventListener("click",()=>show("hryv"));
-for(const b of["satBtn","kidWear"])$(b).addEventListener("click",()=>openSatnik());
+$("album").addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(b){sfx.pop();openOdznak(odznaky().flatMap(g=>g[1]).find(o=>o.k===b.dataset.o))}});
+$("hryWheel").addEventListener("click",()=>openWheel());
+$("satBtn").addEventListener("click",()=>openSatnik());
 $("worlds").addEventListener("click",e=>{const b=e.target.closest("[data-wk]");if(b)openWorld(SVETY.find(w=>w.k===b.dataset.wk))});
 $("sound").addEventListener("change",e=>{snd.on=store.sound=e.target.checked;save()});
 for(const g of["games","klas"])$(g).addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b)playGame([...HRY,...KLASIKY].find(h=>h.k===b.dataset.g))});
@@ -378,9 +397,9 @@ function playGame(h){
   openOver("kid",`<div class="stage" id="stage"></div>`,()=>{if(stop)stop();stop=null},h.n);$("over").style.setProperty("--k",h.c);
   const win=(msg,hz=1,extra="")=>{
     if(over)return;over=true;overBack=null;if(stop)stop();stop=null;
-    const first=!store.games[h.k];store.games[h.k]=(store.games[h.k]||0)+1;const o=addStars(hz),eg=screenEgg(),dq=[1,3,7].indexOf(store.games[h.k]);save();
+    store.games[h.k]=(store.games[h.k]||0)+1;const o=addStars(hz),eg=screenEgg();save();
     $("stage").className="stage";$("stage").removeAttribute("style");
-    $("stage").innerHTML=`<div class="gn" id="fn" data-base="happy"></div><p class="big">${esc(msg)}</p><p class="plus">+${hz} ${hv(hz)}${first?" a nový odznak":""}</p>${dq<0?"":`<p class="ndia">${diam(dq,1)} ${["Bronzový","Strieborný","Zlatý"][dq]} diamant!</p>`}${extra?`<p>${esc(extra)}</p>`:""}${eggBtn(eg)}${unlock(o)}<button type="button" class="cta" id="wAgain">Ešte raz!</button><button type="button" class="act" id="wEnd">Iná hra</button>`;
+    $("stage").innerHTML=`<div class="gn" id="fn" data-base="happy"></div><p class="big">${esc(msg)}</p><p class="plus">+${hz} ${hv(hz)}</p>${novyOdz(store.games[h.k])}${extra?`<p>${esc(extra)}</p>`:""}${eggBtn(eg)}${unlock(o)}<button type="button" class="cta" id="wAgain">Ešte raz!</button><button type="button" class="act" id="wEnd">Iná hra</button>`;
     mountNudi($("fn"),store.wear);mood($("fn"),"dance",2500);bindUnlock(o,$("fn"));sfx.win();confetti();
     $("wAgain").onclick=()=>playGame(h);$("wEnd").onclick=closeOver;
   };
@@ -437,6 +456,7 @@ function renderAll(){
   const kb=$("tabs").querySelector("[data-t=kidsv]");kb.dataset.n=store.eggs||"";kb.setAttribute("aria-label","Pre deti"+(store.eggs?`, vajíčka na otvorenie: ${store.eggs}`:""));
   if(tab==="ideas"){renderHome();mountNudi($("homeNudi"),store.wear)}if(tab==="kidsv")renderKids();if(tab==="hryv")renderHry();if(tab==="diary")renderDiary();if(tab==="sos")renderSos()}
 function show(v){
+  document.body.dataset.v=v;
   tab=v;if(br)brStop();clearTimeout(kidT);
   document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!==v);
   $("tabs").querySelectorAll("button").forEach(b=>b.dataset.t===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
@@ -444,7 +464,7 @@ function show(v){
 }
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b){show(b.dataset.t);if(b.dataset.t==="kidsv"){$("kidHello").textContent="Ahoj! Ťukni na mňa!";mood($("kidNudi"),"jump",700)}}});
 /* ---------- Bočné menu ---------- */
-const I={ten:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',wheel:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600L5.600 18.400"/>',kid:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>',wear:'<path d="M4 18l-1-10 5 4 4-7 4 7 5-4-1 10z"/>',alb:'<path d="M12 3l2.700 5.800 6.300.7-4.700 4.200 1.300 6.300-5.600-3.200L6.400 20l1.300-6.300L3 9.500l6.300-.7z"/>',fav:TABS[3][2],hid:'<path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM4 20L20 4"/>',sos:'<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>',nast:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',send:'<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
+const I={wheel:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600L5.600 18.400"/>',kid:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>',wear:'<path d="M4 18l-1-10 5 4 4-7 4 7 5-4-1 10z"/>',alb:'<path d="M12 3l2.700 5.800 6.300.7-4.700 4.200 1.300 6.300-5.600-3.200L6.400 20l1.300-6.300L3 9.500l6.300-.7z"/>',fav:TABS[3][2],hid:'<path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM4 20L20 4"/>',sos:'<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>',nast:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',send:'<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
 const theme=()=>{const d=document.documentElement;if(store.theme)d.dataset.theme=store.theme;else if(d.dataset.theme)delete d.dataset.theme};
 if(store.theme)theme();
 /* farba appky: samotné farby sú v style.css pri data-skin */
@@ -475,7 +495,7 @@ function odznova(){const d={...store,stars:0,eggs:null,got:{},pos:{},day:{},trb:
 let zData=null;
 const jump=id=>$(id).scrollIntoView({behavior:"auto",block:"start"});
 const diaryTab=t=>{dTab=t;show("diary")};
-const MENU=[["Hrať sa",[["ideas","Nápady na hry",TABS[0][2],()=>show("ideas")],["ten","Potrebujem 10 minút",I.ten,()=>{show("ideas");desatMin()}],["wheel","Koleso šťastia",I.wheel,()=>openWheel()],["hryv","Hry s Nudim",TABS[2][2],()=>show("hryv")],["klas","Overené klasiky",'<path d="M12 3l2.700 5.800 6.300.7-4.700 4.200 1.300 6.300-5.600-3.200L6.400 20l1.300-6.300L3 9.500l6.300-.7z"/>',()=>{show("hryv");jump("klasiky")}]]],
+const MENU=[["Hrať sa",[["ideas","Nápady na hry",TABS[0][2],()=>show("ideas")],["wheel","Koleso šťastia",I.wheel,()=>openWheel()],["hryv","Hry s Nudim",TABS[2][2],()=>show("hryv")],["klas","Overené klasiky",'<path d="M12 3l2.700 5.800 6.300.7-4.700 4.200 1.300 6.300-5.600-3.200L6.400 20l1.300-6.300L3 9.500l6.300-.7z"/>',()=>{show("hryv");jump("klasiky")}]]],
 ["Pre deti",[["kidsv","Nudiho svet",TABS[1][2],()=>show("kidsv")],["pouk","Moje poukážky",'<path d="M3 7h18v4a2 2 0 000 4v3H3v-3a2 2 0 000-4zM14 7v11"/>',()=>{show("kidsv");jump("poukazky")}],["wear","Nudiho šatník",I.wear,()=>openSatnik()],["svet","Čarovné svety",'<path d="M12 3c4 0 7 6 7 11a7 7 0 01-14 0c0-5 3-11 7-11zM5 13l3-2 3 3 3-3 2 2 3-1"/>',()=>{show("kidsv");jump("svety")}],["alb","Odznaky",I.alb,()=>{show("kidsv");jump("nalepky")}]]],
 ["Pre rodiča",[["mem","Spomienky",'<path d="M6 4h12v16H6zM10 4v16"/>',()=>diaryTab("mem")],["fav","Obľúbené hry",I.fav,()=>diaryTab("fav")],["hid","Skryté hry",I.hid,()=>diaryTab("hid")],["sos","Krízový režim",I.sos,()=>show("sos")],["kid","Moje deti",I.kid,()=>{show("ideas");$("deti").scrollIntoView({block:"center"})}]]],
 ["Appka",[["send","Poslať kamarátke",I.send,()=>shareText("Skús túto appku, keď sa deti nudia:")],["about","O appke",I.info,()=>show("about")]]]];

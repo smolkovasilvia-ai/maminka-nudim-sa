@@ -22,7 +22,7 @@ time:[[5,"do 5 minút"],[15,"do 15 minút"],[30,"pol hodiny a viac"]],
 mood:[["calm","Upokojiť"],["energy","Vybiť energiu"],["learn","Niečo sa naučiť"]],
 have:[["nic","Nič"],["papier","Papier a pero"],["mobil","Mobil"],["hracky","Hračky"],["kuchyna","Kuchynské veci"]],
 quiet:[[1,"Áno, musí byť ticho"]],
-parent:[["spolu","Hrám sa s ním"],["samo","Nech sa zabaví sám"]]};
+parent:[["spolu","Spolu","hráte sa aj vy"],["samo","Dieťa samo","vy ste nablízku"],["","Je to jedno","všetky hry"]]};
 const MOOD={calm:"upokojí",energy:"vybije energiu",learn:"niečo naučí"};
 
 /* a = vekové skupiny 0–4, p = miesta, t = minúty, m = nálada, g = potrebné kategórie vecí, q = tichá, r = spolu/samo */
