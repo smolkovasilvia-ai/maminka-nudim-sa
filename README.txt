@@ -1,4 +1,4 @@
-MAMI, NUDÍM SA (verzia 41)
+MAMI, NUDÍM SA (verzia 42)
 
 Appka: https://smolkovasilvia-ai.github.io/maminka-nudim-sa/
 
@@ -7,13 +7,16 @@ style.css    vzhľad
 data.js      aktivity, miesta, vekové skupiny, krízové rady
 nudi.js      postavička Nudi, oblečenie, zvuky, konfety
 hybe.js      cvičiaci Nudi (POHYBY), jeho reakcie, oslavy, party vo svetoch, kúsky vajíčka
-hry.js       osem detských minihier
+hry.js       detské minihry
 nakrm.js     hra Nakŕm Nudiho (objednávky)
 kapela.js    Nudiho kapela: zvuky, nahrávanie, MP3
 lame.min.js  prevod do MP3 (lamejs 1.2.1, licencia LGPL, lame-LICENSE.txt; súbor nemeniť)
 klasiky.js   overené klasiky, hry hrané v mobile
 mesto.js     hra Meno, mesto, zviera, vec (slová a nápovedy ku každému písmenu)
 oldskul.js   Lodičky, Zachráň Nudiho, Pantomíma, Piškvorky, Čo zmizlo?
+bludisko.js  hra Bludisko: generovanie bludísk, náročnosti BLUD, prostredia BSVET
+hlavolamy.js Zapamätaj si poradie (vláčik) a Nájdi votrelca (skupiny VOTR, kreslené úlohy KRES)
+rozdiely.js  Nájdi rozdiely: kreslené scény SCENY, náročnosti ROZD
 naradie.js   stopky, minútka a body v hrách
 svety.js     čarovné vajíčka, nálepky a svety
 app.js       výber nápadov, karty, koleso, režim hry, denník, menu, nastavenia a záloha

@@ -6,7 +6,7 @@ const malym=n=>["Rodič","Dieťa","Súper"].includes(n)?n.toLowerCase():n;
 const zakl=c=>c.normalize("NFD")[0].toUpperCase();
 const casovac=()=>{const T=[];return {po:(f,ms)=>{const t=setTimeout(f,ms);T.push(()=>clearTimeout(t))},kazdych:(f,ms)=>{const t=setInterval(f,ms);T.push(()=>clearInterval(t));return ()=>clearInterval(t)},stop:()=>T.splice(0).forEach(f=>f())}};
 /* výber náročnosti s menom dieťaťa, ktorému podľa veku sadne */
-const urovne=(L,hr)=>{const deti=store.kids.map(k=>[menoD(k),k.age<hr[0]?0:k.age<hr[1]?1:2]);return `<div class="plev">${L.map((U,i)=>{const d=deti.filter(x=>x[1]===i).map(x=>esc(x[0])).join(", ");return `<button type="button" data-l="${i}"><b>${U[0]}</b><span>${U[1]}</span>${d?`<small class="kto">${d}</small>`:""}</button>`}).join("")}</div>`};
+const urovne=(L,hr)=>{const deti=store.kids.map(k=>[menoD(k),hr.filter(h=>k.age>=h).length]);return `<div class="plev">${L.map((U,i)=>{const d=deti.filter(x=>x[1]===i).map(x=>esc(x[0])).join(", ");return `<button type="button" data-l="${i}"><b>${U[0]}</b><span>${U[1]}</span>${d?`<small class="kto">${d}</small>`:""}</button>`}).join("")}</div>`};
 /* kto s kým, keď je hráčov viac ako dvaja */
 const dvojica=(el,H,f)=>{if(H.length<3)return f([H[0],H[1]||"Súper"]);const P=H.flatMap((a,i)=>H.slice(i+1).map(b=>[a,b]));volba(el,"Kto bude hrať?",P.map(p=>["🤝",`${esc(p[0])} a ${esc(malym(p[1]))}`]),i=>f(P[i]))};
 const NUDI_IK=`<svg class="nik" viewBox="-25 -27 50 50" aria-hidden="true">${IK_NUDI}</svg>`;
