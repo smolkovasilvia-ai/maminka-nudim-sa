@@ -169,3 +169,4 @@ nav [aria-current]{color:var(--dark);background:var(--sun)}
 @media(max-width:350px){.dbtn{flex-wrap:wrap}.hero .wrap{grid-template-columns:minmax(0,1fr) 38%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}.bub,.bar i{animation-duration:8s!important}}
 .krow select{width:auto;flex:none}.krow b{flex:1;overflow-wrap:anywhere}
+.kid .big .em{font-size:96px;line-height:1.2}.kid .big small .em{font-size:inherit}

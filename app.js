@@ -133,7 +133,7 @@ function openOver(cls,html,end,label){
   document.body.classList.add("lock");document.querySelector("main").inert=true;$("tabs").inert=true;$("overX").focus({preventScroll:true});
 }
 function closeOver(){
-  if(overEnd)overEnd();overEnd=null;hush();$("over").hidden=true;$("overB").innerHTML="";document.body.classList.remove("lock");document.querySelector("main").inert=false;$("tabs").inert=false;
+  if(overEnd)overEnd();overEnd=null;$("over").hidden=true;$("overB").innerHTML="";document.body.classList.remove("lock");document.querySelector("main").inert=false;$("tabs").inert=false;
   renderAll();if(lastFocus&&lastFocus.isConnected)lastFocus.focus({preventScroll:true});
 }
 $("overX").addEventListener("click",()=>{if(overBack){const f=overBack;overBack=null;f()}else closeOver()});
@@ -153,7 +153,7 @@ function drawDeck(){
   <div class="cbody"><h2>${x.n}</h2>${tags(x)}<p class="lead">${esc(own(steps(x)[0]))}</p>${x.w?`<p class="warn">Pozor: ${x.w}</p>`:""}
   <details><summary>Prečo to funguje</summary><p>${x.why}</p></details></div></article></div>
   <div class="dbtn"><button type="button" class="round" id="dNext"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0112-5l2 2M19 4v5h-5M19 12a7 7 0 01-12 5l-2-2M5 20v-5h5"/></svg>Iné</button><button type="button" class="cta" id="dPlay">Hráme sa!</button><button type="button" class="round ${fav?"on":""}" id="dFav" aria-pressed="${fav}"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.500A4.200 4.200 0 0112 7a4.200 4.200 0 018 2.500C20 15 12 20 12 20z"/></svg>Uložiť</button></div>
-  <details class="opts"><summary>Ďalšie možnosti</summary><div class="chips"><button type="button" class="act" id="dPrev" ${deck.i?"":"disabled"}>Predošlá karta</button><button type="button" class="act" id="dRead">Čítaj nahlas</button><button type="button" class="act" id="dCopy">Poslať alebo kopírovať</button><button type="button" class="act" data-hide="known">Už poznáme</button><button type="button" class="act" data-hide="bored">Nebaví nás</button></div></details>`,null,"Nápad na hru");
+  <details class="opts"><summary>Ďalšie možnosti</summary><div class="chips"><button type="button" class="act" id="dPrev" ${deck.i?"":"disabled"}>Predošlá karta</button><button type="button" class="act" id="dCopy">Poslať alebo kopírovať</button><button type="button" class="act" data-hide="known">Už poznáme</button><button type="button" class="act" data-hide="bored">Nebaví nás</button></div></details>`,null,"Nápad na hru");
   const card=$("card");let sx=0,sy=0,dx=0,drag=false;
   card.onpointerdown=e=>{if(e.target.closest("summary,button"))return;sx=e.clientX;sy=e.clientY;dx=0;drag=true;card.style.transition="none"};
   card.onpointermove=e=>{if(!drag)return;dx=e.clientX-sx;if(Math.abs(dx)<8)return;if(!card.hasPointerCapture(e.pointerId))card.setPointerCapture(e.pointerId);card.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`;card.style.setProperty("--y",Math.max(0,Math.min(1,dx/90)));card.style.setProperty("--n",Math.max(0,Math.min(1,-dx/90)))};
@@ -164,7 +164,6 @@ function drawDeck(){
   $("dNext").onclick=next;$("dPlay").onclick=()=>startPlay(x);
   $("dPrev").onclick=()=>{deck.i--;drawDeck()};
   $("dFav").onclick=()=>{const on=store.fav.includes(x.id);store.fav=on?store.fav.filter(z=>z!==x.id):[...store.fav,x.id];save();$("dFav").classList.toggle("on",!on);$("dFav").setAttribute("aria-pressed",!on);toast(on?"Odobraté z obľúbených.":"Uložené v Denníku medzi obľúbené.")};
-  $("dRead").onclick=e=>readAloud(plain(x),e.currentTarget);
   $("dCopy").onclick=()=>shareText(plain(x));
   $("overB").querySelectorAll("[data-hide]").forEach(b=>b.onclick=()=>{store.hidden[x.id]=b.dataset.hide;save();toast("Skryté. Vrátiť sa dá v Denníku.");deck.list.splice(deck.i,1);if(!deck.list.length)return closeOver();deck.i%=deck.list.length;drawDeck()});
 }
@@ -191,7 +190,7 @@ function openWheel(){
     const i=rnd(n),cur=((rot%360)+360)%360,goal=(360-i*A)%360;rot+=360*5+((goal-cur+360)%360)+(Math.random()-.5)*A*.6;
     const ms=calmMotion()?300:4200;$("wheel").style.transition=`transform ${ms}ms cubic-bezier(.12,.75,.12,1)`;$("wheel").style.transform=`rotate(${rot}deg)`;
     T=setInterval(sfx.tick,160);setTimeout(()=>clearInterval(T),ms*.6);
-    last=setTimeout(()=>{const x=it[i];spin=false;$("wGo").disabled=false;$("wGo").textContent="Zatočiť znova";$("wq").textContent=x.n+"!";sfx.win();confetti();say(x.n+"!");
+    last=setTimeout(()=>{const x=it[i];spin=false;$("wGo").disabled=false;$("wGo").textContent="Zatočiť znova";$("wq").textContent=x.n+"!";sfx.win();confetti();
       $("wRes").innerHTML=`<div class="res">${ill(x)}<div><b>${x.n}</b>${tags(x)}</div><button type="button" class="cta" id="wPlay">Hráme sa!</button></div>`;$("wPlay").onclick=()=>startPlay(x);$("wPlay").scrollIntoView({behavior:"smooth",block:"nearest"})},ms+80);
   };
   function shake(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z);if(am&&Math.abs(m-am)>13)go();am=m}
@@ -207,17 +206,16 @@ function startPlay(x){
   let i=0,left=180,set=180,run=0,sc=[0,0],wake=null;
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>{wake=w;if(gone)w.release()},()=>{})}catch(e){}
   let gone=false;
-  const end=()=>{gone=true;clearInterval(run);run=0;if(wake)wake.release().catch(()=>{});speakBtn=null};
+  const end=()=>{gone=true;clearInterval(run);run=0;if(wake)wake.release().catch(()=>{});};
   openOver("play",`<div class="ptop"><div class="gn sm" id="pn"></div><h2>${x.n}</h2></div><div class="prog" id="pp"></div><div id="ps" aria-live="polite"></div>
   <div class="dbtn"><button type="button" class="act" id="pB">Späť</button><button type="button" class="cta" id="pF">Ďalej</button></div>
   <details class="opts"><summary>Stopky${TOOLS.has(x.id)?" a skóre":""}</summary><div class="tool"><div class="tdisp" id="tD">3:00</div><div class="chips">${[1,3,5,10].map(m=>`<button type="button" class="chip" data-m="${m}" aria-pressed="${m===3}">${m} min</button>`).join("")}<button type="button" class="act on" id="tG">Štart</button></div>${TOOLS.has(x.id)?`<div class="score">${["Rodič",joinA(names())||"Dieťa"].map((p,k)=>`<div><span>${esc(p)}</span><b id="s${k}">0</b><button type="button" class="act" data-s="${k}" data-v="-1" aria-label="Ubrať bod">−</button><button type="button" class="act on" data-s="${k}" data-v="1" aria-label="Pridať bod">+</button></div>`).join("")}</div>`:""}</div></details>`,end,"Hráme: "+x.n);
   mountNudi($("pn"),store.wear);
   const draw=()=>{const s=list[i];$("pp").innerHTML=list.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("");
-    $("ps").innerHTML=`<p class="sh">${s.h}</p><p class="st">${esc(s.t)}</p>${s.w?`<p class="warn">Pozor: ${s.w}</p>`:""}<button type="button" class="link" id="pR">Čítaj nahlas</button>`;
-    $("pR").onclick=e=>readAloud(s.t,e.currentTarget);$("pB").style.visibility=i?"":"hidden";$("pF").textContent=i===list.length-1?"Dohrali sme!":"Ďalej"};
-  const stopRead=()=>{hush();speakBtn=null};
-  $("pB").onclick=()=>{stopRead();i--;draw()};
-  $("pF").onclick=()=>{stopRead();if(i===list.length-1)return finish(x);i++;sfx.tap();mood($("pn"),"jump",600);draw()};
+    $("ps").innerHTML=`<p class="sh">${s.h}</p><p class="st">${esc(s.t)}</p>${s.w?`<p class="warn">Pozor: ${s.w}</p>`:""}`;
+    $("pB").style.visibility=i?"":"hidden";$("pF").textContent=i===list.length-1?"Dohrali sme!":"Ďalej"};
+  $("pB").onclick=()=>{i--;draw()};
+  $("pF").onclick=()=>{if(i===list.length-1)return finish(x);i++;sfx.tap();mood($("pn"),"jump",600);draw()};
   const T=()=>{$("tD").textContent=left?fmt(left):"Čas!";$("tG").textContent=run?"Pauza":"Štart"};
   $("overB").querySelector(".tool").onclick=e=>{const b=e.target.closest("button");if(!b)return;
     if(b.dataset.m){clearInterval(run);run=0;left=set=b.dataset.m*60;b.parentElement.querySelectorAll("[data-m]").forEach(z=>z.setAttribute("aria-pressed",z===b));T()}
@@ -267,11 +265,11 @@ function renderKids(){
   $("album").innerHTML=cells.map(c=>`<div class="${c[0]?"got":""}">${c[1]}<small>${c[2]}</small></div>`).join("");
   $("sound").checked=snd.on;sleepyLater();
 }
-$("kidNudi").addEventListener("click",()=>{ac();sfx.giggle();mood($("kidNudi"),["jump","dance","jump"][rnd(3)],1100);const t=SAYS[rnd(SAYS.length)];$("kidHello").textContent=t;say(t);sleepyLater()});
+$("kidNudi").addEventListener("click",()=>{ac();mood($("kidNudi"),["jump","dance","jump"][rnd(3)],1100);const t=SAYS[rnd(SAYS.length)];$("kidHello").textContent=t;babble(Math.min(8,Math.ceil(t.length/4)));sleepyLater()});
 $("homeNudi").addEventListener("click",()=>{ac();sfx.giggle();mood($("homeNudi"),"jump",800)});
 $("kidWheel").addEventListener("click",openWheel);
 $("wearg").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;store.wear=store.wear===b.dataset.w?"":b.dataset.w;save();renderKids();sfx.giggle();mood($("kidNudi"),"jump",800);scrollTo({top:0,behavior:calmMotion()?"auto":"smooth"})});
-$("sound").addEventListener("change",e=>{snd.on=store.sound=e.target.checked;if(!snd.on)hush();save()});
+$("sound").addEventListener("change",e=>{snd.on=store.sound=e.target.checked;save()});
 $("games").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b)playGame(HRY.find(h=>h.k===b.dataset.g))});
 function playGame(h){
   overBack=null;ac();let stop=null,over=false;
@@ -281,7 +279,7 @@ function playGame(h){
     const first=!store.games[h.k];store.games[h.k]=(store.games[h.k]||0)+1;const o=addStars(1);save();
     $("stage").className="stage";$("stage").removeAttribute("style");
     $("stage").innerHTML=`<div class="gn" id="fn" data-base="happy"></div><p class="big">${esc(msg)}</p><p class="plus">+1 hviezda${first?" a nová nálepka":""}</p>${unlock(o)}<button type="button" class="cta" id="wAgain">Ešte raz!</button><button type="button" class="act" id="wEnd">Iná hra</button>`;
-    mountNudi($("fn"),store.wear);mood($("fn"),"dance",2500);bindUnlock(o,$("fn"));sfx.win();confetti();say(msg);
+    mountNudi($("fn"),store.wear);mood($("fn"),"dance",2500);bindUnlock(o,$("fn"));sfx.win();confetti();
     $("wAgain").onclick=()=>playGame(h);$("wEnd").onclick=closeOver;
   };
   stop=h.run($("stage"),win);
@@ -319,10 +317,10 @@ function renderSos(){
   if(!$("brN").firstChild)mountNudi($("brN"),"");
   $("ctiles").innerHTML=CRISIS.map(c=>`<button type="button" data-c="${c.k}" aria-pressed="${cSel===c.k}"><b>${c.n}</b><small>${c.sub}</small></button>`).join("");
   const c=CRISIS.find(z=>z.k===cSel),li=a=>a.map(t=>`<li>${t}</li>`).join("");
-  $("cpanel").innerHTML=c?`<h2>Hneď teraz</h2><ol class="now">${li(c.now)}</ol><h3>Krok za krokom</h3><ul>${li(c.steps)}</ul><h3>Čo nerobiť</h3><ul>${li(c.no)}</ul><details class="more"><summary>Prečo to funguje</summary><p>${c.why}</p></details>${c.help?`<p class="warn">${c.help}</p>`:""}<div class="chips"><button type="button" class="act" id="cR">Čítaj nahlas</button><button type="button" class="act" id="cC">Poslať alebo kopírovať</button></div>`:"";
-  if(c){$("cR").onclick=e=>readAloud(`${c.n}. ${c.now.join(" ")} ${c.steps.join(" ")}`,e.currentTarget);$("cC").onclick=()=>shareText(`${c.n}\n\nHneď teraz:\n- ${c.now.join("\n- ")}\n\nKrok za krokom:\n- ${c.steps.join("\n- ")}\n\nČo nerobiť:\n- ${c.no.join("\n- ")}`)}
+  $("cpanel").innerHTML=c?`<h2>Hneď teraz</h2><ol class="now">${li(c.now)}</ol><h3>Krok za krokom</h3><ul>${li(c.steps)}</ul><h3>Čo nerobiť</h3><ul>${li(c.no)}</ul><details class="more"><summary>Prečo to funguje</summary><p>${c.why}</p></details>${c.help?`<p class="warn">${c.help}</p>`:""}<div class="chips"><button type="button" class="act" id="cC">Poslať alebo kopírovať</button></div>`:"";
+  if(c){$("cC").onclick=()=>shareText(`${c.n}\n\nHneď teraz:\n- ${c.now.join("\n- ")}\n\nKrok za krokom:\n- ${c.steps.join("\n- ")}\n\nČo nerobiť:\n- ${c.no.join("\n- ")}`)}
 }
-$("ctiles").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;hush();speakBtn=null;cSel=cSel===b.dataset.c?null:b.dataset.c;renderSos();if(cSel)$("cpanel").scrollIntoView({behavior:calmMotion()?"auto":"smooth"})});
+$("ctiles").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;cSel=cSel===b.dataset.c?null:b.dataset.c;renderSos();if(cSel)$("cpanel").scrollIntoView({behavior:calmMotion()?"auto":"smooth"})});
 function brStop(){clearTimeout(br);br=0;$("brN").className="brn";$("bText").textContent="Dýchajte s Nudim";$("bBtn").textContent="Začať dýchať"}
 function brIn(){$("brN").className="brn in";$("bText").textContent="Nafúkni balón…";br=setTimeout(brOut,4000)}
 function brOut(){$("brN").className="brn out";$("bText").textContent="Sfúkni sviečku…";br=setTimeout(brIn,6000)}
@@ -334,7 +332,7 @@ let tab="ideas";
 $("tabs").innerHTML=TABS.map(t=>`<button type="button" data-t="${t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}</button>`).join("");
 function renderAll(){if(tab==="ideas"){renderHome();mountNudi($("homeNudi"),store.wear)}if(tab==="kidsv")renderKids();if(tab==="diary")renderDiary();if(tab==="sos")renderSos()}
 function show(v){
-  tab=v;hush();speakBtn=null;if(br)brStop();clearTimeout(kidT);
+  tab=v;if(br)brStop();clearTimeout(kidT);
   document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!==v);
   $("tabs").querySelectorAll("button").forEach(b=>b.dataset.t===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   renderAll();scrollTo(0,0);
@@ -351,10 +349,10 @@ const MENU=[["Hrať sa",[["ideas","Nápady na hry",TABS[0][2],()=>show("ideas")]
 ["Pre rodiča",[["mem","Spomienky",TABS[2][2],()=>diaryTab("mem")],["fav","Obľúbené hry",I.fav,()=>diaryTab("fav")],["hid","Skryté hry",I.hid,()=>diaryTab("hid")],["sos","Krízový režim",I.sos,()=>show("sos")],["kid","Moje deti",I.kid,()=>{show("ideas");$("kform").hidden=false;renderHome();$("kform").scrollIntoView({block:"center"})}]]],
 ["Appka",[["send","Poslať kamarátke",I.send,()=>shareText("Skús túto appku, keď sa deti nudia:")],["about","O appke",I.info,()=>show("about")]]]];
 function openSide(){
-  hush();const cur=tab==="diary"?dTab:tab,nf=store.fav.length;
+  const cur=tab==="diary"?dTab:tab,nf=store.fav.length;
   $("side").innerHTML=`<div class="shead"><div class="gn"></div><div><b>Mami, nudím sa</b><span>${store.stars} ${hv(store.stars)}</span></div><button type="button" class="x" id="sideX" aria-label="Zavrieť menu">×</button></div>`+
   MENU.map(([h,it])=>`<h2>${h}</h2>${it.map(m=>`<button type="button" class="mi" data-m="${m[0]}" ${m[0]===cur?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${m[2]}</svg>${m[1]}${m[0]==="fav"&&nf?`<small>${nf}</small>`:""}</button>`).join("")}`).join("")+
-  `<h2>Nastavenia</h2><label class="switch"><input type="checkbox" id="sSound" ${snd.on?"checked":""}> Zvuky a Nudiho hlas</label><div class="seg" role="group" aria-label="Vzhľad">${[["","Automaticky"],["light","Svetlý"],["dark","Tmavý"]].map(([k,l])=>`<button type="button" data-th="${k}" aria-pressed="${(store.theme||"")===k}">${l}</button>`).join("")}</div>`;
+  `<h2>Nastavenia</h2><label class="switch"><input type="checkbox" id="sSound" ${snd.on?"checked":""}> Zvuky</label><div class="seg" role="group" aria-label="Vzhľad">${[["","Automaticky"],["light","Svetlý"],["dark","Tmavý"]].map(([k,l])=>`<button type="button" data-th="${k}" aria-pressed="${(store.theme||"")===k}">${l}</button>`).join("")}</div>`;
   mountNudi($("side").querySelector(".gn"),store.wear);
   $("side").hidden=$("shade").hidden=false;$("side").scrollTop=0;document.body.classList.add("lock");document.querySelector("main").inert=$("tabs").inert=$("burger").inert=true;$("burger").setAttribute("aria-expanded",true);$("sideX").focus({preventScroll:true});
 }

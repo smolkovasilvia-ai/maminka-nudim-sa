@@ -1,4 +1,4 @@
-/* Nudi: živá postavička, zvuky, hlas a konfety. */
+/* Nudi: živá postavička, zvuky a konfety. */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const calmMotion=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -63,32 +63,24 @@ const sfx={
   giggle:()=>[0,.09,.18,.29].forEach((t,i)=>tone([620,760,680,880][i],t,.09,"triangle",.14)),
   win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.32,"triangle",.17)),
   no:()=>tone(240,0,.28,"triangle",.16,150),
+  stop:()=>{tone(700,0,.3,"triangle",.2,180);tone(180,.28,.3,"sine",.25,90)},
   tick:()=>tone(1100,0,.035,"square",.05),
   yum:()=>{noise(.08,.25,900);setTimeout(()=>noise(.08,.25,700),130)},
   bell:()=>[0,.35,.7].forEach(t=>tone(880,t,.3,"sine",.2))
 };
 
-/* ---------- Hlas ---------- */
-let speakBtn=null;
-function say(text,o={}){
-  if(!snd.on&&!o.force)return false;
-  if(!("speechSynthesis" in window))return false;
-  try{
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(text),vs=speechSynthesis.getVoices();
-    u.lang="sk-SK";u.rate=o.rate||1;u.pitch=o.pitch||1.25;
-    const v=vs.find(v=>/^sk/i.test(v.lang))||vs.find(v=>/^cs/i.test(v.lang));if(v)u.voice=v;
-    if(o.end)u.onend=u.onerror=o.end;
-    speechSynthesis.speak(u);return true;
-  }catch(e){return false}
-}
-const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
-function readAloud(text,btn){
-  const idle=()=>{if(speakBtn){speakBtn.textContent=speakBtn.dataset.l;speakBtn=null}};
-  if(speakBtn){const same=speakBtn===btn;hush();idle();if(same)return}
-  btn.dataset.l=btn.textContent;
-  if(!say(text,{force:true,pitch:1,rate:.95,end:()=>{if(speakBtn===btn)idle()}})){toast("Tento prehliadač nevie čítať nahlas.");return}
-  speakBtn=btn;btn.textContent="Zastaviť čítanie";
+/* ---------- Nudiho reč: veselé slabiky bez slov ---------- */
+function babble(n=5){
+  if(!snd.on)return;const a=ac();if(!a)return;
+  let t=a.currentTime+.02;
+  for(let i=0;i<n;i++){
+    const len=.09+Math.random()*.07,f=300+Math.random()*190,up=i===n-1?1.45:.8+Math.random()*.5;
+    const o=a.createOscillator(),q=a.createBiquadFilter(),g=a.createGain();
+    o.type="sawtooth";o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*up,t+len);
+    q.type="bandpass";q.Q.value=3;q.frequency.setValueAtTime(600+Math.random()*500,t);q.frequency.exponentialRampToValueAtTime(1100+Math.random()*1100,t+len*.6);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+    o.connect(q).connect(g).connect(a.destination);o.start(t);o.stop(t+len+.02);t+=len+.03;
+  }
 }
 
 /* ---------- Konfety ---------- */

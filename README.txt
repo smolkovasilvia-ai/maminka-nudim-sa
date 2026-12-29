@@ -1,11 +1,11 @@
-MAMI, NUDÍM SA (verzia 11)
+MAMI, NUDÍM SA (verzia 12)
 
 Appka: https://smolkovasilvia-ai.github.io/maminka-nudim-sa/
 
 index.html   kostra stránky
 style.css    vzhľad
 data.js      aktivity, miesta, vekové skupiny, krízové rady
-nudi.js      postavička Nudi, oblečenie, zvuky, hlas, konfety
+nudi.js      postavička Nudi, oblečenie, zvuky, konfety
 hry.js       osem detských minihier
 app.js       výber nápadov, karty, koleso, režim hry, denník
 sw.js        fungovanie bez internetu; pri každej zmene zvýšte číslo v CACHE
