@@ -11,6 +11,18 @@ const BUBL=[{n:"Všetky bubliny",p:"Od 1 roka",max:15,s:120,ds:36,t:8,i:750,nara
 {n:"Výsledky príkladov",p:"Od 9 rokov",max:10,s:80,ds:14,t:7,i:560,naraz:6,w:"Desať príkladov, si počtár!"}];
 const BFARBY=[["červené",2,"82% 58%/.92)"],["modré",212,"85% 56%/.92)"],["zelené",130,"50% 45%/.92)"],["žlté",48,"100% 58%/.95)"],["fialové",272,"60% 60%/.92)"]];
 /* pexeso: p = počet dvojíc, c = hranice pokusov, h = hviezdy (do prvej hranice, do druhej, viac) */
+/* druhy obrázkov do pexesa, v každom 24; mix berie zo všetkých */
+const PEXO=[["zviera","Zvieratká","🐶 pes,🐱 mačka,🐭 myš,🐰 zajac,🦊 líška,🐻 medveď,🐼 panda,🐨 koala,🐯 tiger,🦁 lev,🐮 krava,🐷 prasa,🐸 žaba,🐵 opica,🐔 sliepka,🐧 tučniak,🦉 sova,🐴 kôň,🦄 jednorožec,🐘 slon,🦒 žirafa,🐢 korytnačka,🐍 had,🦔 ježko"],
+["jedlo","Dobroty","🍎 jablko,🍌 banán,🍓 jahoda,🍇 hrozno,🍉 melón,🍍 ananás,🍒 čerešne,🥝 kivi,🥕 mrkva,🌽 kukurica,🥦 brokolica,🍕 pizza,🍔 hamburger,🍟 hranolky,🥨 praclík,🧀 syr,🍦 zmrzlina,🍩 šiška,🍪 sušienka,🍭 lízatko,🎂 torta,🍿 pukance,🥞 lievance,🍝 špagety"],
+["stroje","Autá a stroje","🚗 auto,🚒 hasiči,🚓 polícia,🚑 sanitka,🚌 autobus,🚜 traktor,🚂 vlak,🏎️ formula,🚁 vrtuľník,✈️ lietadlo,🚀 raketa,⛵ plachetnica,🚢 loď,🚲 bicykel,🛴 kolobežka,🛵 skúter,🛸 lietajúci tanier,🚚 nákladiak,🚤 čln,🚠 lanovka,🎈 balón,🚦 semafor,⚓ kotva,🛶 kanoe"],
+["more","More","🐳 veľryba,🐬 delfín,🐙 chobotnica,🦀 krab,🐠 rybka,🦈 žralok,🐡 štvorzubec,🐚 mušľa,🦐 kreveta,🦞 homár,🦭 tuleň,🦑 kalamár,🏝️ ostrov,🌊 vlna,⛱️ slnečník,🤿 potápačská maska,🩱 plavky,🕶️ okuliare,🧜‍♀️ morská panna,🏴‍☠️ pirátska vlajka,🧭 kompas,🗺️ mapa,🎣 udica,🏄 surfista"],
+["priroda","Príroda","🌈 dúha,☀️ slnko,🌙 mesiac,⭐ hviezda,⛄ snehuliak,❄️ vločka,⚡ blesk,☁️ oblak,🔥 oheň,🌵 kaktus,🌲 smrek,🌴 palma,🌻 slnečnica,🌹 ruža,🌷 tulipán,🍄 huba,🍀 štvorlístok,🍁 list,🐝 včela,🦋 motýľ,🐞 lienka,🐌 slimák,🐛 húsenica,🌋 sopka"],
+["hracky","Hračky a šport","⚽ futbal,🏀 basketbal,🎾 tenis,🏈 rugby,🎳 kolky,🛹 skejt,⛸️ korčule,🥊 rukavica,🪁 šarkan,🪀 jojo,🧸 macko,🎲 kocka,🧩 puzzle,🎨 farby,🎸 gitara,🥁 bubon,🎺 trúbka,🎹 klavír,🎯 terč,🏆 pohár,🎁 darček,🤖 robot,🎠 kolotoč,🪆 matrioška"],
+["carovne","Čarovné","👻 duch,🎃 tekvica,🐲 drak,🧚 víla,🧙 čarodejník,👑 koruna,🏰 hrad,💎 diamant,🔮 veštecká guľa,🪄 čarovný prútik,👽 mimozemšťan,👾 príšerka,🦖 tyranosaurus,🦕 dlhokrký dinosaurus,🧞 džin,🧛 upír,🦇 netopier,🕷️ pavúk,🗝️ kľúč,📜 zvitok,🎩 klobúk,🦸 superhrdina,🕯️ sviečka,🧪 elixír"]
+].map(([k,n,t])=>({k,n,o:t.split(",").map(x=>{const i=x.indexOf(" ");return [x.slice(0,i),x.slice(i+1)]})}));
+PEXO.unshift({k:"mix",n:"Zo všetkého",e:"🎲",o:PEXO.flatMap(x=>x.o)});
+/* obrázky, ktoré boli naposledy, sa vynechajú, aby každá hra vyzerala inak */
+function pexObrazky(K,n){const N=Array.isArray(store.pexv)?store.pexv:[],nove=shuffle(K.o.filter(x=>!N.includes(x[0]))).slice(0,n);store.pexv=[...nove.map(x=>x[0]),...N].slice(0,12);save();return nove}
 const PEX=[{k:"l",n:"Ľahké",p:4,c:[7,10],h:[3,2,1]},{k:"s",n:"Stredné",p:6,c:[11,15],h:[4,3,2]},{k:"t",n:"Ťažké",p:10,c:[21,30],h:[5,4,3]}];
 const pexStupen=(L,m)=>m<=L.c[0]?0:m<=L.c[1]?1:2;
 const pokusov=n=>n+(n===1?" pokus":n<5?" pokusy":" pokusov");
@@ -107,9 +119,9 @@ const HRY=[
   return()=>clearInterval(t);
 }},
 {k:"pexeso",n:"Pexeso",v:"od 3 rokov",c:"#ff9f8e",e:"🃏",run(el,win){
-  let T=0;const rek=()=>store.pex&&typeof store.pex==="object"?store.pex:{};
+  let T=0;const druh=()=>PEXO.find(x=>x.k===store.pexk)||PEXO[0],rek=()=>store.pex&&typeof store.pex==="object"?store.pex:{};
   const start=L=>{
-    const p=L.p,cs=shuffle(shuffle(ZV).slice(0,p).flatMap(z=>[z,z]));let open=[],ok=0,moves=0;
+    const p=L.p,cs=shuffle(pexObrazky(druh(),p).flatMap(z=>[z,z]));let open=[],ok=0,moves=0;
     el.innerHTML=`<div class="phead"><b>${L.n}</b><span aria-live="polite">Pokusy: <b id="pp">0</b></span></div><div class="pciel" id="pc"></div><div class="pex" style="--c:${p===6?3:4}">${cs.map((z,i)=>`<button type="button" data-i="${i}" aria-label="Kartička ${i+1}"></button>`).join("")}</div>`;
     /* ktorá odmena je ešte v hre: počíta sa aj pokus, ktorý práve prebieha */
     const ciel=()=>{const t=pexStupen(L,moves+(ok<p?1:0));$("pp").textContent=moves;$("pc").innerHTML=[0,1,2].map(i=>`<span class="${i===t?"on":i<t?"off":""}">${i<2?"do "+L.c[i]:"viac"}<b>${L.h[i]} ⭐</b></span>`).join("")};ciel();
@@ -124,7 +136,8 @@ const HRY=[
       ciel();
     };
   };
-  el.innerHTML=`<p class="big">Aké ťažké pexeso?</p><div class="plev">${PEX.map((L,i)=>`<button type="button" data-p="${i}"><b>${L.n}</b><span>${L.p} ${L.p<5?"dvojice":"dvojíc"}, najviac ${L.h[0]} ⭐</span><small>${rek()[L.k]?`Rekord: ${pokusov(rek()[L.k])}`:`Skús to do ${L.c[0]} pokusov`}</small></button>`).join("")}</div>`;
+  el.innerHTML=`<p class="big">Vyber si obrázky</p><div class="pdr">${PEXO.map(x=>`<button type="button" data-o="${x.k}" aria-pressed="${x===druh()}"><span aria-hidden="true">${x.e||x.o[0][0]}</span>${x.n}</button>`).join("")}</div><p class="pot">Ťukni na úroveň a hráš!</p><div class="plev">${PEX.map((L,i)=>`<button type="button" data-p="${i}"><b>${L.n}</b><span>${L.p} ${L.p<5?"dvojice":"dvojíc"}, najviac ${L.h[0]} ⭐</span><small>${rek()[L.k]?`Rekord: ${pokusov(rek()[L.k])}`:`Skús to do ${L.c[0]} pokusov`}</small></button>`).join("")}</div>`;
+  el.querySelector(".pdr").onclick=e=>{const b=e.target.closest("[data-o]");if(!b)return;store.pexk=b.dataset.o;save();sfx.tap();el.querySelectorAll("[data-o]").forEach(x=>x.setAttribute("aria-pressed",x===b))};
   el.querySelector(".plev").onclick=e=>{const b=e.target.closest("[data-p]");if(b)start(PEX[+b.dataset.p])};
   return()=>clearTimeout(T);
 }}
