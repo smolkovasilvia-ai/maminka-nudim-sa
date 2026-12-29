@@ -216,3 +216,9 @@ nav button{position:relative}nav [data-n]:not([data-n=""])::after{content:attr(d
 .hub{position:absolute;inset:39%;border-radius:50%;background:#fff;border:6px solid var(--teal,#35c9b0);display:grid;place-items:center;font-size:min(46px,10vw,6.500vh);line-height:1;color:var(--dark);pointer-events:none}.hub:empty::after{content:"";width:46%;height:46%;border-radius:50%;background:#35c9b0}
 .emo{font-size:52px;line-height:1;text-align:center}
 .over.wheelv{overflow-x:hidden}
+/* stopky a body */
+.tool .hint{margin:4px 0 12px}.tbtn{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:12px 0}.tool .tdisp{text-align:center;line-height:1.1}.tool #tM{justify-content:center}.tool .tbtn .cta{min-width:150px}.tool button:disabled{opacity:.4}
+.who{background:var(--sun);color:var(--dark);border-radius:22px;padding:14px;margin:12px 0;text-align:center}.who>b{display:block;font-size:19px;margin-bottom:10px}.who .chips{justify-content:center}.who .chip{background:#fff;color:var(--dark);border-color:#fff}
+.pl{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:10px 0;border-top:2px solid var(--line)}.pn{flex:1 1 96px;min-width:0}.pn b{display:block;font-size:19px;overflow-wrap:anywhere}.pn small{font-weight:700;font-variant-numeric:tabular-nums}.pl output{min-width:36px;text-align:center;font:800 32px/1 "Baloo 2",sans-serif}.pl .act{min-width:48px;padding-inline:10px}
+#tF{display:flex;gap:8px;margin:12px 0}#tF input{flex:1;min-width:0}
+.pod{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}.pod li{display:flex;align-items:center;gap:12px;background:#fff;color:var(--dark);border-radius:20px;padding:10px 16px}.pod span{font-size:34px}.pod b{flex:1;font-size:20px}.pod em{font-style:normal;font-weight:700}.pod .r0{background:var(--sun)}.pod .r0 span{font-size:46px}

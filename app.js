@@ -222,24 +222,20 @@ function openWheel(){
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 function startPlay(x){
   const list=[...(x.need!=="nič"||x.w?[{h:"Pripravte si",t:x.need==="nič"?"Nepotrebujete nič.":x.need[0].toUpperCase()+x.need.slice(1)+".",w:x.w}]:[]),...steps(x).map((t,i)=>({h:"Krok "+(i+1),t:own(t)})),...(x.v?[{h:"A ešte inak",t:x.v}]:[])];
-  let i=0,left=180,set=180,run=0,sc=[0,0],wake=null;
+  let i=0,wake=null,stopTool=()=>{};
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>{wake=w;if(gone)w.release()},()=>{})}catch(e){}
   let gone=false;
-  const end=()=>{gone=true;clearInterval(run);run=0;if(wake)wake.release().catch(()=>{});};
+  const end=()=>{gone=true;stopTool();if(wake)wake.release().catch(()=>{});};
   openOver("play",`<div class="ptop"><div class="gn sm" id="pn"></div><h2>${x.n}</h2></div><div class="prog" id="pp"></div><div id="ps" aria-live="polite"></div>
   <div class="dbtn"><button type="button" class="act" id="pB">Späť</button><button type="button" class="cta" id="pF">Ďalej</button></div>
-  <details class="opts"><summary>Stopky${TOOLS.has(x.id)?" a skóre":""}</summary><div class="tool"><div class="tdisp" id="tD">3:00</div><div class="chips">${[1,3,5,10].map(m=>`<button type="button" class="chip" data-m="${m}" aria-pressed="${m===3}">${m} min</button>`).join("")}<button type="button" class="act on" id="tG">Štart</button></div>${TOOLS.has(x.id)?`<div class="score">${["Rodič",joinA(names())||"Dieťa"].map((p,k)=>`<div><span>${esc(p)}</span><b id="s${k}">0</b><button type="button" class="act" data-s="${k}" data-v="-1" aria-label="Ubrať bod">−</button><button type="button" class="act on" data-s="${k}" data-v="1" aria-label="Pridať bod">+</button></div>`).join("")}</div>`:""}</div></details>`,end,"Hráme: "+x.n);
+  ${naradieHTML(x)}`,end,"Hráme: "+x.n);
   mountNudi($("pn"),store.wear);
   const draw=()=>{const s=list[i];$("pp").innerHTML=list.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("");
     $("ps").innerHTML=`<p class="sh">${s.h}</p><p class="st">${esc(s.t)}</p>${s.w?`<p class="warn">Pozor: ${s.w}</p>`:""}`;
     $("pB").style.visibility=i?"":"hidden";$("pF").textContent=i===list.length-1?"Dohrali sme!":"Ďalej"};
   $("pB").onclick=()=>{i--;draw()};
   $("pF").onclick=()=>{if(i===list.length-1)return finish(x);i++;sfx.tap();mood($("pn"),"jump",600);draw()};
-  const T=()=>{$("tD").textContent=left?fmt(left):"Čas!";$("tG").textContent=run?"Pauza":"Štart"};
-  $("overB").querySelector(".tool").onclick=e=>{const b=e.target.closest("button");if(!b)return;
-    if(b.dataset.m){clearInterval(run);run=0;left=set=b.dataset.m*60;b.parentElement.querySelectorAll("[data-m]").forEach(z=>z.setAttribute("aria-pressed",z===b));T()}
-    else if(b.dataset.s){const k=+b.dataset.s;sc[k]=Math.max(0,sc[k]+ +b.dataset.v);$("s"+k).textContent=sc[k];sfx.tap()}
-    else{ac();if(run){clearInterval(run);run=0}else{if(!left)left=set;const till=Date.now()+left*1000;run=setInterval(()=>{left=Math.max(0,Math.round((till-Date.now())/1000));if(!left){clearInterval(run);run=0;sfx.bell()}T()},250)}T()}};
+  stopTool=naradie(x);
   draw();
 }
 function addStars(n){
