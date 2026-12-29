@@ -211,13 +211,144 @@ const STOPY={"pes": ["Je to najlepší kamarát človeka.", "Vrtí chvostom a š
 "hodinky": ["Nosia sa na ruke.", "Ukazujú, koľko je hodín."]};
 const stopa=(s,i)=>i<2?STOPY[s[1]][i]:`Začína sa na ${/^ch/i.test(s[1])?"CH":s[1][0].toUpperCase()}.`;
 BALICKY.unshift(["Vyber za nás","🎲",BALICKY.flatMap(b=>b[2]),["Je to živé?","Dá sa to zjesť?","Máme to doma?","Je to väčšie ako ja?"]]);
-const TEMY=["zvierat","druhov ovocia","farieb","vecí v kuchyni","hračiek","vecí, ktoré sú mokré","vecí, ktoré sú okrúhle","druhov zeleniny","vecí, ktoré lietajú","kusov oblečenia","vecí v kúpeľni","dopravných prostriedkov","zvierat z lesa","zvierat z mora","sladkostí","mien dievčat","mien chlapcov","častí tela","vecí, ktoré sú studené","vecí, ktoré svietia","vecí, ktoré voňajú","športov","rozprávok","povolaní","vecí, ktoré sú červené","vecí, ktoré majú kolesá","vecí, ktoré vydávajú zvuk","vecí v škole","nápojov","vecí, ktoré sa nedajú kúpiť","vecí, ktoré sú mäkké","zvierat, ktoré majú srsť"];
+/* témy Menovačky: obrázok, päť čoho, tri čo, 1 = ťažšia, len pri piatich */
+const TEMY=[
+["🐾", "zvierat", "zvieratá"],
+["🍓", "druhov ovocia", "druhy ovocia"],
+["🎨", "farieb", "farby"],
+["🍳", "vecí v kuchyni", "veci v kuchyni"],
+["🧸", "hračiek", "hračky"],
+["💦", "vecí, ktoré sú mokré", "veci, ktoré sú mokré"],
+["⚽", "vecí, ktoré sú okrúhle", "veci, ktoré sú okrúhle"],
+["🥕", "druhov zeleniny", "druhy zeleniny"],
+["🕊️", "vecí, ktoré lietajú", "veci, ktoré lietajú"],
+["👕", "kusov oblečenia", "kusy oblečenia"],
+["🛁", "vecí v kúpeľni", "veci v kúpeľni"],
+["🚌", "dopravných prostriedkov", "dopravné prostriedky"],
+["🌲", "zvierat z lesa", "zvieratá z lesa"],
+["🌊", "zvierat z mora", "zvieratá z mora"],
+["🍬", "sladkostí", "sladkosti"],
+["👧", "mien dievčat", "mená dievčat"],
+["👦", "mien chlapcov", "mená chlapcov"],
+["🖐️", "častí tela", "časti tela"],
+["❄️", "vecí, ktoré sú studené", "veci, ktoré sú studené"],
+["💡", "vecí, ktoré svietia", "veci, ktoré svietia"],
+["🌸", "vecí, ktoré voňajú", "veci, ktoré voňajú"],
+["🏅", "športov", "športy"],
+["📖", "rozprávok", "rozprávky"],
+["👩‍🚒", "povolaní", "povolania"],
+["🍎", "vecí, ktoré sú červené", "veci, ktoré sú červené"],
+["🛴", "vecí, ktoré majú kolesá", "veci, ktoré majú kolesá"],
+["🔔", "vecí, ktoré vydávajú zvuk", "veci, ktoré vydávajú zvuk"],
+["🎒", "vecí v škole", "veci v škole"],
+["🥤", "nápojov", "nápoje"],
+["💛", "vecí, ktoré sa nedajú kúpiť", "veci, ktoré sa nedajú kúpiť", 1],
+["🧶", "vecí, ktoré sú mäkké", "veci, ktoré sú mäkké"],
+["🐕", "zvierat, ktoré majú srsť", "zvieratá, ktoré majú srsť"],
+["🐮", "zvierat z dvora", "zvieratá z dvora"],
+["🦁", "zvierat zo zoo", "zvieratá zo zoo"],
+["🐦", "vtákov", "vtáky"],
+["🦋", "zvierat, ktoré lietajú", "zvieratá, ktoré lietajú"],
+["🐟", "zvierat, ktoré plávajú", "zvieratá, ktoré plávajú"],
+["🐌", "zvierat, ktoré sú maličké", "zvieratá, ktoré sú maličké"],
+["🐘", "zvierat, ktoré sú obrovské", "zvieratá, ktoré sú obrovské"],
+["🌻", "kvetov", "kvety"],
+["🌳", "stromov", "stromy"],
+["🌼", "vecí, ktoré rastú v záhrade", "veci, ktoré rastú v záhrade"],
+["🍌", "vecí, ktoré sú žlté", "veci, ktoré sú žlté"],
+["🐸", "vecí, ktoré sú zelené", "veci, ktoré sú zelené"],
+["🐳", "vecí, ktoré sú modré", "veci, ktoré sú modré"],
+["⛄", "vecí, ktoré sú biele", "veci, ktoré sú biele"],
+["🎩", "vecí, ktoré sú čierne", "veci, ktoré sú čierne"],
+["🍊", "vecí, ktoré sú oranžové", "veci, ktoré sú oranžové"],
+["🐷", "vecí, ktoré sú ružové", "veci, ktoré sú ružové"],
+["🌈", "vecí, ktoré sú na oblohe", "veci, ktoré sú na oblohe"],
+["🔥", "vecí, ktoré sú horúce", "veci, ktoré sú horúce"],
+["🧱", "vecí, ktoré sú tvrdé", "veci, ktoré sú tvrdé"],
+["🌵", "vecí, ktoré pichajú", "veci, ktoré pichajú"],
+["✂️", "vecí, ktoré sú ostré", "veci, ktoré sú ostré"],
+["🍯", "vecí, ktoré lepia", "veci, ktoré lepia"],
+["🍭", "vecí, ktoré sú sladké", "veci, ktoré sú sladké"],
+["🍋", "vecí, ktoré sú kyslé", "veci, ktoré sú kyslé"],
+["🥨", "vecí, ktoré sú slané", "veci, ktoré sú slané"],
+["🪑", "vecí z dreva", "veci z dreva"],
+["🥄", "vecí z kovu", "veci z kovu"],
+["📄", "vecí z papiera", "veci z papiera"],
+["🥛", "vecí zo skla", "veci zo skla"],
+["🐜", "vecí, ktoré sú malé", "veci, ktoré sú malé"],
+["🏠", "vecí, ktoré sú väčšie ako ty", "veci, ktoré sú väčšie ako ty"],
+["🛏️", "vecí v detskej izbe", "veci v detskej izbe"],
+["🛋️", "vecí v obývačke", "veci v obývačke"],
+["👜", "vecí, ktoré má mama v taške", "veci, ktoré má mama v taške"],
+["🧊", "vecí, ktoré sú v chladničke", "veci, ktoré sú v chladničke"],
+["🛒", "vecí, ktoré kúpime v obchode", "veci, ktoré kúpime v obchode"],
+["🏖️", "vecí, ktoré si berieme k moru", "veci, ktoré si berieme k moru"],
+["⛺", "vecí, ktoré si berieme na výlet", "veci, ktoré si berieme na výlet"],
+["🎠", "vecí na ihrisku", "veci na ihrisku"],
+["🚗", "vecí v aute", "veci v aute"],
+["🚶", "vecí, ktoré stretneš na ulici", "veci, ktoré stretneš na ulici"],
+["🏥", "vecí u lekára", "veci u lekára"],
+["🌧️", "vecí, ktoré potrebuješ, keď prší", "veci, ktoré potrebuješ, keď prší"],
+["🎄", "vecí, ktoré patria k Vianociam", "veci, ktoré patria k Vianociam"],
+["🎂", "vecí, ktoré patria na oslavu", "veci, ktoré patria na oslavu"],
+["🐣", "vecí, ktoré patria k Veľkej noci", "veci, ktoré patria k Veľkej noci", 1],
+["☃️", "vecí, ktoré robíme v zime", "veci, ktoré robíme v zime"],
+["☀️", "vecí, ktoré robíme v lete", "veci, ktoré robíme v lete"],
+["🎸", "hudobných nástrojov", "hudobné nástroje"],
+["🎵", "pesničiek", "pesničky"],
+["👸", "rozprávkových postáv", "rozprávkové postavy"],
+["🧚", "vecí, ktoré sú čarovné", "veci, ktoré sú čarovné"],
+["🍲", "polievok", "polievky", 1],
+["🥪", "vecí, ktoré sa dávajú na chlieb", "veci, ktoré sa dávajú na chlieb"],
+["🥣", "vecí na raňajky", "veci na raňajky"],
+["🍦", "príchutí zmrzliny", "príchute zmrzliny"],
+["🥞", "jedál, ktoré ti chutia", "jedlá, ktoré ti chutia"],
+["👟", "vecí, ktoré sa obúvajú", "veci, ktoré sa obúvajú"],
+["🧢", "vecí, ktoré sa dávajú na hlavu", "veci, ktoré sa dávajú na hlavu"],
+["🧤", "vecí, ktoré nosíme v zime", "veci, ktoré nosíme v zime"],
+["🔘", "vecí, ktoré majú tlačidlá", "veci, ktoré majú tlačidlá"],
+["🚪", "vecí, ktoré sa dajú otvoriť", "veci, ktoré sa dajú otvoriť"],
+["🎈", "vecí, ktoré sa dajú nafúknuť", "veci, ktoré sa dajú nafúknuť", 1],
+["🔋", "vecí, ktoré potrebujú elektrinu", "veci, ktoré potrebujú elektrinu"],
+["⏩", "vecí, ktoré sú rýchle", "veci, ktoré sú rýchle"],
+["🐢", "vecí, ktoré sú pomalé", "veci, ktoré sú pomalé"],
+["🤫", "vecí, ktoré sú tiché", "veci, ktoré sú tiché"],
+["📢", "vecí, ktoré sú hlasné", "veci, ktoré sú hlasné"],
+["👯", "vecí, ktoré sú vždy dve", "veci, ktoré sú vždy dve", 1],
+["🔤", "slov na písmeno M", "slová na písmeno M", 1],
+["🅰️", "slov na písmeno A", "slová na písmeno A", 1],
+["🐍", "slov na písmeno S", "slová na písmeno S", 1],
+["🥁", "slov na písmeno B", "slová na písmeno B", 1],
+["🦆", "slov na písmeno K", "slová na písmeno K", 1],
+["🎶", "slov, ktoré sa rýmujú", "slová, ktoré sa rýmujú", 1],
+["🏙️", "miest na Slovensku", "mestá na Slovensku", 1],
+["🌍", "krajín", "krajiny", 1],
+["⏰", "vecí, ktoré robíš každé ráno", "veci, ktoré robíš každé ráno"],
+["🌙", "vecí, ktoré robíš pred spaním", "veci, ktoré robíš pred spaním"],
+["🧹", "vecí, ktorými sa dá doma pomôcť", "veci, ktorými sa dá doma pomôcť"],
+["😊", "vecí, z ktorých máš radosť", "veci, z ktorých máš radosť"],
+["😱", "vecí, ktorých sa ľudia boja", "veci, ktorých sa ľudia boja"],
+["🤝", "dobrých skutkov", "dobré skutky", 1],
+["💃", "pohybov, ktoré vieš urobiť", "pohyby, ktoré vieš urobiť"],
+["👶", "vecí, ktoré potrebuje bábätko", "veci, ktoré potrebuje bábätko"],
+["🎁", "vecí, ktoré sa dávajú ako darček", "veci, ktoré sa dávajú ako darček"],
+["🚿", "vecí, ktorými sa umývame", "veci, ktorými sa umývame"],
+["🖍️", "vecí, ktorými sa dá kresliť", "veci, ktorými sa dá kresliť"],
+["🧩", "hier, ktoré sa dajú hrať vonku", "hry, ktoré sa dajú hrať vonku"],
+["🔧", "druhov náradia", "druhy náradia", 1]
+];
 /* vyberie z poľa a nezopakuje, kým sa neminú všetky */
 const mech=a=>{let z=[];return()=>{if(!z.length)z=shuffle([...a]);return z.pop()}};
+/* ako mech, ale pamätá si aj medzi hrami, čo už bolo: opakuje sa až po vyčerpaní všetkého */
+const mechP=(k,a,id=x=>x[1])=>()=>{
+  if(!store.bol||typeof store.bol!=="object"||Array.isArray(store.bol))store.bol={};
+  let B=Array.isArray(store.bol[k])?store.bol[k]:[],z=a.filter(x=>!B.includes(id(x)));
+  if(!z.length){const p=B[B.length-1],V=new Set(a.map(id));B=B.filter(x=>!V.has(x)||x===p);z=a.filter(x=>id(x)!==p)}
+  const x=z[rnd(z.length)];B.push(id(x));store.bol[k]=B;save();return x};
 /* nápady z balíčka; Vyber za nás strieda témy, aby nešli dve rovnaké po sebe */
 function tahac(b,z=BALICKY){
-  if(b!==z[0])return mech(b[2]);
-  const T=z.slice(1).map(x=>mech(x[2]));let r=[],posl=-1;
+  if(b!==z[0])return mechP(b[0],b[2]);
+  const T=z.slice(1).map(x=>mechP(x[0],x[2]));let r=[],posl=-1;
   return()=>{if(!r.length){r=shuffle(T.map((_,i)=>i));if(r[r.length-1]===posl)r.reverse()}posl=r.pop();return T[posl]()};
 }
 /* pri Kto som? by oblečenie bolo priťažké */
@@ -350,15 +481,14 @@ const KLASIKY=[
   });
   return()=>clearTimeout(T);
 }},
-{k:"kl_pat",id:"patveci",n:"Päť vecí",v:"od 3 rokov",c:"#9fe3cc",e:IKONY.patveci,run(el,win){
+{k:"kl_pat",id:"patveci",n:"Menovačka",v:"od 3 rokov",c:"#9fe3cc",e:IKONY.patveci,run(el,win){
   let R=0;const B=bodovanie(el,win,this);
   volba(el,"Koľko vecí stihneš?",[["3️⃣","Tri veci","Pre menších, bez času"],["5️⃣","Päť vecí","Za 10 sekúnd"]],m=>{
-    overBack=()=>playGame(KLASIKY[2]);const ciel=m?5:3,slovo=m?"päť":"tri",tahaj=mech(TEMY);
-    const sklon=t=>m?t:({"zvierat":"zvieratá","druhov ovocia":"druhy ovocia","farieb":"farby","vecí v kuchyni":"veci v kuchyni","hračiek":"hračky","druhov zeleniny":"druhy zeleniny","kusov oblečenia":"kusy oblečenia","vecí v kúpeľni":"veci v kúpeľni","dopravných prostriedkov":"dopravné prostriedky","zvierat z lesa":"zvieratá z lesa","zvierat z mora":"zvieratá z mora","sladkostí":"sladkosti","mien dievčat":"mená dievčat","mien chlapcov":"mená chlapcov","častí tela":"časti tela","športov":"športy","rozprávok":"rozprávky","povolaní":"povolania","vecí v škole":"veci v škole","nápojov":"nápoje"}[t]||t.replace(/^vecí/,"veci").replace(/^zvierat/,"zvieratá"));
+    overBack=()=>playGame(KLASIKY[2]);const ciel=m?5:3,slovo=m?"päť":"tri",tahaj=mechP("men",m?TEMY:TEMY.filter(t=>!t[3]));
     const kolo=()=>{
       clearInterval(R);
       const t=tahaj();
-      el.innerHTML=`${B.cesta()}<p class="big">Povedz ${slovo} ${sklon(t)}!</p>${m?`<button type="button" class="cta" id="ks">Štart</button>`:""}<div id="kr"></div><button type="button" class="act" id="ki">Iná téma</button>`;
+      el.innerHTML=`${B.cesta()}<div class="kbig" aria-hidden="true">${t[0]}</div><p class="big">Povedz ${slovo} ${t[m?1:2]}!</p>${m?`<button type="button" class="cta" id="ks">Štart</button>`:""}<div id="kr"></div><button type="button" class="act" id="ki">Iná téma</button>`;
       $("ki").onclick=()=>{clearInterval(R);kolo()};if(m)$("ks").onclick=hraj;else hraj();
     };
     const hraj=()=>{

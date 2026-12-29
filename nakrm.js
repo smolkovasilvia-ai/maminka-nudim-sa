@@ -49,16 +49,16 @@ function ponuka(o,N){
 HRY.unshift({k:"nakrm",n:"Nakŕm Nudiho",v:"od 3 rokov",c:"#ff9f8e",e:"🍽️",run(el,win){
   let T=[],iv=0;const later=(f,ms)=>T.push(setTimeout(f,ms));
   const hraj=L=>{
-    const U=JEDALEN[L],O=objednavky(L);let i=0,zle=0,dobre=0,o,menu,tan,stoj=true;
+    const U=JEDALEN[L],O=objednavky(L);let i=0,zle=0,dobre=0,o,menu,tan,stoj=true,plny=0;
     el.classList.add("jed");
-    el.innerHTML=`<div class="jh"><div class="gn" id="gn" data-base="happy"></div><div class="jb" id="gb" aria-live="polite"></div></div><p class="jc"><b id="gd"></b><span id="gz" class="cbod"></span></p>${U.cas?'<div class="ktime"><i id="gc"></i></div>':""}<div class="jt" id="gp" role="group" aria-label="Tanier"></div><div class="jm" id="gt" style="--c:${L?4:3}" role="group" aria-label="Ponuka jedla"></div>${L?'<button type="button" class="cta kzel" id="gk">Podávať!</button>':""}`;
+    el.innerHTML=`<div class="jh"><div class="gn" id="gn" data-base="happy"></div><div class="jb" id="gb" aria-live="polite"></div></div><p class="jc"><b id="gd"></b><span id="gz" class="cbod"></span></p>${U.cas?'<div class="ktime"><i id="gc"></i></div>':""}<div class="stol"><div class="jt" id="gp" role="group" aria-label="Tanier"></div></div><div class="jm" id="gt" style="--c:${L?4:3}" role="group" aria-label="Ponuka jedla"></div>${L?'<button type="button" class="cta kzel" id="gk">Podávať!</button>':""}`;
     mountNudi($("gn"),store.wear);
     const bub=(a,b="")=>$("gb").innerHTML=`<b>${a}</b>${b}`;
     const obr=()=>o.o?`<span class="jo" aria-hidden="true">${o.o.map(x=>x.e).join("")}</span>`:"";
     const bodik=()=>{zle++;$("gz").innerHTML="<i></i>".repeat(Math.min(8,zle));$("gz").setAttribute("role","img");$("gz").setAttribute("aria-label","Červené bodíky: "+zle)};
     const kresli=()=>{
       $("gd").textContent=`Objednávka ${i+1} z ${O.length}`;
-      $("gp").innerHTML=tan.length?tan.map((q,k)=>`<button type="button" data-t="${k}" aria-label="Vrátiť ${menu[q].f[0]}">${menu[q].e}</button>`).join(""):`<span>${L?"Tanier je prázdny":"Tu bude papanie"}</span>`;
+      $("gp").innerHTML=tan.length?tan.map((q,k)=>`<button type="button" data-t="${k}" aria-label="Vrátiť ${menu[q].f[0]}">${menu[q].e}</button>`).join(""):`<span class="sr">Tanier je prázdny</span>`;
       $("gt").querySelectorAll("button").forEach((b,k)=>b.disabled=tan.includes(k));
       if($("gk"))$("gk").disabled=!tan.length};
     /* pamäťová objednávka sa po chvíli schová */
@@ -70,21 +70,27 @@ HRY.unshift({k:"nakrm",n:"Nakŕm Nudiho",v:"od 3 rokov",c:"#ff9f8e",e:"🍽️",
     const dalej=()=>{if(!$("gn"))return;i++;if(i<O.length){mood($("gn"),"happy");return nova()}
       if(!L)return win("Mňam! Nudi má plné bruško.",U.h);
       win(dobre===O.length?"Mňam! Najlepší čašník na svete!":`Mňam! Splnené objednávky: ${dobre} z ${O.length}.`,Math.max(1,U.h-(O.length-dobre)+(zle?0:1)),zle?`Červené bodíky: ${zle}. Bez nich je hviezda navyše.`:"Ani jeden červený bodík! Hviezda navyše.")};
-    const hotovo=()=>{stoj=true;clearInterval(iv);dobre++;bub(["Ďakujem, mňam!","Presne toto som chcel!","To je dobrota!"][rnd(3)]);mood($("gn"),"eat",500);sfx.yum();$("gp").classList.add("zjedz");
-      later(()=>{if(!$("gn"))return;$("gp").classList.remove("zjedz");tan=[];$("gp").innerHTML="";sfx.magic();mood($("gn"),"jump",700);later(dalej,900)},700)};
+    /* Nudi zje jedlo po jednom a rastie mu bruško */
+    const hotovo=()=>{stoj=true;clearInterval(iv);dobre++;bub(["Ďakujem, mňam!","Presne toto som chcel!","To je dobrota!"][rnd(3)]);
+      const J=[...$("gp").querySelectorAll("button")],k=Math.min(330,1500/J.length);
+      J.forEach((b,q)=>later(()=>{if(!$("gn"))return;prelet(b,$("gn"),b.textContent,k+120);b.style.visibility="hidden";later(()=>{if($("gn")){mood($("gn"),"eat");sfx.chrum()}},k+60)},300+q*k));
+      later(()=>{if(!$("gn"))return;tan=[];$("gp").innerHTML="";$("gn").style.setProperty("--plny",++plny);sfx.magic();mood($("gn"),"jump",700);
+        if(i<O.length-1)return later(dalej,900);
+        later(()=>{if(!$("gn"))return;bub("Grrrg! Ojoj, prepáčte!","<small>Bruško mám plné až po uši.</small>");mood($("gn"),"cud",1500);sfx.grg();later(()=>{if($("gn")){mood($("gn"),"smiech");sfx.haha()}},1100);later(dalej,2300)},800)},300+J.length*k+350)};
     const podaj=()=>{const z=o.zle(tan.map(q=>menu[q]));if(!z)return hotovo();bodik();sfx.no();
       bub(z,o.tajne?"":`<small>${o.t}</small>`);if(o.tajne){const moja=o;later(()=>{if(o===moja&&!stoj)ukaz(3000)},1500)}};
     $("gt").onclick=e=>{const b=e.target.closest("[data-m]");if(!b||stoj)return;const q=+b.dataset.m,x=menu[q];
       if(!L){/* najmenší: nesprávne sa na tanier nedá a nič sa netrestá */
         if(poctx(tan.map(t=>menu[t]),x)>=poctx(o.o,x)){sfx.no();b.classList.remove("nie");void b.offsetWidth;b.classList.add("nie");return}}
       if(tan.length>=9)return toast("Viac sa na tanier nezmestí.");
-      tan.push(q);sfx.pop();kresli();if(!L&&!o.zle(tan.map(t=>menu[t])))hotovo()};
+      tan.push(q);sfx.pop();kresli();const nove=$("gp").lastElementChild;if(!calmMotion()&&nove){nove.classList.add("pada");prelet(b,nove,x.e,300)}if(!L&&!o.zle(tan.map(t=>menu[t])))hotovo()};
     $("gp").onclick=e=>{const b=e.target.closest("[data-t]");if(!b||stoj||!L)return;tan.splice(+b.dataset.t,1);sfx.tap();kresli()};
     if($("gk"))$("gk").onclick=()=>{if(!stoj&&tan.length)podaj()};
     nova();
   };
   const deti=store.kids.map(k=>[menoD(k),k.age<5?0:k.age<8?1:2]);
-  el.innerHTML=`<p class="big">Nudi je hladný!</p><div class="plev">${JEDALEN.map((U,i)=>{const d=deti.filter(x=>x[1]===i).map(x=>esc(x[0])).join(", ");return `<button type="button" data-l="${i}" class="${d?"moj":""}"><b>${U.n}</b><span>${U.p}</span><small>Od ${U.vek} rokov, ${i?`najviac ${U.h+1}`:1} ⭐</small>${d?`<br><small class="kto">${d}</small>`:""}</button>`}).join("")}</div>`;
+  el.innerHTML=`<p class="big">Nudi je hladný!</p><div class="hlad"><div class="gn" id="gn" data-base="sad"></div><span class="mysli" aria-hidden="true"><i>🍎</i><i>🍪</i><i>🥕</i></span></div><div class="plev">${JEDALEN.map((U,i)=>{const d=deti.filter(x=>x[1]===i).map(x=>esc(x[0])).join(", ");return `<button type="button" data-l="${i}" ><b>${U.n}</b><span>${U.p}</span><small>Od ${U.vek} rokov, ${i?`najviac ${U.h+1}`:1} ⭐</small>${d?`<br><small class="kto">${d}</small>`:""}</button>`}).join("")}</div>`;
   el.querySelector(".plev").onclick=e=>{const b=e.target.closest("[data-l]");if(b){ac();hraj(+b.dataset.l)}};
+  mountNudi($("gn"),store.wear);mood($("gn"),"sad");sfx.skrc();$("gn").onclick=()=>{sfx.skrc();mood($("gn"),"sad")};
   return()=>{T.forEach(clearTimeout);clearInterval(iv);el.classList.remove("jed")};
 }});

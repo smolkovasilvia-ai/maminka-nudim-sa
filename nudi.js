@@ -46,14 +46,26 @@ const oblec=(w,k)=>{const o=OUTFITS.find(x=>x.k===k),L=naSebe(w);return (L.inclu
 
 /* Postavička = pôvodný obrázok + kreslené oči, viečka a oblečenie. */
 let nudiN=0;
+/* farba kožúška okolo úst a obočia, aby sa dala nakresliť iná tvár: ústa vľavo, vpravo, obočie vľavo, vpravo */
+const KOZUCH={"":["#86ebd1","#7de7cc","#8af0d5","#6ae2ce"],zeleny:["#a6ec87","#9fe77e","#b0f292","#8ae168"],modry:["#79b6ec","#6fafe6","#84bff2","#599be0"],fialovy:["#af87eb","#a87ee7","#b692f0","#9f6ae0"],oranzovy:["#f3a371","#f09c69","#faac7f","#ea8f50"],ruzovy:["#f693ca","#f28bc4","#fb9ed2","#ec75b2"],duhovy:["#7cbcf3","#af72ed","#8af9cc","#8359e8"]};
+function vyrazy(col,u){
+  const K=KOZUCH[col],zap=(x,y,rx,ry,a,b,i)=>`<g mask="url(#${u}m${i})"><rect x="${x-rx}" y="${y-ry}" width="${rx*2}" height="${ry*2}" fill="url(#${u}g${i})"/></g><defs><linearGradient id="${u}g${i}"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><radialGradient id="${u}r${i}"><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="${u}m${i}" maskUnits="userSpaceOnUse" x="${x-rx}" y="${y-ry}" width="${rx*2}" height="${ry*2}"><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${u}r${i})"/></mask></defs>`;
+  const na=(x,y,t)=>`<g transform="translate(${x} ${y}) rotate(13)" fill="none" stroke="#17324a" stroke-width="15" stroke-linecap="round" stroke-linejoin="round">${t}</g>`,ob=(a,b)=>na(357,248,`<path d="${a}"/>`)+na(595,306,`<path d="${b}"/>`);
+  return `<g class="vy v-zap">${zap(424,500,88,72,K[0],K[1],1)}${zap(357,247,50,34,K[2],K[2],2)}${zap(595,307,50,34,K[3],K[3],3)}</g>
+  <g class="vy v-sad">${ob("M-32 14Q-4-14 30-18","M-30-18Q4-14 32 14")}${na(424,510,'<path d="M-42 20Q0-30 42 20" stroke="#6b1524"/>')}<path class="slza" d="M286 436q-20 28-1 42 22-10 1-42z" fill="#7fd6ff" stroke="#fff" stroke-width="4"/></g>
+  <g class="vy v-hnev">${ob("M-32-14L30 14","M-30 14L32-14")}${na(424,504,'<path d="M-44 6q11-18 22 0t22 0 22 0 22 0" stroke="#6b1524"/>')}</g>
+  <g class="vy v-cud">${ob("M-28-14Q0-40 28-14","M-28-14Q0-40 28-14")}${na(424,504,'<ellipse rx="25" ry="33" fill="#6b1524" stroke="none"/><ellipse cy="17" rx="15" ry="11" fill="#ff7f8f" stroke="none"/>')}</g>
+  <g class="vy v-smiech">${na(331,372,'<path d="M-40 16Q0-40 40 16"/>')}${na(560,426,'<path d="M-40 16Q0-40 40 16"/>')}</g>
+  <g class="vy v-spi" fill="#5a35a8" stroke="#fff" stroke-width="8" paint-order="stroke" font-family="'Baloo 2',sans-serif" font-weight="800"><text class="z1" x="690" y="250" font-size="90">z</text><text class="z2" x="750" y="160" font-size="120">z</text></g>`;
+}
 function nudiSVG(wear){
   const col=store.color&&LIDS[store.color]?store.color:"",L=LIDS[col],u="n"+(++nudiN),W=naSebe(wear).sort((a,b)=>VRSTVY.indexOf(a.p)-VRSTVY.indexOf(b.p));
   const kus=o=>o.a?`<g fill="none" ${o.p==="chrbat"?"":`clip-path="url(#${u}k)"`}>${o.d}</g>`:`<g class="wear" fill="none" transform="translate(445 395) rotate(13.4)">${o.d}</g>`;
   const eye=(cx,cy,ix,iy,k)=>`<g clip-path="url(#${u+k})"><ellipse cx="${cx}" cy="${cy}" rx="66" ry="70" fill="#fdf8f1"/><g class="iris"><circle cx="${ix}" cy="${iy}" r="48" fill="#0b7f94"/><path d="M${ix-40} ${iy+22}a48 48 0 0080 0 60 60 0 01-80 0z" fill="#25d3d0"/><circle cx="${ix}" cy="${iy-3}" r="35" fill="#081425"/><circle cx="${ix-14}" cy="${iy-26}" r="15" fill="#fff"/><circle cx="${ix+22}" cy="${iy+4}" r="7" fill="#fff"/></g><rect class="lid" x="${cx-80}" y="${cy-230}" width="160" height="152" fill="${L[0]}" stroke="${L[1]}" stroke-width="7"/></g>`;
-  return `<svg class="nudi" viewBox="0 -70 900 920" role="img" aria-label="Nudi"><defs><clipPath id="${u}a"><ellipse cx="331" cy="367" rx="63" ry="68" transform="rotate(8 331 367)"/></clipPath><clipPath id="${u}b"><ellipse cx="560" cy="422" rx="66" ry="68" transform="rotate(8 560 422)"/></clipPath><clipPath id="${u}k"><path d="M-200-200H1100V440H640L616 482 501 682Q500 694 512 702L634 766 1100 900V1100H-200z"/></clipPath></defs><g class="body">${W.filter(o=>o.p==="chrbat").map(kus).join("")}<image href="nudi${col?"-"+col:""}.webp" width="900" height="849"/>${eye(331,367,338,376,"a")}${eye(560,422,552,428,"b")}${W.filter(o=>o.p!=="chrbat").map(kus).join("")}</g></svg>`;
+  return `<svg class="nudi" viewBox="0 -70 900 920" role="img" aria-label="Nudi"><defs><clipPath id="${u}a"><ellipse cx="331" cy="367" rx="63" ry="68" transform="rotate(8 331 367)"/></clipPath><clipPath id="${u}b"><ellipse cx="560" cy="422" rx="66" ry="68" transform="rotate(8 560 422)"/></clipPath><clipPath id="${u}k"><path d="M-200-200H1100V440H640L616 482 501 682Q500 694 512 702L634 766 1100 900V1100H-200z"/></clipPath></defs><g class="body">${W.filter(o=>o.p==="chrbat").map(kus).join("")}<image href="nudi${col?"-"+col:""}.webp" width="900" height="849"/>${eye(331,367,338,376,"a")}${eye(560,422,552,428,"b")}${vyrazy(col,u)}${W.filter(o=>o.p!=="chrbat").map(kus).join("")}</g></svg>`;
 }
 function mountNudi(el,wear){el.innerHTML=nudiSVG(wear)}
-/* nálady: happy, sleepy, think, dance, jump, freeze, eat */
+/* nálady: happy, sleepy, dance, jump, freeze, eat, sad, hnev, cud, smiech, toci */
 function mood(el,m,ms){
   if(!el)return;el.dataset.mood="";void el.offsetWidth;el.dataset.mood=m;clearTimeout(el._t);
   if(ms)el._t=setTimeout(()=>el.dataset.mood=el.dataset.base||"happy",ms);

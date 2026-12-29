@@ -1,5 +1,5 @@
 /* Čarovné vajíčka, nálepky a svety, ktoré si dieťa samo oblepí. */
-const tree=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 0h12v26h-12z" fill="#7a4a2b"/><path d="M0-78L34-28H18L42 6H-42L-18-28H-34z" fill="${c}"/><path d="M0-78L34-28H18L42 6H8z" fill="#0002"/></g>`;
+const tree=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><g class="kym"><path d="M-6 0h12v26h-12z" fill="#7a4a2b"/><path d="M0-78L34-28H18L42 6H-42L-18-28H-34z" fill="${c}"/><path d="M0-78L34-28H18L42 6H8z" fill="#0002"/></g></g>`;
 const dot=(n,seed,h,f)=>Array.from({length:n},(_,i)=>{const x=(i*97+seed*31)%400,y=(i*61+seed*17)%h;return f(x,y,i)}).join("");
 const stars=(n,h)=>dot(n,3,h,(x,y,i)=>`<circle class="tw" style="animation-delay:${i%7*.4}s" cx="${x}" cy="${y}" r="${1+i%3}" fill="#fff"/>`);
 const grad=(id,a,b)=>`<defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="400" fill="url(#${id})"/>`;
@@ -50,9 +50,9 @@ function hatch(ex){
 }
 /* druhá zbierka: každá získaná nálepka sa môže zmeniť na trblietavú */
 const trblietava=()=>{const L=matt().filter(s=>!store.trb[s.id]);return L.length?L[rnd(L.length)]:null};
-const POHYB=[["🐸","Zaskáč päťkrát ako žabka!"],["🦩","Stoj na jednej nohe a napočítaj do desať!"],["🐻","Prejdi po izbe ako medveď!"],["🌀","Otoč sa trikrát dookola!"],["🦅","Mávaj krídlami ako orol!"],["🤗","Utekaj niekoho silno objať!"],["🐧","Prejdi sa ako tučniak!"],["💃","Zatancuj svoj najsmiešnejší tanec!"],["🐱","Natiahni sa ako mačka po spaní!"],["👏","Zatlieskaj nad hlavou desaťkrát!"]];
+const POHYB=[["🐸","Zaskáč päťkrát ako žabka!","zaba"],["🦩","Stoj na jednej nohe a napočítaj do desať!","noha"],["🐻","Prejdi po izbe ako medveď!","medved"],["🌀","Otoč sa trikrát dookola!","otoc"],["🦅","Mávaj krídlami ako orol!","kridla"],["🤗","Utekaj niekoho silno objať!","objatie"],["🐧","Prejdi sa ako tučniak!","tucniak"],["💃","Zatancuj svoj najsmiešnejší tanec!","tanec"],["🐱","Natiahni sa ako mačka po spaní!","natiahni"],["👏","Zatlieskaj nad hlavou desaťkrát!","hore"]];
 /* čo je vo vajíčku: s = nálepka, t = trblietavá, alebo prekvapenie p; po vyzbieraní všetkého chodia ďalej prekvapenia */
-function prekvapenie(){const q=Math.random();if(q<.34){const m=POHYB[rnd(POHYB.length)];return {p:"pohyb",e:m[0],n:m[1],h:2}}if(q<.62)return {p:"hviezdy",h:2+rnd(4)};if(q<.84)return {p:"nudi",h:1};return {p:"vajcia",v:2}}
+function prekvapenie(){const q=Math.random();if(q<.34){const m=POHYB[rnd(POHYB.length)];return {p:"pohyb",e:m[0],n:m[1],c:m[2],h:2}}if(q<.62)return {p:"hviezdy",h:2+rnd(4)};if(q<.84)return {p:"nudi",h:1};return {p:"vajcia",v:2}}
 function obsah(){
   const n=matt().length,q=Math.random();
   if(n>=6&&q<.17)return prekvapenie();
@@ -95,57 +95,59 @@ sfx.gold=()=>{sfx.magic();[523,659,784,1047].forEach(f=>tone(f,.65,1.3,"triangle
 /* ---------- Liahnutie ---------- */
 function openEgg(){
   if(!store.eggs)return;overBack=null;ac();
-  const typ=typVajca(),vz=store.eggs%6;let O=[obsah()];
+  const typ=typVajca(),vz=store.eggs%6;let vzF=vz;let O=[obsah()];
   if(typ.k==="dvoj"){const d=O[0].s&&hatch(O[0].s.id);O=[O[0],d?{s:d}:{p:"hviezdy",h:2}]}
   const w=typ.k==="zlate"?ZLATE:(O[0].s||O[0].t||{w:SVETY.find(w=>!cely(w))||SVETY[rnd(SVETY.length)]}).w;
-  let k=0,busy=0,T=0;
+  let k=0,busy=0,T=0,F=null;
   openOver("magic hatch",`<p class="big" id="eq">${typ.q}</p><button type="button" class="eggb v-${typ.k}" id="egg" aria-label="Čarovné vajíčko, ťukaj">${eggSVG(w,0,vz)}</button><div id="er" aria-live="polite"></div>`,()=>clearTimeout(T),"Čarovné vajíčko");
   $("over").style.setProperty("--g",(w.egg||w.c)[0]);
   $("egg").onclick=()=>{
     if(busy)return;k++;const b=$("egg"),zv=typ.t-k;sfx.crack(Math.max(1,Math.min(3,Math.ceil(k/typ.t*3))));
     b.classList.remove("sh");void b.offsetWidth;b.classList.add("sh");
     if(zv>0){
-      let v=w,cr=k/typ.t<.4?1:2,q=zv===1?"Už to puká! Ešte raz!":"Niečo sa tam hýbe!",z=vz;
+      let v=F||w,cr=k/typ.t<.4?1:2,q=zv===1?"Už to puká! Ešte raz!":"Niečo sa tam hýbe!",z=vz;const ku=kusok(typ.k);if(typ.k!=="vnutri"&&typ.k!=="skak"&&(typ.k!=="obrie"||k%2))q=KUSKY[ku].q[rnd(KUSKY[ku].q.length)]+(zv===1?" Ešte raz!":"");
+      if(ku==="farba"){do F=SVETY[rnd(SVETY.length)];while(F===v);v=F;vzF=rnd(6)}z=vzF;
       if(typ.k==="vnutri"){const u=k>>1;cr=k%2;z=vz+u;v=u?SVETY[(SVETY.indexOf(w)+u*2)%SVETY.length]:w;b.style.setProperty("--vz",1-u*.24);if(!cr){q=u===1?"Vnútri je ďalšie vajíčko!":"A ešte jedno!";const r=b.getBoundingClientRect();spark(r.left+r.width/2,r.top+r.height/2,14);sfx.pop()}else q="Praská!"}
       if(typ.k==="obrie"){b.style.setProperty("--vz",1+k*.035);q=k<3?"To je ale tvrdé!":k<6?"Ťukaj, ťukaj!":"Už, už, už!"}
       if(typ.k==="skak"){b.style.translate=`${(k%2?1:-1)*(8+rnd(8))}vw ${rnd(14)-4}vh`;q=["Hop! Som tu!","Hihi, tu som!","Ešte raz!"][k-1];tone(500+k*120,.08,.12,"sine",.15,900)}
-      b.innerHTML=eggSVG(v,cr,z);$("eq").textContent=q;return}
-    busy=1;
+      b.innerHTML=eggSVG(v,cr,z);$("eq").textContent=q;zahrajKusok(b,ku);return}
+    busy=1;b.innerHTML=eggSVG(F||w,2,vzF);b.classList.add("puka");
     /* všetko sa zapíše hneď, aby sa nestratilo pri zavretí */
     store.eggs=Math.max(0,store.eggs-1);let hz=typ.k==="zlate"?3:0;const plne=[],hotove=[];
     for(const o of O){if(o.s){store.got[o.s.id]=Date.now();if(have(o.s.w)===ODM)plne.push(o.s.w);if(have(o.s.w)===CELY){hotove.push(o.s.w);hz+=10}}if(o.t)store.trb[o.t.id]=1;if(o.h&&o.p!=="pohyb")hz+=o.h;if(o.v)store.eggs+=o.v}
     const nove=hz?addStars(hz):null;save();
     T=setTimeout(()=>{
       const N=O.filter(o=>o.s||o.t).map(o=>({s:o.s||o.t,tr:!!o.t})),g=N.some(x=>x.s.gold),P=O.find(o=>o.p&&!(N.length&&o.p==="hviezdy")),hl=N[0];
-      $("over").classList.add("lit");g||hotove.length||typ.k==="zlate"?sfx.gold():sfx.magic();confetti();spark(innerWidth/2,innerHeight*.42,22);b.remove();if(hotove.length)[700,1500,2300].forEach(t=>setTimeout(()=>{if(!$("over").hidden)confetti()},t));
+      $("over").classList.add("lit");g||hotove.length||typ.k==="zlate"?sfx.gold():sfx.magic();confetti();{const r=b.getBoundingClientRect();skrupiny(r.left+r.width/2,r.top+r.height/2,(F||w).egg||(F||w).c)}spark(innerWidth/2,innerHeight*.42,22);b.remove();if(hotove.length)[700,1500,2300].forEach(t=>setTimeout(()=>{if(!$("over").hidden)confetti()},t));
       $("eq").textContent=hotove.length?"Hurá! Celý svet je plný!":N.length>1?"Dvojičky! Dve nálepky!":hl?(hl.tr?"Trblietavá nálepka!":hl.s.gold?"Zlatá nálepka!":"Nová nálepka!"):P.p==="pohyb"?"Vyliahla sa úloha!":P.p==="hviezdy"?"Hviezdičkový dážď!":P.p==="nudi"?"Baf! To som ja!":"Vo vajíčku sú ďalšie vajíčka!";
       let h="";
       if(N.length)h=`<div class="dvo">${N.map(x=>`<div><div class="reveal ${x.s.gold?"gold":""}"><i class="rays"></i><span class="stk ${x.tr?"tr":""}">${x.s.e}</span></div><p class="big">${x.s.n}</p><p class="plus">${x.tr?"Už ju máš, teraz sa bude trblietať!":`${x.s.w.n}: ${have(x.s.w)} z ${CELY}`}</p></div>`).join("")}</div>`;
       else if(P.p==="nudi")h='<div class="gn" id="bn" data-base="dance"></div>';
+      else if(P.c)h=`<div class="cvikw" id="ec"></div><p class="big">${P.n}</p>`;
       else h=`<div class="reveal"><i class="rays"></i><span class="stk">${P.e||(P.p==="hviezdy"?"🌟":"🥚🥚")}</span></div>${P.n?`<p class="big">${P.n}</p>`:""}`;
       h+=hz?`<p class="plus">+${hz} ${hv(hz)}</p>`:"";h+=plne.map(x=>`<p class="plus">Máš už ${ODM} nálepiek! Získavaš: ${odmenaSveta(x)}!</p>`).join("");h+=nove?`<p class="plus">Nové oblečenie v šatníku: ${nove.n}</p>`:"";
       const dal=store.eggs?`Ďalšie vajíčko (${store.eggs})`:"";
       h+=hl?`<button type="button" class="cta" id="eS">Ukáž ju v jej svete!</button>${dal?`<button type="button" class="act" id="eN">${dal}</button>`:""}`
         :P.p==="pohyb"?`<button type="button" class="cta" id="eP">Splnené!</button>${dal?`<button type="button" class="act" id="eN">Preskočiť</button>`:""}`
         :`<button type="button" class="cta" id="${dal?"eN":"eZ"}">${dal||"Super!"}</button>`;
-      $("er").innerHTML=h;
+      $("er").innerHTML=h;if($("ec"))cvik($("ec"),P.c);
       if($("bn")){mountNudi($("bn"),VRSTVY.map(c=>{const L=OUTFITS.filter(o=>o.p===c);return Math.random()<.5?L[rnd(L.length)].k:""}).join(" "));mood($("bn"),"dance");babble(6)}
       if($("eS"))$("eS").onclick=()=>openWorld(hl.s.w,hl.s.id);if($("eN"))$("eN").onclick=openEgg;if($("eZ"))$("eZ").onclick=closeOver;
       if($("eP"))$("eP").onclick=()=>{addStars(P.h);save();sfx.win();confetti();$("eq").textContent="Paráda!";$("er").innerHTML=`<div class="reveal"><i class="rays"></i><span class="stk">${P.e}</span></div><p class="plus">+${P.h} ${hv(P.h)}</p><button type="button" class="cta" id="eZ">${dal||"Super!"}</button>`;$("eZ").onclick=store.eggs?openEgg:closeOver};
-    },calmMotion()?0:520);
+    },calmMotion()?0:760);
   };
 }
 
 /* ---------- Svet s nálepkami ---------- */
 function openWorld(w,fresh){
-  overBack=null;ac();const n=have(w),full=cely(w);let sel=null,T=0;
+  overBack=null;ac();const n=have(w),full=cely(w);let sel=null,T=null;
   openOver("magic worldv",`<h2 class="big">${w.n}</h2><p class="plus">${full?"Celý svet je hotový!":`Máš ${n} z ${CELY} nálepiek`+(n<ODM?`<br><small>Za ${ODM} získaš: ${odmenaSveta(w)}</small>`:"")}</p><div class="scene ${full?"full":""}" id="sc"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${w.bg("g_"+w.k)}</svg></div>${eggBtn(0)}
   <div class="tools" id="tl" hidden><button type="button" data-z="1.2" >Väčšia</button><button type="button" data-z=".83" >Menšia</button><button type="button" data-flip >Otočiť</button></div><p class="plus" id="wh">${n?"Nálepky posúvaj prstom a ťukaj na ne.":"Tu budú bývať nálepky z vajíčok."}</p>
-  <button type="button" class="cta" id="mg" ${n?"":"hidden"}>✨ Kúzlo!</button>`,()=>{clearTimeout(T);save()},w.n);
+  <button type="button" class="cta" id="mg" ${n?"":"hidden"}>🎉 Roztancovať svet</button>`,()=>{if(T)T();save()},w.n);
   $("over").style.setProperty("--g",w.c[0]);
   const sc=$("sc"),put=(el,p)=>{el.style.left=p.x*100+"%";el.style.top=p.y*100+"%";el.style.setProperty("--z",p.z||1);el.style.setProperty("--fx",p.f?-1:1)};
   const pick=el=>{sc.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));sel=el;if(el)el.classList.add("on");$("tl").hidden=!el;$("wh").hidden=!!el};
-  const hop=(el,i)=>{el.classList.remove("hop");void el.offsetWidth;el.classList.add("hop");tone(w.f*[1,1.125,1.25,1.5,1.667,2,2.25,2.5][i%8],0,.35,"triangle",.2)};
+  const hop=(el,i)=>{nalepkaOziv(el.querySelector(".stk"),NAL[el.dataset.id].e);tone(w.f*[1,1.125,1.25,1.5,1.667,2,2.25,2.5][i%8],0,.35,"triangle",.2)};
   const add=id=>{
     const s=NAL[id],i=+id.slice(w.k.length),b=document.createElement("button");b.type="button";b.className="pst"+(s.gold?" gold":"")+(store.trb[id]?" trb":"");b.dataset.id=id;b.setAttribute("aria-label",s.n);b.innerHTML=`<span class="stk ${store.trb[id]?"tr":""}">${s.e}</span>`;put(b,store.pos[id]);
     let sx,sy,ox,oy,mv=false,down=false;
@@ -169,9 +171,8 @@ function openWorld(w,fresh){
     if(d.z)p.z=Math.max(.5,Math.min(2.4,(p.z||1)*d.z));else p.f=!p.f;put(sel,p);sfx.tap();save()};
   sc.onpointerdown=e=>{if(!e.target.closest(".pst"))pick(null)};
   $("mg").onclick=()=>{
-    pick(null);clearTimeout(T);sc.classList.remove("party");void sc.offsetWidth;sc.classList.add("party");full?sfx.gold():sfx.magic();if(full)confetti();
-    const r=sc.getBoundingClientRect();for(let i=0;i<8;i++)setTimeout(()=>{if(sc.isConnected)spark(r.left+Math.random()*r.width,r.top+Math.random()*r.height,5)},i*220);
-    sc.querySelectorAll(".pst").forEach((b,i)=>b.style.setProperty("--d",i*.09+"s"));T=setTimeout(()=>sc.classList.remove("party"),4200);
+    if(T)return T();pick(null);if(full){sfx.gold();confetti()}
+    $("mg").textContent="Stačí, oddych!";T=party(sc,w,()=>{T=null;if($("mg"))$("mg").textContent="🎉 Roztancovať svet"});
   };
 }
 

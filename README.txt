@@ -1,4 +1,4 @@
-MAMI, NUDÍM SA (verzia 36)
+MAMI, NUDÍM SA (verzia 37)
 
 Appka: https://smolkovasilvia-ai.github.io/maminka-nudim-sa/
 
@@ -6,6 +6,7 @@ index.html   kostra stránky
 style.css    vzhľad
 data.js      aktivity, miesta, vekové skupiny, krízové rady
 nudi.js      postavička Nudi, oblečenie, zvuky, konfety
+hybe.js      cvičiaci Nudi (POHYBY), jeho reakcie, oslavy, party vo svetoch, kúsky vajíčka
 hry.js       osem detských minihier
 nakrm.js     hra Nakŕm Nudiho (objednávky)
 kapela.js    Nudiho kapela: zvuky, nahrávanie, MP3

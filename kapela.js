@@ -143,3 +143,5 @@ HRY.push({k:"kapela",n:"Nudiho kapela",v:"od 1 roka",c:"#c7b8f5",e:"🥁",run(el
   hraj();
   return()=>{clearTimeout(t);clearInterval(RT);if(rec&&stopRec())toast("Nahrávka je uložená v kapele.");stopHra()};
 }});
+/* zvukové pexeso: bubny, zvieratká a smiešne zvuky */
+PEXO.push({k:"zvuky",n:"Zvuky",e:"🔊",o:[3,4,5].flatMap(s=>SADY[s][2].map((x,i)=>[x[0],x[1],s*10+i]))});
