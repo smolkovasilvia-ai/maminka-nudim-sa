@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<button type="button" class="burger" id="burger" aria-label="Otvoriť menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <main>
 <section id="ideas" class="view">
   <header class="hero"><div class="wrap">
@@ -49,8 +50,8 @@
   </div></div>
   <div class="wrap">
     <h2>Hry s Nudim</h2><div class="games" id="games"></div>
-    <h2>Nudiho šatník</h2><p class="hint" id="wearHint"></p><div class="wearg" id="wearg"></div>
-    <h2>Album nálepiek</h2><p class="hint" id="albHint"></p><div class="album" id="album"></div>
+    <h2 id="satnik">Nudiho šatník</h2><p class="hint" id="wearHint"></p><div class="wearg" id="wearg"></div>
+    <h2 id="nalepky">Album nálepiek</h2><p class="hint" id="albHint"></p><div class="album" id="album"></div>
     <label class="switch"><input type="checkbox" id="sound"> Zvuky a Nudiho hlas</label>
   </div>
 </section>
@@ -79,6 +80,9 @@
 </main>
 
 <nav id="tabs" aria-label="Hlavné menu"></nav>
+
+<div class="shade" id="shade" hidden></div>
+<aside class="side" id="side" role="dialog" aria-modal="true" aria-label="Menu" hidden></aside>
 
 <div class="over" id="over" role="dialog" aria-modal="true" aria-label="Hra" hidden><button type="button" class="x" id="overX" aria-label="Zavrieť">×</button><div id="overB"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>

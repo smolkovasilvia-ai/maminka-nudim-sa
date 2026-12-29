@@ -337,6 +337,40 @@ function show(v){
   renderAll();scrollTo(0,0);
 }
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b){show(b.dataset.t);if(b.dataset.t==="kidsv"){$("kidHello").textContent="Ahoj! Ťukni na mňa!";mood($("kidNudi"),"jump",700)}}});
+/* ---------- Bočné menu ---------- */
+const I={ten:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',wheel:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.600 5.600l12.800 12.800M18.400 5.600L5.600 18.400"/>',kid:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>',wear:'<path d="M4 18l-1-10 5 4 4-7 4 7 5-4-1 10z"/>',alb:'<path d="M12 3l2.700 5.800 6.300.7-4.700 4.200 1.300 6.300-5.600-3.200L6.400 20l1.300-6.300L3 9.500l6.300-.7z"/>',fav:TABS[3][2],hid:'<path d="M3 12s3.500-6 9-6 9 6 9 6-3.500 6-9 6-9-6-9-6zM4 20L20 4"/>',sos:'<path d="M12 3l10 18H2zM12 10v5M12 18h.01"/>',send:'<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'};
+const theme=()=>{const d=document.documentElement;if(store.theme)d.dataset.theme=store.theme;else if(d.dataset.theme)delete d.dataset.theme};
+if(store.theme)theme();
+const jump=id=>$(id).scrollIntoView({behavior:"auto",block:"start"});
+const diaryTab=t=>{dTab=t;show("diary")};
+const MENU=[["Hrať sa",[["ideas","Nápady na hry",TABS[0][2],()=>show("ideas")],["ten","Potrebujem 10 minút",I.ten,()=>{show("ideas");$("ten").click()}],["wheel","Koleso šťastia",I.wheel,()=>openWheel()]]],
+["Pre deti",[["kidsv","Hry s Nudim",TABS[1][2],()=>show("kidsv")],["wear","Nudiho šatník",I.wear,()=>{show("kidsv");jump("satnik")}],["alb","Album nálepiek",I.alb,()=>{show("kidsv");jump("nalepky")}]]],
+["Pre rodiča",[["mem","Spomienky",TABS[2][2],()=>diaryTab("mem")],["fav","Obľúbené hry",I.fav,()=>diaryTab("fav")],["hid","Skryté hry",I.hid,()=>diaryTab("hid")],["sos","Krízový režim",I.sos,()=>show("sos")],["kid","Moje deti",I.kid,()=>{show("ideas");$("kform").hidden=false;renderHome();$("kform").scrollIntoView({block:"center"})}]]],
+["Appka",[["send","Poslať kamarátke",I.send,()=>shareText("Skús túto appku, keď sa deti nudia:")],["about","O appke",I.info,()=>show("about")]]]];
+function openSide(){
+  hush();const cur=tab==="diary"?dTab:tab,nf=store.fav.length;
+  $("side").innerHTML=`<div class="shead"><div class="gn"></div><div><b>Mami, nudím sa</b><span>${store.stars} ${hv(store.stars)}</span></div><button type="button" class="x" id="sideX" aria-label="Zavrieť menu">×</button></div>`+
+  MENU.map(([h,it])=>`<h2>${h}</h2>${it.map(m=>`<button type="button" class="mi" data-m="${m[0]}" ${m[0]===cur?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${m[2]}</svg>${m[1]}${m[0]==="fav"&&nf?`<small>${nf}</small>`:""}</button>`).join("")}`).join("")+
+  `<h2>Nastavenia</h2><label class="switch"><input type="checkbox" id="sSound" ${snd.on?"checked":""}> Zvuky a Nudiho hlas</label><div class="seg" role="group" aria-label="Vzhľad">${[["","Automaticky"],["light","Svetlý"],["dark","Tmavý"]].map(([k,l])=>`<button type="button" data-th="${k}" aria-pressed="${(store.theme||"")===k}">${l}</button>`).join("")}</div>`;
+  mountNudi($("side").querySelector(".gn"),store.wear);
+  $("side").hidden=$("shade").hidden=false;$("side").scrollTop=0;document.body.classList.add("lock");document.querySelector("main").inert=$("tabs").inert=$("burger").inert=true;$("burger").setAttribute("aria-expanded",true);$("sideX").focus({preventScroll:true});
+}
+function closeSide(){
+  $("side").hidden=$("shade").hidden=true;document.body.classList.remove("lock");document.querySelector("main").inert=$("tabs").inert=$("burger").inert=false;$("burger").setAttribute("aria-expanded",false);$("burger").focus({preventScroll:true});
+}
+$("burger").addEventListener("click",openSide);$("shade").addEventListener("click",closeSide);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("side").hidden)closeSide()});
+$("side").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="sideX")return closeSide();
+  if("th" in b.dataset){store.theme=b.dataset.th;save();theme();$("side").querySelectorAll("[data-th]").forEach(z=>z.setAttribute("aria-pressed",z===b));return}
+  const m=MENU.flatMap(g=>g[1]).find(z=>z[0]===b.dataset.m);if(m){closeSide();m[3]()}
+});
+$("side").addEventListener("change",e=>{if(e.target.id==="sSound"){snd.on=store.sound=e.target.checked;if(snd.on)sfx.giggle();save();$("sound").checked=snd.on}});
+let sideX0=null;
+$("side").addEventListener("touchstart",e=>{sideX0=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});
+$("side").addEventListener("touchend",e=>{if(!sideX0)return;const t=e.changedTouches[0],dx=t.clientX-sideX0[0],dy=t.clientY-sideX0[1];sideX0=null;if(dx<-70&&Math.abs(dx)>Math.abs(dy)*1.500)closeSide()});
+
 $("aboutBtn").addEventListener("click",()=>show("about"));$("aboutBack").addEventListener("click",()=>show("ideas"));
 show("ideas");
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
