@@ -1,4 +1,4 @@
-MAMI, NUDÍM SA (verzia 39)
+MAMI, NUDÍM SA (verzia 40)
 
 Appka: https://smolkovasilvia-ai.github.io/maminka-nudim-sa/
 
@@ -13,6 +13,7 @@ kapela.js    Nudiho kapela: zvuky, nahrávanie, MP3
 lame.min.js  prevod do MP3 (lamejs 1.2.1, licencia LGPL, lame-LICENSE.txt; súbor nemeniť)
 klasiky.js   overené klasiky, hry hrané v mobile
 mesto.js     hra Meno, mesto, zviera, vec (slová a nápovedy ku každému písmenu)
+oldskul.js   Slovný futbal, Zachráň Nudiho, Pantomíma, Piškvorky, Čo zmizlo?
 naradie.js   stopky, minútka a body v hrách
 svety.js     čarovné vajíčka, nálepky a svety
 app.js       výber nápadov, karty, koleso, režim hry, denník, menu, nastavenia a záloha

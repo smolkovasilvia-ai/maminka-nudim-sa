@@ -1,9 +1,11 @@
 /* číslo verzie: rovnaké ako v sw.js a README.txt */
-const VERZIA=39;
+const VERZIA=40;
 /* ---------- Uložené údaje ---------- */
 const LS="mamiNudimSa.v1";
 let store={fav:[],liked:{},last:null,hidden:{},kids:[],diary:[],games:{},stars:0,seen:{},wear:"",sound:true,eggs:null,got:{},pos:{},day:{},color:"",wheel:[]};
 try{const s=JSON.parse(localStorage.getItem(LS));if(s&&typeof s==="object")store=Object.assign(store,s)}catch(e){}
+/* verzia 39 mala Meno, mesto, zviera, vec dvakrát */
+try{store.fav=[...new Set(store.fav.map(x=>x==="menomesto"?"mesto":x))];for(const k of["liked","hidden","seen"])if(store[k]&&"menomesto"in store[k]){store[k].mesto=store[k].mesto||store[k].menomesto;delete store[k].menomesto}store.diary.forEach(d=>{if(d.aid==="menomesto")d.aid="mesto"})}catch(e){}
 for(const [k,v] of Object.entries({fav:[],liked:{},hidden:{},kids:[],diary:[],games:{},seen:{},got:{},pos:{},day:{},trb:{}}))if(!store[k]||typeof store[k]!=="object")store[k]=v;
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){toast("Zariadenie nemá miesto na uloženie.")}};
 snd.on=store.sound!==false;

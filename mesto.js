@@ -31,7 +31,7 @@ const STLPCE=[["Meno","🙂","#ff9f8e"],["Mesto","🏙️","#c7b8f5"],["Zviera",
 const AJ={A:"Á",C:"Č",D:"Ď",E:"É",I:"Í",L:"Ľ",N:"Ň",O:"Ó",R:"Ŕ",S:"Š",T:"Ť",U:"Ú",Z:"Ž"};
 const LAHKE=Object.keys(MMZV).filter(x=>!"CEFIU".includes(x));
 
-KLASIKY.push({k:"kl_mmzv",id:"menomesto",n:"Meno, mesto, zviera, vec",v:"od 5 rokov",c:"#8fd0ff",
+KLASIKY.push({k:"kl_mmzv",id:"mesto",n:"Meno, mesto, zviera, vec",v:"od 5 rokov",c:"#8fd0ff",
 e:IK([["M","#ff9f8e",4,4],["M","#c7b8f5",34,4],["Z","#b5d96a",4,34],["V","#ffd23f",34,34]].map(([t,c,x,y],i)=>`<g transform="rotate(${i%3?4:-4} ${x+13} ${y+13})"><rect x="${x}" y="${y}" width="27" height="27" rx="7" fill="${c}" stroke="#2b2140" stroke-width="2.500"/><text x="${x+13.5}" y="${y+21}" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="21" text-anchor="middle" fill="#2b2140">${t}</text></g>`).join("")),
 run(el,win){
   const B=bodovanie(el,win,this),h=this;let T=0,cas=0,kolo=0;
@@ -85,4 +85,4 @@ run(el,win){
   volba(el,"Ako budete hrať?",[["🗣️","Nahlas","Od 5 rokov, bez času a s nápovedami"],["✏️","Na papier","Od 7 rokov, na čas a na body"]],i=>i?papier():nahlas());
   return stop;
 }});
-KLASIKA_K.menomesto=KLASIKY[KLASIKY.length-1];
+KLASIKA_K.mesto=KLASIKY[KLASIKY.length-1];
