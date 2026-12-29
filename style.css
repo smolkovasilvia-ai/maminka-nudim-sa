@@ -121,7 +121,7 @@ nav [aria-current]{color:var(--dark);background:var(--sun)}
 .opts .act{background:var(--card);color:var(--ink)}.opts .act.on{background:var(--sun);color:var(--dark)}
 .big{font-size:clamp(30px,8.500vw,46px);font-weight:800;text-align:center}.big small{display:block;font-size:.55em}
 .over.wheelv{background:#5b3fb0;color:#fff}.wheelv .obody{align-items:center;gap:16px;padding-top:54px}.wheelv h2{margin:0}
-.wheelw{position:relative;width:min(400px,86vw,56vh)}#wheel{display:block;width:100%;cursor:pointer;border-radius:50%;border:8px solid #fff;will-change:transform}
+.wheelw{position:relative;width:min(400px,86vw,56vh)}#wheel{position:relative;display:block;width:100%;aspect-ratio:1;cursor:pointer;border-radius:50%;border:8px solid #fff;will-change:transform}
 .pin{position:absolute;z-index:2;left:50%;top:-14px;margin-left:-20px;border:20px solid transparent;border-top:38px solid var(--coral);border-bottom:0}
 .wheelv>div>.act{background:none;color:#fff;border-color:#fff8}
 .res{background:#fff;color:var(--dark);border-radius:26px;padding:16px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}.res b{font:800 22px/1.1 "Baloo 2",sans-serif;display:block;margin-bottom:6px}.res .cta{grid-column:1/-1}.res .tags span{background:#d6f5ea;color:#17594a}
@@ -212,3 +212,7 @@ nav [aria-current]{color:var(--dark);background:var(--sun)}
 #homeEgg .eggw{width:100%;margin-top:20px}
 nav button{position:relative}nav [data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:2px;left:calc(50% + 10px);min-width:24px;height:24px;border-radius:99px;background:var(--coral);color:var(--dark);font:800 15px/24px Nunito,sans-serif;text-align:center;padding:0 6px}
 .worldv .plus{margin:0}
+#wheel svg{display:block;width:100%;height:100%}#wheel span{position:absolute;font-size:min(54px,12vw,7.500vh);line-height:1;will-change:transform}
+.hub{position:absolute;inset:39%;border-radius:50%;background:#fff;border:6px solid var(--teal,#35c9b0);display:grid;place-items:center;font-size:min(46px,10vw,6.500vh);line-height:1;color:var(--dark);pointer-events:none}.hub:empty::after{content:"";width:46%;height:46%;border-radius:50%;background:#35c9b0}
+.emo{font-size:52px;line-height:1;text-align:center}
+.over.wheelv{overflow-x:hidden}

@@ -1,6 +1,6 @@
 /* ---------- Uložené údaje ---------- */
 const LS="mamiNudimSa.v1";
-let store={fav:[],liked:{},last:null,hidden:{},kids:[],diary:[],games:{},stars:0,seen:{},wear:"",sound:true,eggs:null,got:{},pos:{},day:{},color:""};
+let store={fav:[],liked:{},last:null,hidden:{},kids:[],diary:[],games:{},stars:0,seen:{},wear:"",sound:true,eggs:null,got:{},pos:{},day:{},color:"",wheel:[]};
 try{const s=JSON.parse(localStorage.getItem(LS));if(s&&typeof s==="object")store=Object.assign(store,s)}catch(e){}
 for(const [k,v] of Object.entries({fav:[],liked:{},hidden:{},kids:[],diary:[],games:{},seen:{},got:{},pos:{},day:{}}))if(!store[k]||typeof store[k]!=="object")store[k]=v;
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){toast("Zariadenie nemá miesto na uloženie.")}};
@@ -176,24 +176,41 @@ function shareText(t){
 }
 
 /* ---------- Koleso šťastia ---------- */
+const wheelOut=id=>{if(!store.wheel.includes(id))store.wheel.push(id)};
 function openWheel(){
   overBack=null;
   let list=st.ages.length?pick({}).list:shuffle(POOL.filter(x=>x.p.includes(st.place)&&x.a.includes(2)&&!store.hidden[x.id]));
   if(!list.length){toast("Tu nemáme čo losovať. Skúste iné miesto.");return}
-  /* najprv rôzne obrázky, aby bolo koleso pestré */
-  const seen=new Set(),a=[],b=[];for(const x of list){const t=THEME_OF[x.id];(seen.has(t)?b:a).push(x);seen.add(t)}
-  const it=[...a,...b].slice(0,8),n=it.length,A=360/n,pt=(r,d)=>{const q=(d-90)*Math.PI/180;return [200+r*Math.cos(q),200+r*Math.sin(q)]};
+  /* vytočené a dohraté hry sa nevrátia, kým sa neminú všetky ostatné */
+  const full=list;let left=full.filter(x=>!store.wheel.includes(x.id));
+  const again=()=>{const s=new Set(full.map(x=>x.id));store.wheel=store.wheel.filter(k=>!s.has(k));save();left=full.slice();toast("Všetky hry ste už vytočili! Začíname odznova.")};
+  if(!left.length)again();
+  /* najprv rôzne druhy hier, aby bolo koleso pestré */
+  const seen=new Set(),a=[],b=[];for(const x of left){const t=THEME_OF[x.id];(seen.has(t)?b:a).push(x);seen.add(t)}
+  let it=[...a,...b].slice(0,8),n,A,won=-1;
+  const pt=(r,d)=>{const q=(d-90)*Math.PI/180;return [200+r*Math.cos(q),200+r*Math.sin(q)]};
   const cols=["#ffd23f","#ff9f8e","#9fe3cc","#c7b8f5","#a9d8ff","#ffb86b","#f6a5c8","#c9e77f"];
-  const slice=(x,i)=>{const [x1,y1]=pt(188,i*A-A/2),[x2,y2]=pt(188,i*A+A/2),[tx,ty]=pt(124,i*A);return `${n===1?`<circle cx="200" cy="200" r="188" fill="${cols[0]}"/>`:`<path d="M200 200L${x1} ${y1}A188 188 0 ${A>180?1:0} 1 ${x2} ${y2}z" fill="${cols[i]}" stroke="#fff" stroke-width="5"/>`}<g transform="translate(${tx} ${ty}) rotate(${i*A}) scale(1.25) translate(-32 -32)" fill="none" stroke="#2b2140" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${THEMES[THEME_OF[x.id]][1]}</g>`};
+  const slice=(x,i)=>{const [x1,y1]=pt(188,i*A-A/2),[x2,y2]=pt(188,i*A+A/2);return n===1?`<circle cx="200" cy="200" r="188" fill="${cols[0]}"/>`:`<path d="M200 200L${x1} ${y1}A188 188 0 0 1 ${x2} ${y2}z" fill="${cols[i]}" stroke="#fff" stroke-width="5"/>`};
   let spin=false,rot=0,T=0,last=0,am=0;
-  openOver("wheelv",`<h2 class="big" id="wq">Zatoč kolesom!</h2><div class="wheelw"><i class="pin"></i><svg id="wheel" viewBox="0 0 400 400" role="img" aria-label="Koleso s hrami">${it.map(slice).join("")}<circle cx="200" cy="200" r="44" fill="#fff"/><circle cx="200" cy="200" r="28" fill="#35c9b0"/></svg></div><button type="button" class="cta" id="wGo">Zatočiť</button><button type="button" class="act" id="wShake">Zapnúť zatrasenie mobilom</button><div id="wRes"></div>`,()=>{clearInterval(T);clearTimeout(last);removeEventListener("devicemotion",shake)},"Koleso šťastia");
+  openOver("wheelv",`<h2 class="big" id="wq">Zatoč kolesom!</h2><div class="wheelw"><i class="pin"></i><div id="wheel" role="img" aria-label="Koleso s hrami"></div><div class="hub" id="wHub"></div></div><button type="button" class="cta" id="wGo">Zatočiť</button><button type="button" class="act" id="wShake">Zapnúť zatrasenie mobilom</button><div id="wRes"></div>`,()=>{clearInterval(T);clearTimeout(last);removeEventListener("devicemotion",shake)},"Koleso šťastia");
+  /* koleso sa točí, obrázky sa zároveň točia naopak, takže stoja stále rovno */
+  const turn=ms=>{const t=ms?`transform ${ms}ms cubic-bezier(.12,.75,.12,1)`:"none";$("wheel").style.transition=t;$("wheel").style.transform=`rotate(${rot}deg)`;$("wheel").querySelectorAll("span").forEach(e=>{e.style.transition=t;e.style.transform=`translate(-50%,-50%) rotate(${-rot}deg)`})};
+  const draw=()=>{n=it.length;A=360/n;$("wheel").innerHTML=`<svg viewBox="0 0 400 400" aria-hidden="true">${it.map(slice).join("")}</svg>`+it.map((x,i)=>{const [x1,y1]=pt(132,i*A);return `<span style="left:${x1/4}%;top:${y1/4}%">${EMO[x.id]}</span>`}).join("");turn(0)};
+  draw();
+  /* na miesto vytočenej hry príde nová; keď už nie je aká, koleso sa zmenší */
+  const swap=()=>{
+    if(won<0)return;
+    const on=new Set(it.map(x=>x.id)),rest=left.filter(x=>!on.has(x.id)&&!store.wheel.includes(x.id));
+    if(rest.length)it[won]=rest[0];else{it.splice(won,1);rot=0;if(!it.length){again();it=left.slice(0,8)}}
+    won=-1;draw();
+  };
   const go=()=>{
-    if(spin)return;spin=true;ac();$("wRes").innerHTML="";$("wGo").disabled=true;$("wq").textContent="Točí sa…";
-    const i=rnd(n),cur=((rot%360)+360)%360,goal=(360-i*A)%360;rot+=360*5+((goal-cur+360)%360)+(Math.random()-.5)*A*.6;
-    const ms=calmMotion()?300:4200;$("wheel").style.transition=`transform ${ms}ms cubic-bezier(.12,.75,.12,1)`;$("wheel").style.transform=`rotate(${rot}deg)`;
+    if(spin)return;spin=true;ac();swap();void $("wheel").offsetWidth;$("wRes").innerHTML="";$("wHub").textContent="";$("wGo").disabled=true;$("wq").textContent="Točí sa…";
+    const i=rnd(n),cur=((rot%360)+360)%360,goal=(360-i*A)%360;rot+=360*5+((goal-cur+360)%360)+(Math.random()-.5)*Math.min(A,60)*.5;
+    const ms=calmMotion()?300:4200;turn(ms);
     T=setInterval(sfx.tick,160);setTimeout(()=>clearInterval(T),ms*.6);
-    last=setTimeout(()=>{const x=it[i];spin=false;$("wGo").disabled=false;$("wGo").textContent="Zatočiť znova";$("wq").textContent=x.n+"!";sfx.win();confetti();
-      $("wRes").innerHTML=`<div class="res">${ill(x)}<div><b>${x.n}</b>${tags(x)}</div><button type="button" class="cta" id="wPlay">Hráme sa!</button></div>`;$("wPlay").onclick=()=>startPlay(x);$("wPlay").scrollIntoView({behavior:"smooth",block:"nearest"})},ms+80);
+    last=setTimeout(()=>{const x=it[i];won=i;wheelOut(x.id);save();spin=false;$("wGo").disabled=false;$("wGo").textContent="Zatočiť znova";$("wq").textContent=x.n+"!";$("wHub").textContent=EMO[x.id];sfx.win();confetti();
+      $("wRes").innerHTML=`<div class="res"><span class="emo">${EMO[x.id]}</span><div><b>${x.n}</b>${tags(x)}</div><button type="button" class="cta" id="wPlay">Hráme sa!</button></div>`;$("wPlay").onclick=()=>startPlay(x);$("wPlay").scrollIntoView({behavior:"smooth",block:"nearest"})},ms+80);
   };
   function shake(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z);if(am&&Math.abs(m-am)>13)go();am=m}
   $("wGo").onclick=go;$("wheel").onclick=go;
@@ -231,7 +248,7 @@ function addStars(n){
 }
 function finish(x){
   const id=Date.now().toString(36)+rnd(1e6).toString(36),entry={id,aid:x.id,ts:Date.now(),who:joinA(names()),place:st.place,r:0,note:"",ph:false};
-  const first=!store.diary.some(d=>THEME_OF[d.aid]===THEME_OF[x.id]);store.diary.unshift(entry);const o=addStars(2),eg=addEggs(2);save();
+  const first=!store.diary.some(d=>THEME_OF[d.aid]===THEME_OF[x.id]);store.diary.unshift(entry);wheelOut(x.id);const o=addStars(2),eg=addEggs(2);save();
   overBack=null;
   openOver("done",`<div class="gn" id="fn" data-base="happy"></div><h2 class="big">Hurá, dohrali ste!</h2><p class="plus">+2 hviezdy${first?" a nový odznak":""}</p>${eggBtn(eg)}${unlock(o)}
   <h3>Ako to dieťa bavilo?</h3><div class="react"><button type="button" data-r="3">Super!</button><button type="button" data-r="2">Dobré</button><button type="button" data-r="1">Nič moc</button></div>
