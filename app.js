@@ -2,7 +2,7 @@
 const LS="mamiNudimSa.v1";
 let store={fav:[],liked:{},last:null,hidden:{},kids:[],diary:[],games:{},stars:0,seen:{},wear:"",sound:true,eggs:null,got:{},pos:{},day:{},color:"",wheel:[]};
 try{const s=JSON.parse(localStorage.getItem(LS));if(s&&typeof s==="object")store=Object.assign(store,s)}catch(e){}
-for(const [k,v] of Object.entries({fav:[],liked:{},hidden:{},kids:[],diary:[],games:{},seen:{},got:{},pos:{},day:{}}))if(!store[k]||typeof store[k]!=="object")store[k]=v;
+for(const [k,v] of Object.entries({fav:[],liked:{},hidden:{},kids:[],diary:[],games:{},seen:{},got:{},pos:{},day:{},trb:{}}))if(!store[k]||typeof store[k]!=="object")store[k]=v;
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){toast("Zariadenie nemá miesto na uloženie.")}};
 snd.on=store.sound!==false;
 /* kto už zbieral hviezdy, dostane vajíčka ako darček */
@@ -247,7 +247,7 @@ function addStars(n){
 }
 function finish(x){
   const id=Date.now().toString(36)+rnd(1e6).toString(36),entry={id,aid:x.id,ts:Date.now(),who:joinA(names()),place:st.place,r:0,note:"",ph:false};
-  const first=!store.diary.some(d=>THEME_OF[d.aid]===THEME_OF[x.id]);store.diary.unshift(entry);wheelOut(x.id);const o=addStars(2),eg=addEggs(2);save();
+  const first=!store.diary.some(d=>THEME_OF[d.aid]===THEME_OF[x.id]);store.diary.unshift(entry);wheelOut(x.id);const o=addStars(2),eg=addEggs(3);save();
   overBack=null;
   openOver("done",`<div class="gn" id="fn" data-base="happy"></div><h2 class="big">Hurá, dohrali ste!</h2><p class="plus">+2 hviezdy${first?" a nový odznak":""}</p>${eggBtn(eg)}${unlock(o)}
   <h3>Ako to dieťa bavilo?</h3><div class="react"><button type="button" data-r="3">Super!</button><button type="button" data-r="2">Dobré</button><button type="button" data-r="1">Nič moc</button></div>
@@ -261,7 +261,7 @@ function finish(x){
   $("fMore").onclick=()=>{if(!st.ages.length)return openWheel();const r=pick({});openDeck(r.list,r.note)};
 }
 const eggText=e=>e===1?"Čaká na teba ešte 1 vajíčko!":e<5?`Čakajú na teba ešte ${e} vajíčka!`:`Čaká na teba ešte ${e} vajíčok!`;
-const eggBtn=n=>store.eggs?`<button type="button" class="eggw" data-egg>${eggSVG(SVETY.find(w=>have(w)<8)||SVETY[0])}<b>${n>1?"Máš dve čarovné vajíčka!":n?"Máš čarovné vajíčko!":eggText(store.eggs)}<small>Ťukni a otvor</small></b></button>`:"";
+const eggBtn=n=>store.eggs?`<button type="button" class="eggw" data-egg>${eggSVG(SVETY.find(w=>have(w)<8)||SVETY[store.eggs%SVETY.length],0,store.eggs%6)}<b>${n>1?"Máš tri nové čarovné vajíčka!":n?"Máš čarovné vajíčko!":eggText(store.eggs)}<small>Ťukni a otvor</small></b></button>`:"";
 for(const k of["overB","homeEgg"])$(k).addEventListener("click",e=>{if(e.target.closest("[data-egg]"))openEgg()});
 const unlock=o=>o?`<div class="unl"><b>Nové oblečenie: ${o.n}</b><button type="button" class="act on" id="uW">Obliecť Nudiho</button></div>`:"";
 function bindUnlock(o,el){if(o)$("uW").onclick=()=>{if(!naSebe(store.wear).includes(o))store.wear=oblec(store.wear,o.k);save();mountNudi(el,store.wear);mood(el,"jump",700);sfx.giggle();$("uW").textContent="Oblečené!"}}
@@ -272,17 +272,19 @@ const hv=n=>n===1?"hviezda":n>1&&n<5?"hviezdy":"hviezd";
 const SAYS=["Hihi, to šteklí!","Ešte, ešte!","Poď sa hrať!","Ja som Nudi!","Mám ťa rád!","Čo dnes vymyslíme?","Kto mi zjedol koláčik?","Hop!"];
 let kidT=0;
 function sleepyLater(){clearTimeout(kidT);kidT=setTimeout(()=>{if(!$("kidsv").hidden&&$("over").hidden){mood($("kidNudi"),"sleepy");$("kidHello").textContent="Zzz… zobuď ma!"}},16000)}
+/* diamant: 0 bronzový, 1 strieborný, 2 zlatý; nezískaný je len obrys */
+const diam=(i,ok)=>{const c=[["#d08a4e","#f0b985","#a3622b"],["#b4c0d3","#eef3fa","#8492ab"],["#ffc21a","#ffe98a","#d99400"]][i];return `<svg viewBox="0 0 24 22" aria-hidden="true" class="${ok?"ok":""}">${ok?`<path d="M6 1h12l5 7-11 13L1 8z" fill="${c[0]}"/><path d="M6 1l2 7h8l2-7zM8 8l4 13 4-13z" fill="${c[1]}"/>`:""}<path d="M6 1h12l5 7-11 13L1 8zM1 8h22" fill="none" stroke="${ok?c[2]:"currentColor"}" stroke-width="1.5" stroke-linejoin="round"/></svg>`};
 function renderKids(){
   mountNudi($("kidNudi"),store.wear);
   $("starN").textContent=store.stars;$("starN").nextSibling.textContent=" "+hv(store.stars);
   const dlazd=h=>`<button type="button" data-g="${h.k}" style="background:${h.c}"><span class="em" aria-hidden="true">${h.e}</span><b>${h.n}</b><small>${h.v}</small></button>`;
   $("games").innerHTML=HRY.map(dlazd).join("");$("klas").innerHTML=KLASIKY.map(dlazd).join("");renderPouk();
-  const nx=OUTFITS.find(o=>o.s>store.stars);
-  $("wearHint").textContent=nx?`Ešte ${nx.s-store.stars} ${hv(nx.s-store.stars)} a Nudi dostane: ${nx.n.toLowerCase()}. Hra na obrazovke dáva aspoň 1 hviezdu, hra naozaj 2.`:"Nudi má všetko oblečenie. Neuveriteľné!";
+  const nx=OUTFITS.find(o=>!o.w&&o.s>store.stars);
+  $("wearHint").textContent=nx?`Ešte ${nx.s-store.stars} ${hv(nx.s-store.stars)} a Nudi dostane: ${nx.n.toLowerCase()}. Hra na obrazovke dáva aspoň 1 hviezdu, hra naozaj 2.`:"Nudi má všetko oblečenie za hviezdy. Ďalšie získaš za plné čarovné svety!";
   const cnt={};store.diary.forEach(d=>{const t=THEME_OF[d.aid];cnt[t]=(cnt[t]||0)+1});const T=Object.entries(THEMES),NM={hladanie:"Hľadač",pohyb:"Športovec",kreslenie:"Maliar",hudba:"Muzikant",varenie:"Kuchár",slova:"Rečník",priroda:"Prírodovedec",stavanie:"Staviteľ",dotyk:"Maznáčik",rozpravka:"Rozprávkar",voda:"Námorník",pocty:"Počtár",sviatky:"Sviatočný"};
   const cells=[...T.map(([k,[c,d]])=>[cnt[k]||0,pic(c,d),NM[k]]),...[...KLASIKY,...HRY].map(h=>[store.games[h.k]||0,`<span class="em" style="background:${h.c}">${h.e}</span>`,h.n])];
-  $("albHint").textContent=`Máš ${cells.filter(c=>c[0]).length} z ${cells.length}. Bronz je za prvú hru, striebro za tretiu a zlato za siedmu.`;
-  $("album").innerHTML=cells.map(c=>`<div class="${c[0]?"got "+(c[0]>6?"zl":c[0]>2?"st":"br"):""}">${c[1]}<small>${c[2]}</small></div>`).join("");
+  $("albHint").textContent=`Máš ${cells.filter(c=>c[0]).length} z ${cells.length}. Čím viac sa hráš, tým viac diamantov získaš:`;$("albLeg").innerHTML=["1 hra","3 hry","7 hier"].map((t,i)=>`<span>${diam(i,1)}${t}</span>`).join("");
+  $("album").innerHTML=cells.map(c=>`<div class="${c[0]?"got "+(c[0]>6?"zl":c[0]>2?"st":"br"):""}">${c[1]}<small>${c[2]}</small><span class="dia" role="img" aria-label="Diamanty: ${c[0]>6?3:c[0]>2?2:c[0]?1:0} z 3">${[1,3,7].map((m,i)=>diam(i,c[0]>=m)).join("")}</span></div>`).join("");
   $("sound").checked=snd.on;renderMagic();sleepyLater();
 }
 $("kidNudi").addEventListener("click",()=>{ac();mood($("kidNudi"),["jump","dance","jump"][rnd(3)],1100);const t=SAYS[rnd(SAYS.length)];$("kidHello").textContent=t;babble(Math.min(8,Math.ceil(t.length/4)));sleepyLater()});
@@ -297,17 +299,22 @@ $("klasBtn").addEventListener("click",()=>{show("kidsv");jump("klasiky")});
 /* ---------- Šatník: Nudi je stále hore, oblečenie pod ním ---------- */
 const SKRINA=[["Hlava","🎩",["hlava"]],["Oči","👓",["oci"]],["Tvár a uši","🎧",["brada","usi"]],["Krk","🧣",["krk"]],["Chrbát","🦸",["chrbat"]],["Bruško","🩳",["brucho"]],["Nohy","👟",["nohy"]],["Farba","🎨",[]]];
 let skrT=0;
+const maKus=o=>o.w?have(SVETY.find(w=>w.k===o.w))===8:o.s<=store.stars;
 function openSatnik(){
   overBack=null;ac();
   openOver("dress",`<div class="gn" id="sn"></div><div class="stabs" id="st" role="group" aria-label="Časti tela"></div><div class="wearg" id="sw"></div><div class="sbtn"><button type="button" class="act" id="s0">Vyzliecť</button><button type="button" class="act" id="sr">Prekvap ma</button><button type="button" class="act on" id="sd">Hotovo</button></div>`,()=>{if(!$("kidsv").hidden)renderKids();if(!$("ideas").hidden)mountNudi($("homeNudi"),store.wear)},"Nudiho šatník");
   const nudi=m=>{mountNudi($("sn"),store.wear);if(m)mood($("sn"),m,700)};
+  let pt=-1;
   const panel=()=>{
+    /* pás s oblečením ostane posunutý tam, kde bol */
+    const sl=pt===skrT?$("sw").scrollLeft:-1;pt=skrT;
     const W=naSebe(store.wear),[,,P]=SKRINA[skrT];
     $("st").innerHTML=SKRINA.map((c,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===skrT}"><span aria-hidden="true">${c[1]}</span>${c[0]}${W.some(o=>c[2].includes(o.p))?'<i role="img" aria-label="oblečené"></i>':""}</button>`).join("");
     if(!P.length){$("sw").innerHTML=farby()||'<p class="hint">Novú farbu dostaneš za každý čarovný svet, ktorý naplníš nálepkami z vajíčok.</p>';$("sw").className="colors";return}
     $("sw").className="wearg";
-    $("sw").innerHTML=OUTFITS.filter(o=>P.includes(o.p)).map(o=>{const ok=o.s<=store.stars;return `<button type="button" data-w="${o.k}" ${ok?"":"disabled"} aria-pressed="${W.includes(o)}"><svg viewBox="-310 -470 620 720" aria-hidden="true" fill="none">${o.d}</svg><small>${ok?o.n:o.s+" "+hv(o.s)}</small></button>`}).join("");
+    $("sw").innerHTML=OUTFITS.filter(o=>P.includes(o.p)).map(o=>{const ok=maKus(o);return `<button type="button" data-w="${o.k}" ${ok?"":"disabled"} aria-pressed="${W.includes(o)}"><svg viewBox="-310 -470 620 720" aria-hidden="true" fill="none">${o.d}</svg><small>${ok?o.n:o.w?"Svet: "+SVETY.find(w=>w.k===o.w).n:o.s+" "+hv(o.s)}</small></button>`}).join("");
     $("sw").querySelectorAll("svg").forEach(v=>{const b=v.getBBox();if(b.width)v.setAttribute("viewBox",`${b.x-14} ${b.y-14} ${b.width+28} ${b.height+28}`)});
+    if(sl>=0)$("sw").scrollLeft=sl;else{const q=$("sw").querySelector("[aria-pressed=true]");if(q)$("sw").scrollLeft=q.offsetLeft-$("sw").offsetLeft-90}
   };
   const zmena=m=>{save();nudi(m);panel()};
   $("st").onclick=e=>{const b=e.target.closest("[data-i]");if(b){skrT=+b.dataset.i;sfx.tap();panel()}};
@@ -315,7 +322,7 @@ function openSatnik(){
     if(b){store.wear=oblec(store.wear,b.dataset.w);sfx.giggle();zmena("jump")}
     else if(c){store.color=c.dataset.col;sfx.magic();zmena("dance")}};
   $("s0").onclick=()=>{store.wear="";sfx.pop();zmena()};
-  $("sr").onclick=()=>{const p=store.wear;for(let k=0;k<9&&(k===0||store.wear===p);k++)store.wear=VRSTVY.map(c=>{const L=OUTFITS.filter(o=>o.p===c&&o.s<=store.stars);return L.length&&Math.random()<.75?L[rnd(L.length)].k:""}).filter(Boolean).join(" ");sfx.magic();zmena("jump")};
+  $("sr").onclick=()=>{const p=store.wear;for(let k=0;k<9&&(k===0||store.wear===p);k++)store.wear=VRSTVY.map(c=>{const L=OUTFITS.filter(o=>o.p===c&&maKus(o));return L.length&&Math.random()<.75?L[rnd(L.length)].k:""}).filter(Boolean).join(" ");sfx.magic();zmena("jump")};
   $("sd").onclick=closeOver;nudi();panel();
 }
 function playGame(h){
@@ -323,9 +330,9 @@ function playGame(h){
   openOver("kid",`<div class="stage" id="stage"></div>`,()=>{if(stop)stop();stop=null},h.n);$("over").style.setProperty("--k",h.c);
   const win=(msg,hz=1,extra="")=>{
     if(over)return;over=true;overBack=null;if(stop)stop();stop=null;
-    const first=!store.games[h.k];store.games[h.k]=(store.games[h.k]||0)+1;const o=addStars(hz),eg=screenEgg();save();
+    const first=!store.games[h.k];store.games[h.k]=(store.games[h.k]||0)+1;const o=addStars(hz),eg=screenEgg(),dq=[1,3,7].indexOf(store.games[h.k]);save();
     $("stage").className="stage";$("stage").removeAttribute("style");
-    $("stage").innerHTML=`<div class="gn" id="fn" data-base="happy"></div><p class="big">${esc(msg)}</p><p class="plus">+${hz} ${hv(hz)}${first?" a nový odznak":""}</p>${extra?`<p>${esc(extra)}</p>`:""}${eggBtn(eg)}${unlock(o)}<button type="button" class="cta" id="wAgain">Ešte raz!</button><button type="button" class="act" id="wEnd">Iná hra</button>`;
+    $("stage").innerHTML=`<div class="gn" id="fn" data-base="happy"></div><p class="big">${esc(msg)}</p><p class="plus">+${hz} ${hv(hz)}${first?" a nový odznak":""}</p>${dq<0?"":`<p class="ndia">${diam(dq,1)} ${["Bronzový","Strieborný","Zlatý"][dq]} diamant!</p>`}${extra?`<p>${esc(extra)}</p>`:""}${eggBtn(eg)}${unlock(o)}<button type="button" class="cta" id="wAgain">Ešte raz!</button><button type="button" class="act" id="wEnd">Iná hra</button>`;
     mountNudi($("fn"),store.wear);mood($("fn"),"dance",2500);bindUnlock(o,$("fn"));sfx.win();confetti();
     $("wAgain").onclick=()=>playGame(h);$("wEnd").onclick=closeOver;
   };

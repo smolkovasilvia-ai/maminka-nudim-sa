@@ -1,7 +1,7 @@
 /* Detské hry s Nudim. Každá dostane plochu (el), funkciu win() a vracia upratovanie. */
 const ZV=[["🐻","Medveď","Choď po štyroch a hlasno mumli!","po štyroch"],["🐸","Žaba","Skáč z drepu tak vysoko, ako vieš!","skok"],["🐍","Had","Plaz sa po bruchu a syč!","plazenie"],["🦩","Plameniak","Stoj na jednej nohe a nespadni!","jedna noha"],["🐧","Tučniak","Kráčaj s nohami pri sebe a mávaj krídlami!","tučniačia chôdza"],["🐘","Slon","Dupkaj a rukou urob chobot!","dupanie"],["🦀","Krab","Choď bokom ako krab!","bokom"],["🐱","Mačka","Natiahni sa a prejdi úplne potichu!","po špičkách"],["🐴","Kôň","Cválaj dookola a zaerdži!","cval"],["🦅","Orol","Roztiahni krídla a leť po izbe!","let"]];
 const FARBY=[["červené","#e5383b","#fff"],["modré","#2474d4","#fff"],["zelené","#2f9e4f","#fff"],["žlté","#ffd23f","#2b2140"],["oranžové","#ff8a1f","#2b2140"],["ružové","#ff8fb8","#2b2140"],["hnedé","#85522f","#fff"],["biele","#ffffff","#2b2140"],["čierne","#1b1b22","#fff"],["fialové","#7a4fd0","#fff"]];
-const POVELY=[["👃","Dotkni sa nosa!"],["👏","Zatlieskaj trikrát!"],["🦘","Skoč do výšky!"],["🌀","Otoč sa dookola!"],["🦩","Stoj na jednej nohe!"],["👋","Zamávaj!"],["🐸","Urob drep!"],["😋","Pohladkaj si brucho!"],["🦶","Dotkni sa prstov na nohách!"],["🦆","Zakývaj zadkom!"],["🤪","Urob smiešnu tvár!"],["😌","Zavri oči!"],["🙌","Ruky hore!"],["🤗","Objím sám seba!"],["😛","Vyplaz jazyk!"]];
+const POVELY=[["👃","Dotkni sa nosa!"],["👏","Zatlieskaj trikrát!"],["🦘","Skoč do výšky!"],["🌀","Otoč sa dookola!"],["🦩","Stoj na jednej nohe!"],["👋","Zamávaj!"],["🐸","Urob drep!"],["😋","Pohladkaj si brucho!"],["🦶","Dotkni sa prstov na nohách!"],["🦆","Zakývaj zadkom!"],["🤪","Urob smiešnu tvár!"],["😌","Zavri oči!"],["🙌","Ruky hore!"],["🤗","Objím sám seba!"],["😛","Vyplaz jazyk!"],["🐻","Prejdi sa ako medveď!"],["🦅","Mávaj rukami ako krídlami!"],["🐱","Natiahni sa ako mačka!"],["🐘","Dupni päťkrát ako slon!"],["🤫","Buď ticho ako myška!"],["💪","Ukáž svaly!"],["🚂","Prejdi sa ako vláčik!"],["🐍","Zasyč ako had!"],["😂","Zasmej sa nahlas!"],["💃","Zatancuj!"],["🤖","Kráčaj ako robot!"],["👂","Chyť sa za uši!"],["🐧","Kráčaj ako tučniak!"],["😘","Pošli niekomu pusu!"],["🦁","Zarev ako lev!"],["🧍","Stoj rovno ako vojak!"]];
 const tvar=(n,f)=>n===1?f[0]:n<5?f[1]:f[2];
 
 /* bubliny: s, ds = veľkosť, t = trvanie letu, i = ako často pribúdajú, naraz = najviac na obrazovke */
@@ -67,19 +67,18 @@ const HRY=[
   
   return()=>{clearInterval(mus);clearTimeout(T);el.classList.remove("ice")};
 }},
-{k:"kaze",n:"Nudi káže",v:"od 3 rokov",c:"#ffd23f",e:"📣",run(el,win){
-  let i=0,T=0;const cmds=shuffle(POVELY).slice(0,10),trap=new Set(shuffle([2,3,4,5,6,7,8,9]).slice(0,3));
-  el.innerHTML=`<p class="big" id="gq">Poslúchni, len keď uvidíš 📣 Nudi káže!</p><div class="gn" id="gn"></div><div class="bar" id="gb"><i></i></div><button type="button" class="cta" id="gs">Začať!</button>`;
-  mountNudi($("gn"),store.wear);
+{k:"kaze",n:"Nudiho príkazy",v:"od 2 rokov",c:"#ffd23f",e:"📣",run(el,win){
+  const cmds=shuffle(POVELY).slice(0,10);let i=0,T=0;
   const go=()=>{
-    if(i===10)return win("Počúvaš na jednotku!");
-    const t=trap.has(i),[pic,c]=cmds[i];i++;el.classList.remove("trap");
-    $("gq").innerHTML=(t?"<small>&nbsp;</small>":"<small>📣 Nudi káže:</small>")+`<span class="em" aria-hidden="true">${pic}</span>`+esc(c);mood($("gn"),"jump",700);babble(t?3:7);
-    const b=$("gb").firstElementChild;b.style.animation="none";void b.offsetWidth;b.style.animation="run 5s linear forwards";
-    T=setTimeout(()=>{if(!t)return go();el.classList.add("trap");$("gq").textContent="Chyták! Nudi nekázal!";sfx.giggle();T=setTimeout(go,2600)},5000);
+    const [pic,c]=cmds[i];
+    el.innerHTML=`<div class="gn sm" id="gn"></div><p>Príkaz ${i+1} z ${cmds.length}</p><p class="big"><span class="em" aria-hidden="true">${pic}</span>${esc(c)}</p><button type="button" class="cta kzel" id="gs">Splnené!</button><button type="button" class="act" id="gi">Iný príkaz</button>`;
+    mountNudi($("gn"),store.wear);mood($("gn"),"jump",700);babble(6);
+    $("gi").onclick=()=>{const L=POVELY.filter(x=>!cmds.includes(x));cmds[i]=L[rnd(L.length)];go()};
+    $("gs").onclick=()=>{$("gs").disabled=$("gi").disabled=true;const r=$("gs").getBoundingClientRect();spark(r.left+r.width/2,r.top,18);sfx.magic();mood($("gn"),"dance",900);T=setTimeout(()=>++i===cmds.length?win("Všetky príkazy splnené!"):go(),850)};
   };
-  $("gs").onclick=()=>{$("gs").remove();go()};
-  return()=>{clearTimeout(T);el.classList.remove("trap")};
+  el.innerHTML=`<div class="gn" id="gn"></div><p class="big">Nudi rozkazuje, ty plníš!</p><button type="button" class="cta" id="gz">Začať!</button>`;
+  mountNudi($("gn"),store.wear);$("gz").onclick=()=>{ac();go()};
+  return()=>clearTimeout(T);
 }},
 {k:"farby",n:"Lovec farieb",v:"od 2 rokov",c:"#9fe3cc",e:"🎨",run(el,win){
   let i=0;const t0=Date.now(),fs=shuffle(FARBY).slice(0,7);
