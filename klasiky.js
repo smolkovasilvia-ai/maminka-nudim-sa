@@ -140,36 +140,48 @@ const TEMY=["zvierat","druhov ovocia","farieb","vecí v kuchyni","hračiek","vec
 /* vyberie z poľa a nezopakuje, kým sa neminú všetky */
 const mech=a=>{let z=[];return()=>{if(!z.length)z=shuffle([...a]);return z.pop()}};
 
+/* každá ďalšia vec znie o tón vyššie, posledná zahrá celý akord */
+const cink=(p,vse)=>{const N=[523,587,659,784,880];tone(N[p-1],0,.28,"triangle",.28);tone(N[p-1]*2,.05,.22,"sine",.12);if(vse)[784,1047,1319].forEach((f,i)=>tone(f,.16+i*.1,.4,"triangle",.24))};
 const volba=(el,q,L,f)=>{el.innerHTML=`<p class="big">${q}</p><div class="kmode">${L.map((m,i)=>`<button type="button" data-i="${i}"><span aria-hidden="true">${m[0]}</span><b>${m[1]}</b>${m[2]?`<small>${m[2]}</small>`:""}</button>`).join("")}</div>`;el.querySelector(".kmode").onclick=e=>{const b=e.target.closest("[data-i]");if(b){sfx.pop();f(+b.dataset.i)}}};
 
 
 /* odmeny: hviezdy a vajíčko v appke + poukážka, ktorá nič nestojí */
 const ODMENY={
-5:{n:"Malá odmena",t:"Drevená truhlička",e:"🎁",s:1,v:0,p:["Veľké medvedie objatie","Tľapnutie a víťazný tanec","Rodič urobí najsmiešnejšiu grimasu","Tajný rodinný pozdrav, ktorý si teraz vymyslíte"]},
-10:{n:"Väčšia odmena",t:"Strieborný poklad",e:"💎",s:2,v:1,p:["Rodič splní jeden smiešny povel","Vyberáš pesničku, na ktorú si všetci zatancujú","Vyberáš, čo sa budeme hrať potom","Rodič bude minútu hovoriť ako robot"]},
-15:{n:"Najväčšia odmena",t:"Kráľovský poklad",e:"👑",s:5,v:1,p:["Vyberáš rozprávku na dobrú noc","Vyberáš, čo bude zajtra na raňajky","Štvrťhodina hry s rodičom, pravidlá určuješ ty","Dnes spolu postavíte pevnosť z diek"]}};
+5:{n:"Malá odmena",s:1,v:0,
+  t:[["🎁", "Darčeková krabica"], ["🧸", "Plyšový kamarát"], ["🎈", "Vzdušný balón"], ["🍭", "Čarovné lízatko"], ["🐚", "Morská mušľa"], ["🪁", "Lietajúci šarkan"]],
+  p:["Veľké medvedie objatie", "Tľapnutie a víťazný tanec", "Rodič urobí najsmiešnejšiu grimasu", "Tajný rodinný pozdrav, ktorý si teraz vymyslíte", "Desať bozkov na líčko", "Rodič ti povie, čo sa mu na tebe najviac páči", "Rodič zakikiríka ako kohút", "Rodič sa ti pokloní ako kráľovi", "Jemné škrabkanie na chrbte", "Rodič ti povie najlepší vtip, aký pozná", "Potlesk v stoji od celej rodiny", "Rodič sa ti ozve hlasom zvieratka, ktoré vyberieš"]},
+10:{n:"Väčšia odmena",s:2,v:1,
+  t:[["💎", "Žiarivý diamant"], ["🔮", "Čarovná guľa"], ["🚀", "Vesmírna raketa"], ["🦄", "Jednorožec"], ["🗝️", "Tajný kľúč"], ["🎠", "Kúzelný kolotoč"]],
+  p:["Rodič splní jeden smiešny povel", "Vyberáš pesničku, na ktorú si všetci zatancujú", "Vyberáš, čo sa budeme hrať potom", "Rodič bude minútu hovoriť ako robot", "Rodič ti porozpráva, čo vyviedol, keď bol malý", "Rodič nakreslí, čo mu povieš", "Masáž chrbta: pečieme pizzu", "Bitka s ponožkami", "Rodič si dá na hlavu, čo mu vyberieš", "Vyberáš, kde budeme dnes sedieť pri večeri", "Spoločná vtipná fotka", "Päť minút skrývačky, rodič hľadá"]},
+15:{n:"Najväčšia odmena",s:5,v:1,
+  t:[["👑", "Kráľovská koruna"], ["🏆", "Zlatý pohár"], ["🏰", "Rozprávkový zámok"], ["🐉", "Dračí poklad"], ["🌈", "Dúhový poklad"], ["🎆", "Veľký ohňostroj"]],
+  p:["Vyberáš rozprávku na dobrú noc", "Vyberáš, čo bude zajtra na raňajky", "Štvrťhodina hry s rodičom, pravidlá určuješ ty", "Dnes spolu postavíte pevnosť z diek", "Piknik na deke v obývačke", "Rodinná diskotéka, hudbu vyberáš ty", "O jednu rozprávku pred spaním viac", "Vyberáš, kam pôjdeme na prechádzku", "Spolu upečieme alebo uvaríme, čo vyberieš", "Večer príbehov s baterkou pod dekou", "Rodinné kino s tvojím filmom", "Hodinu si kráľom alebo kráľovnou dňa"]}};
+/* v každej novej hre do 15 sú na ceste iné poklady */
+const poklady=(b,k)=>{const o=ODMENY[b],n=((store.klasN||{})[k]||0)+KLASIKY.findIndex(h=>h.k===k)*2+b/5-1;const t=o.t[n%o.t.length];return {...o,e:t[0],t:t[1]}};
 
 /* poukážky: sľub rodiča, ktorý si dieťa vyberie hneď alebo neskôr */
-function novaPouk(b){const L=ODMENY[b].p,x={id:Date.now().toString(36)+rnd(1e6).toString(36),t:L[rnd(L.length)],b,ts:Date.now(),used:0};store.pouk.unshift(x);return x}
+/* poradie: najprv poukážky, ktoré ešte neboli, potom najdávnejšie */
+const poradie=b=>{const k=t=>{const i=store.pouk.findIndex(x=>x.t===t);return i<0?1e9:i};return shuffle(ODMENY[b].p).sort((a,c)=>k(c)-k(a))};
+function novaPouk(b,e){const x={id:Date.now().toString(36)+rnd(1e6).toString(36),t:poradie(b)[0],b,e,ts:Date.now(),used:0};store.pouk.unshift(x);return x}
 /* kto body získal skôr, ako sa poukážky ukladali, dostane ich dodatočne */
 function poukStart(){if(Array.isArray(store.pouk))return;store.pouk=[];for(const b of Object.values(store.klas||{}))for(const o of [5,10])if(b>=o)store.pouk.unshift({id:"s"+o+rnd(1e6),t:ODMENY[o].p[0],b:o,ts:Date.now(),used:0});save()}
 function renderPouk(){
   const L=[...store.pouk].sort((a,b)=>!!a.used-!!b.used||b.ts-a.ts),v=L.filter(x=>!x.used).length;
   $("poukHint").textContent=L.length?`Poukážka je sľub od rodiča. Keď si ju chceš vybrať, ukáž ju a ťukni na Použiť. ${v?`Čaká ich tu ${v}.`:"Všetky sú použité."}`:"Za 5, 10 a 15 bodov v Overených klasikách dostaneš poukážku, napríklad na veľké medvedie objatie. Uloží sa sem.";
-  $("pouk").innerHTML=L.slice(0,30).map(x=>`<div class="ptic ${x.used?"used":""}"><span aria-hidden="true">${(ODMENY[x.b]||ODMENY[5]).e}</span><b>${esc(x.t)}</b><button type="button" class="act ${x.used?"":"on"}" data-pk="${esc(x.id)}">${x.used?"Vrátiť":"Použiť"}</button></div>`).join("");
+  $("pouk").innerHTML=L.slice(0,30).map(x=>`<div class="ptic ${x.used?"used":""}"><span aria-hidden="true">${x.e||(ODMENY[x.b]||ODMENY[5]).t[0][0]}</span><b>${esc(x.t)}</b><button type="button" class="act ${x.used?"":"on"}" data-pk="${esc(x.id)}">${x.used?"Vrátiť":"Použiť"}</button></div>`).join("");
 }
 /* spoločné body jednej hry; rozohratá hra sa dá dokončiť aj neskôr */
 function bodovanie(el,win,h){
   if(!store.klas)store.klas={};
-  const mam=()=>store.klas[h.k]||0;
-  const cesta=()=>{const b=mam(),d=[5,10,15].find(x=>x>b)||15;return `<div class="kpath" role="img" aria-label="Body: ${b} z 15">${Array.from({length:15},(_,i)=>{const n=i+1,o=ODMENY[n];return `<i class="${n<=b?"on":""} ${o?"od":""} ${n===b?"now":""}">${o?o.e:""}</i>`}).join("")}</div><p class="ktip">${b<15?`Ešte ${d-b} ${d-b===1?"bod":d-b<5?"body":"bodov"} a je tu ${ODMENY[d].n.toLowerCase()}`:"Všetkých 15!"}</p>`};
+  let PO=null;const mam=()=>store.klas[h.k]||0;
+  const cesta=()=>{const b=mam(),d=[5,10,15].find(x=>x>b)||15;return `<div class="kpath" role="img" aria-label="Body: ${b} z 15">${Array.from({length:15},(_,i)=>{const n=i+1,o=ODMENY[n]&&poklady(n,h.k);return `<i class="${n<=b?"on":""} ${o?"od":""} ${n===b?"now":""}">${o?o.e:""}</i>`}).join("")}</div><p class="ktip">${b<15?`Ešte ${d-b} ${d-b===1?"bod":d-b<5?"body":"bodov"} a je tu ${ODMENY[d].n.toLowerCase()}`:"Všetkých 15!"}</p>`};
   const poklad=(b,dalej)=>{
-    const o=ODMENY[b];sfx.pop();
+    const o=PO||poklady(b,h.k);sfx.pop();
     el.innerHTML=`<p class="ktip">${b} bodov!</p><p class="big">${o.n}</p><button type="button" class="kchest c${b}" id="kt" aria-label="Otvoriť: ${o.t}"><span aria-hidden="true">${o.e}</span></button><p class="big" id="ko">Ťukni a otvor</p>`;
     $("kt").onclick=()=>{
       /* odmena sa zapísala už pri zisku bodu, tu sa len ukáže */
       const z=store.klasO||{s:o.s,v:0};b===15?sfx.gold():sfx.magic();confetti();spark(innerWidth/2,innerHeight*.4,b===15?30:16);
-      const L=o.p,P=store.pouk.find(x=>x.id===z.p)||novaPouk(b);let i=L.indexOf(P.t);
+      const P=store.pouk.find(x=>x.id===z.p)||novaPouk(b,o.e),L=[P.t,...poradie(b).filter(t=>t!==P.t)];let i=0;
       el.innerHTML=`<div class="kchest c${b} open" aria-hidden="true"><i class="rays"></i><span>${o.e}</span></div><p class="big">${o.t}</p><p class="plus">+${z.s} ${hv(z.s)}${z.v?" a čarovné vajíčko 🥚":""}</p><div class="kpou"><small>Poukážka od rodiča</small><b id="kpt"></b><span>Vyber si ju hneď alebo neskôr. Nájdeš ju v časti Pre deti, Moje poukážky.</span></div><button type="button" class="act" id="kpi">Iná poukážka</button><button type="button" class="cta" id="kd">${b===15?"Dokončiť hru":"Hráme ďalej!"}</button>${b<15?`<button type="button" class="act" id="kk">Dnes stačí</button>`:""}`;
       const u=()=>{P.t=L[(i+L.length)%L.length];$("kpt").textContent=P.t;save()};u();$("kpi").onclick=()=>{i++;sfx.tap();u()};
       $("kd").onclick=dalej;if($("kk"))$("kk").onclick=closeOver;
@@ -177,13 +189,14 @@ function bodovanie(el,win,h){
   };
   /* pripíše bod, ukáže cestu a pri 5, 10 a 15 otvorí poklad */
   const bod=(nadpis,dalej)=>{
-    const b=mam()+1,o=ODMENY[b];
-    if(o){addStars(o.s);store.klasO={s:o.s,v:o.v?screenEgg():0,p:novaPouk(b).id}}
+    const b=mam()+1,o=ODMENY[b]&&poklady(b,h.k);PO=o;
+    if(o){addStars(o.s);store.klasO={s:o.s,v:o.v?screenEgg():0,p:novaPouk(b,o.e).id}}
     store.klas[h.k]=b>=15?0:b;save();
     const koniec=()=>win("Zvládli ste všetkých 15! Ste majstri: "+h.n);
     if(o){sfx.win();confetti()}else{sfx.magic();spark(innerWidth/2,innerHeight*.35,14)}
     const zobraz=()=>{const x=store.klas[h.k];store.klas[h.k]=b;const c=cesta();store.klas[h.k]=x;return c};
     el.innerHTML=`${nadpis}<p class="kplus">+1 bod</p>${zobraz()}<button type="button" class="cta" id="kd">${o?"Otvoriť odmenu!":"Ďalšie kolo"}</button>`;
+    if(b>=15){store.klasN=store.klasN||{};store.klasN[h.k]=(store.klasN[h.k]||0)+1;save()}
     $("kd").onclick=()=>o?poklad(b,b===15?koniec:dalej):dalej();
   };
   return {bod,cesta,mam};
@@ -240,10 +253,10 @@ const KLASIKY=[
     const hraj=()=>{
       let p=0,left=100;if($("ks"))$("ks").remove();ac();
       $("kr").innerHTML=`${m?`<div class="ktime"><i id="kt"></i></div>`:""}<button type="button" class="kpalce" id="kf" aria-label="Pridať jednu vec"></button><p class="ktip">Za každú povedanú vec ťuknite sem.</p>`;
-      const pal=()=>{$("kf").innerHTML=Array.from({length:ciel},(_,k)=>`<i class="${k<p?"on":""}">${k+1}</i>`).join("")};pal();
-      const koniec=y=>{clearInterval(R);$("kf").disabled=true;if(y){R=0;return setTimeout(()=>{if($("kf"))B.bod(`<p class="big">Super, máš to!</p>`,kolo)},500)}sfx.bell();
+      const pal=()=>{$("kf").innerHTML=Array.from({length:ciel},(_,k)=>`<i class="${k<p?"on":""} ${k===p-1?"nov":""} ${p===ciel?"vsetky":""}" style="--i:${k}">${p===ciel?"✓":k+1}</i>`).join("")};pal();
+      const koniec=y=>{clearInterval(R);$("kf").disabled=true;if(y){R=0;if($("ki"))$("ki").disabled=true;return setTimeout(()=>{if($("kf"))B.bod(`<p class="big">Super, máš to!</p>`,kolo)},1000)}sfx.bell();
         el.insertAdjacentHTML("beforeend",`<p class="big" aria-live="polite">Čas! Skoro.</p><button type="button" class="cta" id="kd">Ďalšia téma</button>`);$("ki").remove();$("kd").onclick=kolo;$("kd").scrollIntoView({block:"nearest"})};
-      $("kf").onclick=()=>{p++;sfx.tap();pal();if(p===ciel)koniec(true)};
+      $("kf").onclick=()=>{if(p>=ciel)return;p++;pal();const q=el.querySelector(".kpalce .nov").getBoundingClientRect();spark(q.left+q.width/2,q.top+q.height/2,p===ciel?22:10);cink(p,p===ciel);if(p===ciel)koniec(true)};
       if(m){const od=Date.now();R=setInterval(()=>{if(!$("kt"))return clearInterval(R);left=100-(Date.now()-od)/100;$("kt").style.width=Math.max(0,left)+"%";if(left<=0)koniec(false)},100)}
     };
     kolo();
