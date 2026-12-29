@@ -11,6 +11,130 @@ const BALICKY=[
 ["Povolania","👩‍🚒",[["👩‍🚒","hasička"],["👮","policajt"],["👩‍⚕️","lekárka"],["👨‍🍳","kuchár"],["👩‍🏫","učiteľka"],["👨‍🌾","farmár"],["👩‍🚀","kozmonautka"],["👨‍🎨","maliar"],["👷","stavbár"],["👩‍✈️","pilotka"],["💇","kaderník"],["👨‍🔧","automechanik"],["👩‍🎤","speváčka"],["🦷","zubár"],["📮","poštár"],["🚌","šofér autobusu"]],["Nosí uniformu?", "Pracuje vonku?", "Pomáha chorým?", "Potrebuje auto?"]],
 ["Rozprávky","🏰",[["👸","princezná"],["🤴","princ"],["🐉","drak"],["🧙","čarodejník"],["🧚","víla"],["🧜‍♀️","morská víla"],["🦄","jednorožec"],["👻","duch"],["🏴‍☠️","pirát"],["🧛","upír"],["🤖","robot"],["🎅","Mikuláš"],["⛄","snehuliak"],["🦸","superhrdina"],["👑","kráľ"],["🧞","džin"],["🐺","vlk z Červenej čiapočky"],["🐷","tri prasiatka"]],["Vie čarovať?", "Je to dobrá postava?", "Vie lietať?", "Nosí korunu?"]]
 ];
+/* dve stopy ku každému nápadu, tretia nápoveda je prvé písmeno */
+const STOPY={"pes": ["Je to najlepší kamarát človeka.", "Vrtí chvostom a šteká."],
+"mačka": ["Rada spí a umýva sa jazykom.", "Pradie a chytá myši."],
+"myš": ["Je maličká a sivá.", "Má rada syr a bojí sa mačky."],
+"zajac": ["Má dlhé uši.", "Skáče a chrúme mrkvu."],
+"líška": ["Býva v lese a má huňatý chvost.", "V rozprávkach je prefíkaná."],
+"medveď": ["Je veľký a chlpatý.", "V zime spí a má rád med."],
+"panda": ["Je čierno-biela.", "Celý deň žuje bambus."],
+"koala": ["Žije v Austrálii.", "Drží sa stromu a skoro stále spí."],
+"tiger": ["Je to veľká divá mačka.", "Je oranžový a má čierne pruhy."],
+"lev": ["Hovorí sa mu kráľ zvierat.", "Má veľkú hrivu a hlasno reve."],
+"krava": ["Pasie sa na lúke.", "Dáva nám mlieko."],
+"prasiatko": ["Býva na dvore a je ružové.", "Má zakrútený chvostík a ryje v blate."],
+"žaba": ["Je zelená a býva pri rybníku.", "Skáče a kváka."],
+"opica": ["Šplhá po stromoch.", "Má rada banány a robí grimasy."],
+"sliepka": ["Behá po dvore a má perie.", "Znáša vajíčka."],
+"tučniak": ["Je to vták, ale nelieta.", "Žije na ľade a vyzerá ako vo fraku."],
+"kačka": ["Pláva po rybníku.", "Kolíše sa pri chôdzi a má plochý zobák."],
+"orol": ["Je to veľký silný vták.", "Lieta vysoko nad horami."],
+"sova": ["V noci nespí.", "Má veľké oči a húka."],
+"netopier": ["Lieta, ale nie je to vták.", "Spí dolu hlavou."],
+"vlk": ["Býva v lese a vyzerá ako pes.", "Vyje na mesiac."],
+"kôň": ["Má hrivu a kopytá.", "Dá sa na ňom jazdiť."],
+"včela": ["Je malá a bzučí.", "Robí med."],
+"motýľ": ["Kedysi to bola húsenica.", "Má krásne farebné krídla."],
+"slimák": ["Je veľmi pomalý.", "Nosí si domček na chrbte."],
+"lienka": ["Je maličká a nosí šťastie.", "Je červená s čiernymi bodkami."],
+"mravec": ["Je maličký, ale veľmi silný.", "Býva s ostatnými v kope z ihličia."],
+"pavúk": ["Má osem nôh.", "Tká sieť."],
+"korytnačka": ["Je pomalá a žije veľmi dlho.", "Schová sa do svojho panciera."],
+"had": ["Nemá žiadne nohy.", "Plazí sa a syčí."],
+"krab": ["Býva pri mori.", "Chodí bokom a má klepetá."],
+"rybka": ["Žije vo vode.", "Má plutvy a je úplne ticho."],
+"delfín": ["Žije v mori a je veľmi múdry.", "Vyskakuje nad vodu a kamaráti sa s ľuďmi."],
+"veľryba": ["Žije v mori a je obrovská.", "Strieka vodu z chrbta."],
+"žralok": ["Žije v mori a ľudia sa ho boja.", "Má veľa ostrých zubov a plutvu nad vodou."],
+"krokodíl": ["Je zelený a leží pri rieke.", "Má dlhú papuľu plnú zubov."],
+"zebra": ["Podobá sa na koňa.", "Je čierno-biela a volá sa tak aj priechod cez cestu."],
+"slon": ["Je obrovský a sivý.", "Má chobot a veľké uši."],
+"žirafa": ["Žije v Afrike a má škvrny.", "Má najdlhší krk na svete."],
+"klokan": ["Žije v Austrálii.", "Skáče a mláďa nosí vo vrecku."],
+"ovca": ["Pasie sa na lúke.", "Z jej vlny je teplý sveter."],
+"koza": ["Býva na dvore a má bradu.", "Má rožky a hovorí „mé“."],
+"jeleň": ["Býva v lese.", "Na hlave má veľké parohy."],
+"ježko": ["Je malý a v noci dupoce po záhrade.", "Má pichliače."],
+"ťava": ["Žije na púšti.", "Na chrbte má hrby."],
+"hroch": ["Je tučný a veľký.", "Celý deň sa kúpe a má obrovské ústa."],
+"papagáj": ["Je to veľmi farebný vták.", "Vie opakovať slová."],
+"veverička": ["Skáče po stromoch.", "Je hrdzavá a zbiera oriešky."],
+"jablko": ["Je to ovocie zo stromu.", "Je okrúhle, červené alebo zelené."],
+"banán": ["Je to žlté ovocie.", "Treba ho ošúpať a majú ho rady opice."],
+"jahoda": ["Je to malé sladké ovocie.", "Je červená s bodkami."],
+"mrkva": ["Rastie v zemi.", "Je oranžová a chutí zajacom."],
+"pizza": ["Je okrúhla a krája sa na trojuholníky.", "Je na nej syr a paradajková omáčka."],
+"zmrzlina": ["Je sladká a studená.", "V lete sa líže z kornútka."],
+"syr": ["Robí sa z mlieka.", "Niekedy má diery a chutí myšiam."],
+"chlieb": ["Kupuje sa v pekárni.", "Natiera sa naň maslo."],
+"vajíčko": ["Vnútri je biele a žlté.", "Znesie ho sliepka."],
+"špagety": ["Jedia sa vidličkou a namotávajú sa.", "Sú dlhé a tenké."],
+"melón": ["Je to veľké ovocie na leto.", "Vonku je zelený, vnútri červený."],
+"zemiak": ["Vykopáva sa na poli.", "Robia sa z neho hranolčeky."],
+"čokoláda": ["Je to hnedá sladkosť.", "Láme sa na kocky a topí sa v ruke."],
+"med": ["Je veľmi sladký a lepkavý.", "Robia ho včely."],
+"palacinky": ["Pečú sa na panvici.", "Sú tenké, okrúhle a dáva sa do nich džem."],
+"pukance": ["Robia sa z kukurice a pri varení vyskakujú.", "Jedia sa v kine."],
+"citrón": ["Je to žlté ovocie.", "Je veľmi kyslý."],
+"uhorka": ["Je to dlhá zelená zelenina.", "Dáva sa do šalátu alebo sa zavára."],
+"polievka": ["Je teplá a tekutá.", "Jeme ju lyžicou z hlbokého taniera."],
+"torta": ["Je sladká a delí sa na kúsky.", "Na narodeniny má na sebe sviečky."],
+"posteľ": ["Je mäkká a stojí v izbe.", "Spíš v nej."],
+"stolička": ["Má štyri nohy, ale nechodí.", "Sedíš na nej, keď ješ."],
+"lyžica": ["Je v kuchyni v zásuvke.", "Ješ ňou polievku."],
+"kľúč": ["Je malý a z kovu.", "Otvoríš ním dvere."],
+"dáždnik": ["Rozkladá sa a skladá.", "Nosíš ho, keď prší."],
+"ponožka": ["Nosí sa vždy v páre.", "Dáva sa na nohu do topánky."],
+"kniha": ["Má veľa strán.", "Čítajú sa z nej rozprávky."],
+"budík": ["Ukazuje čas.", "Ráno ťa zobudí."],
+"zubná kefka": ["Nájdeš ju v kúpeľni.", "Ráno a večer ňou čistíš niečo v ústach."],
+"plyšák": ["Je mäkký.", "Tuliš sa k nemu, keď spíš."],
+"lampa": ["Zapína sa vypínačom.", "Svieti."],
+"nožnice": ["Majú dve ostré časti.", "Strihá sa nimi papier."],
+"metla": ["Má dlhú rúčku.", "Zametá sa ňou a lieta na nej ježibaba."],
+"dvere": ["Má ich každá izba.", "Otvárajú sa a zatvárajú, majú kľučku."],
+"balón": ["Býva na oslave.", "Nafúkneš ho a môže prasknúť."],
+"bicykel": ["Má dve kolesá.", "Musíš šliapať do pedálov."],
+"mydlo": ["Je v kúpeľni a šmýka sa.", "Umývaš si ním ruky."],
+"mobil": ["Nosí sa vo vrecku.", "Dá sa ním volať a fotiť."],
+"zrkadlo": ["Visí na stene.", "Keď sa doň pozrieš, uvidíš seba."],
+"školská taška": ["Nosí sa na chrbte.", "Deti v nej majú peračník a zošity."],
+"hasička": ["Nosí prilbu.", "Jazdí na červenom aute so sirénou."],
+"policajt": ["Nosí uniformu.", "Stráži poriadok a chytá zlodejov."],
+"lekárka": ["Nosí biely plášť.", "Lieči choré deti."],
+"kuchár": ["Nosí vysokú bielu čiapku.", "Varí jedlo."],
+"učiteľka": ["Pracuje s deťmi.", "Píše na tabuľu a dáva známky."],
+"farmár": ["Pracuje vonku.", "Jazdí na traktore a stará sa o zvieratá."],
+"kozmonautka": ["Nosí veľký biely oblek.", "Letí raketou do vesmíru."],
+"maliar": ["Potrebuje farby.", "Drží štetec a tvorí obrazy."],
+"stavbár": ["Nosí na hlave prilbu.", "Vďaka nemu máme domy."],
+"pilotka": ["Pracuje vysoko nad zemou.", "Riadi lietadlo."],
+"kaderník": ["Potrebuje hrebeň a nožnice.", "Strihá vlasy."],
+"automechanik": ["Má často špinavé ruky.", "Opravuje autá."],
+"speváčka": ["Stojí na pódiu.", "Drží mikrofón a spieva."],
+"zubár": ["Máš pri ňom otvorené ústa.", "Opravuje zuby."],
+"poštár": ["Chodí od domu k domu.", "Nosí listy a balíky."],
+"šofér autobusu": ["Celý deň sedí a jazdí.", "Vozí veľa ľudí a stojí na zastávkach."],
+"princezná": ["Býva na zámku.", "Nosí krásne šaty a korunku."],
+"princ": ["Jazdí na bielom koni.", "V rozprávke bojuje s drakom."],
+"drak": ["Je veľký a lieta.", "Chrlí oheň."],
+"čarodejník": ["Má dlhú bradu a špicatý klobúk.", "Vie robiť kúzla."],
+"víla": ["Je maličká a má krídla.", "Má čarovnú paličku."],
+"morská víla": ["Žije v mori.", "Namiesto nôh má rybí chvost."],
+"jednorožec": ["Vyzerá ako kôň.", "Na čele má dlhý čarovný roh."],
+"duch": ["Je biely a lieta.", "Straší a robí „húúú“."],
+"pirát": ["Plaví sa na lodi.", "Má pásku cez oko a hľadá poklad."],
+"upír": ["Spí cez deň.", "Má dva dlhé zuby a čierny plášť."],
+"robot": ["Je z kovu.", "Hovorí mechanicky a má v sebe batérie."],
+"Mikuláš": ["Prichádza v zime.", "Dáva sladkosti do čižmičiek."],
+"snehuliak": ["Vidíš ho len v zime.", "Má nos z mrkvy a na slnku sa roztopí."],
+"superhrdina": ["Je veľmi silný.", "Má plášť a zachraňuje ľudí."],
+"kráľ": ["Sedí na tróne.", "Vládne krajine a má korunu."],
+"džin": ["Splní ti tri želania.", "Býva v čarovnej lampe."],
+"vlk z Červenej čiapočky": ["Je to zlá postava z lesa.", "Preobliekol sa za starú mamu."],
+"tri prasiatka": ["Sú to súrodenci.", "Každé si postavilo iný domček."]};
+const stopa=(s,i)=>i<2?STOPY[s[1]][i]:`Začína sa na ${/^ch/i.test(s[1])?"CH":s[1][0].toUpperCase()}.`;
 BALICKY.unshift(["Všetko spolu","🎲",BALICKY.flatMap(b=>b[2]),["Je to živé?","Dá sa to zjesť?","Máme to doma?","Je to väčšie ako ja?"]]);
 const TEMY=["zvierat","druhov ovocia","farieb","vecí v kuchyni","hračiek","vecí, ktoré sú mokré","vecí, ktoré sú okrúhle","druhov zeleniny","vecí, ktoré lietajú","kusov oblečenia","vecí v kúpeľni","dopravných prostriedkov","zvierat z lesa","zvierat z mora","sladkostí","mien dievčat","mien chlapcov","častí tela","vecí, ktoré sú studené","vecí, ktoré svietia","vecí, ktoré voňajú","športov","rozprávok","povolaní","vecí, ktoré sú červené","vecí, ktoré majú kolesá","vecí, ktoré vydávajú zvuk","vecí v škole","nápojov","vecí, ktoré sa nedajú kúpiť","vecí, ktoré sú mäkké","zvierat, ktoré majú srsť"];
 /* vyberie z poľa a nezopakuje, kým sa neminú všetky */
@@ -72,15 +196,16 @@ const KLASIKY=[
 {k:"kl_hadaj",id:"hadaj",n:"Hádaj, na čo myslím",v:"od 4 rokov",c:"#c7b8f5",e:"🤔",run(el,win){
   const B=bodovanie(el,win,this),H=hraci();let kolo=0;
   volba(el,"Na čo budete myslieť?",BALICKY.map(b=>[b[1],b[0]]),i=>{
-    overBack=()=>playGame(KLASIKY[0]);const [,,L,Q]=BALICKY[i],tahaj=mech(L);let s,kto;
-    const nove=()=>{kto=H[kolo++%H.length];s=tahaj();
+    overBack=()=>playGame(KLASIKY[0]);const [,,L,Q]=BALICKY[i],tahaj=mech(L);let s,kto,nap=0;
+    const nove=()=>{kto=H[kolo++%H.length];s=tahaj();nap=0;
       el.innerHTML=`${B.cesta()}<p class="big">Myslí ${esc(kto)}</p><div class="kbig" aria-hidden="true">🤫</div><p class="ktip">Mobil si vezme ${esc(kto)}. Ostatní sa nepozerajú!</p><button type="button" class="cta" id="kv">Ukáž mi nápad</button><button type="button" class="act" id="kn">Myslí niekto iný</button>`;
       $("kv").onclick=ukaz;$("kn").onclick=nove};
     const ukaz=()=>{sfx.pop();
       el.innerHTML=`<p class="big">Mysli na toto</p>${karta(s)}<button type="button" class="cta" id="kh">Mám, skryť</button><button type="button" class="act" id="ki">Iný nápad</button>`;
-      $("kh").onclick=hadaj;$("ki").onclick=()=>{s=tahaj();ukaz()}};
+      $("kh").onclick=hadaj;$("ki").onclick=()=>{s=tahaj();nap=0;ukaz()}};
     const hadaj=()=>{sfx.tap();
-      el.innerHTML=`<p class="big">Pýtajte sa a hádajte!</p><p class="ktip">Odpovedá ${esc(kto)}, a to len áno alebo nie.</p><div class="khelp"><b>Neviete, čo sa spýtať?</b>${Q.map(q=>`<span>${q}</span>`).join("")}</div><button type="button" class="cta kzel" id="ku">Uhádnuté!</button><button type="button" class="act kspat" id="kv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Otočiť kartičku späť</button><button type="button" class="act kcer" id="kx">Nevieme, prezraď</button>`;
+      el.innerHTML=`<p class="big">Pýtajte sa a hádajte!</p><p class="ktip">Odpovedá ${esc(kto)}, a to len áno alebo nie.</p><div class="khelp" aria-live="polite">${nap?`<b>Nápoveda</b>${Array.from({length:nap},(_,i)=>`<span class="nap">${stopa(s,i)}</span>`).join("")}`:`<b>Neviete, čo sa spýtať?</b>${Q.map(q=>`<span>${q}</span>`).join("")}`}</div>${nap<3?`<button type="button" class="act knap" id="kp">💡 ${nap?"Ďalšia nápoveda":"Nápoveda"} (${3-nap})</button>`:""}<button type="button" class="cta kzel" id="ku">Uhádnuté!</button><button type="button" class="act kspat" id="kv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Otočiť kartičku späť</button><button type="button" class="act kcer" id="kx">Nevieme, prezraď</button>`;
+      if($("kp"))$("kp").onclick=()=>{nap++;hadaj()};
       $("ku").onclick=()=>B.bod(karta(s),nove);$("kv").onclick=()=>{ukaz();el.querySelector(".kcard").classList.add("otoc")};
       $("kx").onclick=()=>{sfx.pop();el.innerHTML=`<p class="big">Bolo to toto</p>${karta(s)}<p class="ktip">Nevadí, body vám ostávajú.</p><button type="button" class="cta" id="kd">Ďalšie kolo</button>`;$("kd").onclick=nove}};
     nove();

@@ -238,3 +238,4 @@ nav button{position:relative}nav [data-n]:not([data-n=""])::after{content:attr(d
 .otoc{animation:otoc .45s ease-out}@keyframes otoc{from{transform:perspective(700px) rotateY(-95deg)}}
 .kpou span{display:block;font-size:15px;font-weight:600;margin-top:6px}#poukazky{scroll-margin-top:16px}
 .pouk{display:grid;gap:10px}.ptic{display:flex;align-items:center;gap:12px;background:var(--card);border:3px dashed var(--coral);border-radius:22px;padding:12px 14px}.ptic span{font-size:36px;line-height:1.1}.ptic b{flex:1;min-width:0;font:800 19px/1.2 "Baloo 2",sans-serif}.ptic.used{border-color:var(--line);opacity:.65}.ptic.used b{text-decoration:line-through}
+.stage .act.knap{background:var(--sun);border-color:var(--sun)}.khelp .nap{font:800 21px/1.25 "Baloo 2",sans-serif;animation:hop .5s}.khelp .nap+.nap{border-top:2px solid #2b214018;padding-top:6px}
