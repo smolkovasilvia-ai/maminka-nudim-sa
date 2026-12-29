@@ -44,7 +44,6 @@ function renderHome(){
   syncAges();
   const n=names();
   $("hello").textContent=n.length?`${joinA(n)} sa ${n.length>1?"nudia":"nudí"}? Ja mám plán!`:st.ages.length?"Nuda? Ja mám plán!":"Ahoj, som Nudi! Koľko rokov má dieťa?";
-  $("go").textContent=n.length||st.ages.length?"Pomôž nám!":"Vybrať vek";
   $("who").innerHTML=store.kids.map(k=>`<button type="button" class="chip kid" data-kid="${esc(k.id)}" aria-pressed="${st.kidSel.includes(k.id)}">${esc(k.name)}<small>${ageLabel(k.age)}</small></button>`).join("")+
     (st.kidSel.length?[]:AGES).map((a,i)=>`<button type="button" class="chip" data-a="${i}" aria-pressed="${!st.kidSel.length&&st.ages.includes(i)}">${a[2]}</button>`).join("")+
     `<button type="button" class="chip add" id="addKid" aria-expanded="${!$("kform").hidden}">${store.kids.length?"Upraviť deti":"+ Pridať dieťa"}</button>`;
