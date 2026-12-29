@@ -222,3 +222,4 @@ nav button{position:relative}nav [data-n]:not([data-n=""])::after{content:attr(d
 .pl{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding:10px 0;border-top:2px solid var(--line)}.pn{flex:1 1 96px;min-width:0}.pn b{display:block;font-size:19px;overflow-wrap:anywhere}.pn small{font-weight:700;font-variant-numeric:tabular-nums}.pl output{min-width:36px;text-align:center;font:800 32px/1 "Baloo 2",sans-serif}.pl .act{min-width:48px;padding-inline:10px}
 #tF{display:flex;gap:8px;margin:12px 0}#tF input{flex:1;min-width:0}
 .pod{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}.pod li{display:flex;align-items:center;gap:12px;background:#fff;color:var(--dark);border-radius:20px;padding:10px 16px}.pod span{font-size:34px}.pod b{flex:1;font-size:20px}.pod em{font-style:normal;font-weight:700}.pod .r0{background:var(--sun)}.pod .r0 span{font-size:46px}
+.over.deck{overflow-x:hidden}

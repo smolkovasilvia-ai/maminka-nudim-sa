@@ -106,8 +106,8 @@ function pick(o){
   if(o.solo){
     let q=c.filter(x=>x.r==="samo");
     if(q.length<3){q=POOL.filter(x=>!store.hidden[x.id]&&x.r==="samo"&&x.p.includes(st.place)&&st.ages.some(a=>x.a.includes(a)))}
-    if(st.ages.includes(0)&&st.ages.length===1){notes.push("Bábätko potrebuje vašu blízkosť stále, preto sú tu pokojné hry, pri ktorých si aj vy oddýchnete.");c=c.filter(x=>x.m==="calm"||x.r==="samo")}
-    else if(q.length)c=q;else notes.push("Na tomto mieste nemáme hry, ktoré dieťa zvládne samo. Tu sú tie spoločné.");
+    if(st.ages.includes(0)&&st.ages.length===1){notes.push("Bábätko potrebuje vašu blízkosť stále, preto sú tu pokojné hry, pri ktorých si aj vy oddýchnete.");const k=c.filter(x=>x.m==="calm"||x.r==="samo");if(k.length)c=k}
+    else if(q.length){c=q;if(st.ages.includes(1))notes.push("Batoľa sa pri týchto hrách zabaví popri vás. Majte ho stále na očiach.")}else notes.push("Na tomto mieste nemáme hry, ktoré dieťa zvládne samo. Tu sú tie spoločné.");
   }
   if(st.quiet){const q=c.filter(x=>x.q);if(q.length)c=q}
   return {list:c.map(x=>({x,s:score(x)})).sort((a,b)=>b.s-a.s).map(o=>o.x),note:notes.join(" ")};
@@ -123,8 +123,10 @@ function steps(x){
   return r;
 }
 function own(t){const n=names();return n.length?t.replace(/(^|[^\p{L}])(Ema|Lucka)(?!\p{L})/gu,(m,a)=>a+n[0]):t}
-const plain=x=>`${x.n}\n\n${steps(x).map((s,i)=>`${i+1}. ${own(s)}`).join("\n")}\n\nPrečo to funguje: ${x.why}${x.v?`\n\nInak: ${x.v}`:""}${x.w?`\n\nPozor: ${x.w}`:""}`;
-const tags=x=>`<div class="tags"><span>${x.t>=60?"hodina a viac":x.t+" min"}</span><span>${x.need==="nič"?"nič netreba":x.need}</span><span>${x.r==="spolu"?"hráte sa spolu":"zvládne samo"}</span></div>`;
+/* pozor pri hre + pozor pre zvolené miesto */
+const pozor=x=>{const m=x.p.includes(st.place)&&MIESTO_POZOR[st.place];return [x.w,m&&!(x.w||"").includes(m)?m:""].filter(Boolean).join(" ")};
+const plain=x=>`${x.n}\n\n${steps(x).map((s,i)=>`${i+1}. ${own(s)}`).join("\n")}\n\nPrečo to funguje: ${x.why}${x.v?`\n\nInak: ${x.v}`:""}${pozor(x)?`\n\nPozor: ${pozor(x)}`:""}`;
+const tags=x=>`<div class="tags"><span>${x.t>=60?"hodina a viac":x.t+" min"}</span><span>${x.need==="nič"?"nič netreba":x.need}</span><span>${x.r==="spolu"?"hráte sa spolu":x.a[0]<2?"hrá sa popri vás":"zvládne samo"}</span>${x.od&&(st.ages.includes(0)||!st.ages.length)?`<span>bábätko: ${OD[x.od]}</span>`:""}</div>`;
 
 /* ---------- Okno cez celú obrazovku ---------- */
 let overEnd=null,overBack=null,lastFocus=null;
@@ -152,7 +154,7 @@ function drawDeck(){
   const fav=store.fav.includes(x.id);
   openOver("deck",`${deck.note?`<p class="note">${esc(deck.note)}</p>`:""}
   <div class="pile"><article class="card" id="card"><div class="art" style="background:${THEMES[THEME_OF[x.id]][0]}">${ill(x)}<span class="stamp yes">Hráme!</span><span class="stamp nope">Iné</span></div>
-  <div class="cbody"><h2>${x.n}</h2>${tags(x)}<p class="lead">${esc(own(steps(x)[0]))}</p>${x.w?`<p class="warn">Pozor: ${x.w}</p>`:""}
+  <div class="cbody"><h2>${x.n}</h2>${tags(x)}<p class="lead">${esc(own(steps(x)[0]))}</p>${pozor(x)?`<p class="warn">Pozor: ${pozor(x)}</p>`:""}
   <details><summary>Prečo to funguje</summary><p>${x.why}</p></details></div></article></div>
   <div class="dbtn"><button type="button" class="round" id="dNext"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0112-5l2 2M19 4v5h-5M19 12a7 7 0 01-12 5l-2-2M5 20v-5h5"/></svg>Iné</button><button type="button" class="cta" id="dPlay">Hráme sa!</button><button type="button" class="round ${fav?"on":""}" id="dFav" aria-pressed="${fav}"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.500A4.200 4.200 0 0112 7a4.200 4.200 0 018 2.500C20 15 12 20 12 20z"/></svg>Uložiť</button></div>
   <details class="opts"><summary>Ďalšie možnosti</summary><div class="chips"><button type="button" class="act" id="dPrev" ${deck.i?"":"disabled"}>Predošlá karta</button><button type="button" class="act" id="dCopy">Poslať alebo kopírovať</button><button type="button" class="act" data-hide="known">Už poznáme</button><button type="button" class="act" data-hide="bored">Nebaví nás</button></div></details>`,null,"Nápad na hru");
@@ -221,7 +223,7 @@ function openWheel(){
 /* ---------- Režim hry krok za krokom ---------- */
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 function startPlay(x){
-  const list=[...(x.need!=="nič"||x.w?[{h:"Pripravte si",t:x.need==="nič"?"Nepotrebujete nič.":x.need[0].toUpperCase()+x.need.slice(1)+".",w:x.w}]:[]),...steps(x).map((t,i)=>({h:"Krok "+(i+1),t:own(t)})),...(x.v?[{h:"A ešte inak",t:x.v}]:[])];
+  const list=[...(x.need!=="nič"||pozor(x)?[{h:"Pripravte si",t:x.need==="nič"?"Nepotrebujete nič.":x.need[0].toUpperCase()+x.need.slice(1)+".",w:pozor(x)}]:[]),...steps(x).map((t,i)=>({h:"Krok "+(i+1),t:own(t)})),...(x.v?[{h:"A ešte inak",t:x.v}]:[])];
   let i=0,wake=null,stopTool=()=>{};
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>{wake=w;if(gone)w.release()},()=>{})}catch(e){}
   let gone=false;
