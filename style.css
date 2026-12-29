@@ -206,9 +206,9 @@ nav [aria-current]{color:var(--dark);background:var(--sun)}
 .pst.land{animation:land .5s cubic-bezier(.3,1.600,.5,1)}@keyframes land{from{scale:3;opacity:0}}.pst.hop{animation:hop .6s}@keyframes hop{30%{translate:0 -28px;rotate:-10deg}60%{translate:0 0;rotate:8deg}}
 .party .pst{animation:party .8s ease-in-out var(--d,0s) 5}@keyframes party{25%{translate:0 -34px;rotate:-14deg}75%{translate:0 -10px;rotate:14deg}}
 .tools{display:flex;gap:8px}.tools button{min-width:50px;height:48px;border:0;border-radius:16px;background:#fff;color:var(--dark);font-weight:800;font-size:19px;padding:0 14px}
-.tray{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.tray button{width:62px;height:62px;border:0;border-radius:20px;background:#fff;color:var(--dark);font-size:38px;padding:0;display:grid;place-items:center;font-weight:800}.tray button:disabled{background:#ffffff24;color:#ffffff90;font-size:26px}.tray .gold:disabled{border:2px dashed #ffd23f;color:#ffd23f}
 .magic .cta{background:var(--sun);box-shadow:0 7px 0 #d99a00}
 .album .br>:first-child{border-color:#d08a4e}.album .st>:first-child{border-color:#b9c3d3}.album .zl>:first-child{border-color:#ffc21a;box-shadow:0 0 0 4px #ffe27a}
 #svety,#hry{scroll-margin-top:16px}
 #homeEgg .eggw{width:100%;margin-top:20px}
 nav button{position:relative}nav [data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:2px;left:calc(50% + 10px);min-width:24px;height:24px;border-radius:99px;background:var(--coral);color:var(--dark);font:800 15px/24px Nunito,sans-serif;text-align:center;padding:0 6px}
+.worldv .plus{margin:0}
