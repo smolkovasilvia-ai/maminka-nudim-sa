@@ -7,9 +7,13 @@
 const BALICKY=[
 ["Zvieratá","🐾",[["🐶", "pes"], ["🐱", "mačka"], ["🐭", "myš"], ["🐰", "zajac"], ["🦊", "líška"], ["🐻", "medveď"], ["🐼", "panda"], ["🐨", "koala"], ["🐯", "tiger"], ["🦁", "lev"], ["🐮", "krava"], ["🐷", "prasiatko"], ["🐸", "žaba"], ["🐵", "opica"], ["🐔", "sliepka"], ["🐧", "tučniak"], ["🦆", "kačka"], ["🦅", "orol"], ["🦉", "sova"], ["🦇", "netopier"], ["🐺", "vlk"], ["🐴", "kôň"], ["🐝", "včela"], ["🦋", "motýľ"], ["🐌", "slimák"], ["🐞", "lienka"], ["🐜", "mravec"], ["🕷️", "pavúk"], ["🐢", "korytnačka"], ["🐍", "had"], ["🦀", "krab"], ["🐠", "rybka"], ["🐬", "delfín"], ["🐳", "veľryba"], ["🦈", "žralok"], ["🐊", "krokodíl"], ["🦓", "zebra"], ["🐘", "slon"], ["🦒", "žirafa"], ["🦘", "klokan"], ["🐑", "ovca"], ["🐐", "koza"], ["🦌", "jeleň"], ["🦔", "ježko"], ["🐪", "ťava"], ["🦛", "hroch"], ["🦜", "papagáj"], ["🐿️", "veverička"]],["Má to srsť?","Vie to lietať?","Je to väčšie ako pes?","Žije to vo vode?"]],
 ["Jedlo","🍕",[["🍎","jablko"],["🍌","banán"],["🍓","jahoda"],["🥕","mrkva"],["🍕","pizza"],["🍦","zmrzlina"],["🧀","syr"],["🍞","chlieb"],["🥚","vajíčko"],["🍝","špagety"],["🍉","melón"],["🥔","zemiak"],["🍫","čokoláda"],["🍯","med"],["🥞","palacinky"],["🍿","pukance"],["🍋","citrón"],["🥒","uhorka"],["🍲","polievka"],["🎂","torta"]],["Je to sladké?", "Rastie to na strome?", "Je to studené?", "Jete to na raňajky?"]],
-["Veci doma","🛋️",[["🛏️","posteľ"],["🪑","stolička"],["🥄","lyžica"],["🔑","kľúč"],["☂️","dáždnik"],["🧦","ponožka"],["📖","kniha"],["⏰","budík"],["🪥","zubná kefka"],["🧸","plyšák"],["💡","lampa"],["✂️","nožnice"],["🧹","metla"],["🚪","dvere"],["🎈","balón"],["🚲","bicykel"],["🧼","mydlo"],["📱","mobil"],["🪞","zrkadlo"],["🎒","školská taška"]],["Je to v kuchyni?", "Zmestí sa to do ruky?", "Je to mäkké?", "Používa sa to každý deň?"]],
+["Veci doma","🛋️",[["🛏️","posteľ"],["🪑","stolička"],["🥄","lyžica"],["🔑","kľúč"],["☂️","dáždnik"],["📖","kniha"],["⏰","budík"],["🪥","zubná kefka"],["🧸","plyšák"],["💡","lampa"],["✂️","nožnice"],["🧹","metla"],["🚪","dvere"],["🎈","balón"],["🧼","mydlo"],["📱","mobil"],["🪞","zrkadlo"],["🎒","školská taška"]],["Je to v kuchyni?", "Zmestí sa to do ruky?", "Je to mäkké?", "Používa sa to každý deň?"]],
 ["Povolania","👩‍🚒",[["👩‍🚒","hasička"],["👮","policajt"],["👩‍⚕️","lekárka"],["👨‍🍳","kuchár"],["👩‍🏫","učiteľka"],["👨‍🌾","farmár"],["👩‍🚀","kozmonautka"],["👨‍🎨","maliar"],["👷","stavbár"],["👩‍✈️","pilotka"],["💇","kaderník"],["👨‍🔧","automechanik"],["👩‍🎤","speváčka"],["🦷","zubár"],["📮","poštár"],["🚌","šofér autobusu"]],["Nosí uniformu?", "Pracuje vonku?", "Pomáha chorým?", "Potrebuje auto?"]],
-["Rozprávky","🏰",[["👸","princezná"],["🤴","princ"],["🐉","drak"],["🧙","čarodejník"],["🧚","víla"],["🧜‍♀️","morská víla"],["🦄","jednorožec"],["👻","duch"],["🏴‍☠️","pirát"],["🧛","upír"],["🤖","robot"],["🎅","Mikuláš"],["⛄","snehuliak"],["🦸","superhrdina"],["👑","kráľ"],["🧞","džin"],["🐺","vlk z Červenej čiapočky"],["🐷","tri prasiatka"]],["Vie čarovať?", "Je to dobrá postava?", "Vie lietať?", "Nosí korunu?"]]
+["Rozprávky","🏰",[["👸","princezná"],["🤴","princ"],["🐉","drak"],["🧙","čarodejník"],["🧚","víla"],["🧜‍♀️","morská víla"],["🦄","jednorožec"],["👻","duch"],["🏴‍☠️","pirát"],["🧛","upír"],["🤖","robot"],["🎅","Mikuláš"],["⛄","snehuliak"],["🦸","superhrdina"],["👑","kráľ"],["🧞","džin"],["🐺","vlk z Červenej čiapočky"],["🐷","tri prasiatka"]],["Vie čarovať?", "Je to dobrá postava?", "Vie lietať?", "Nosí korunu?"]],
+["Doprava","🚂",[["🚂", "vlak"], ["🚗", "auto"], ["🚌", "autobus"], ["🚋", "električka"], ["🚲", "bicykel"], ["🛴", "kolobežka"], ["🏍️", "motorka"], ["🚜", "traktor"], ["🚒", "hasičské auto"], ["🚑", "sanitka"], ["🚓", "policajné auto"], ["🚕", "taxík"], ["🚚", "nákladné auto"], ["✈️", "lietadlo"], ["🚁", "vrtuľník"], ["🚀", "raketa"], ["🚢", "loď"], ["🚠", "lanovka"]],["Jazdí to po ceste?", "Vie to lietať?", "Má to kolesá?", "Zmestí sa tam veľa ľudí?"]],
+["Príroda a počasie","🌈",[["🌈", "dúha"], ["☀️", "slnko"], ["🌙", "mesiac"], ["⭐", "hviezda"], ["❄️", "snehová vločka"], ["🌧️", "dážď"], ["⛈️", "búrka"], ["☁️", "oblak"], ["🌬️", "vietor"], ["🌳", "strom"], ["🌷", "tulipán"], ["🍁", "list"], ["🍄", "muchotrávka"], ["⛰️", "hora"], ["🌊", "morská vlna"], ["🌋", "sopka"], ["🌵", "kaktus"], ["🏝️", "ostrov"], ["🔥", "oheň"]],["Je to na oblohe?", "Dá sa toho dotknúť?", "Je to studené?", "Vidíme to každý deň?"]],
+["Hračky a hry","🧩",[["⚽", "lopta"], ["🎲", "hracia kocka"], ["🧩", "puzzle"], ["🪁", "šarkan"], ["🎠", "kolotoč"], ["🪀", "jojo"], ["🥁", "bubon"], ["🎸", "gitara"], ["🎹", "klavír"], ["🖍️", "pastelka"], ["🎨", "farby"], ["♟️", "šach"], ["🃏", "karty"], ["🎳", "kolky"], ["⛸️", "korčule"], ["🛷", "sánky"], ["🛹", "skejtbord"], ["🎯", "terč"]],["Hrá sa s tým vonku?", "Vydáva to zvuk?", "Potrebuješ na to kamaráta?", "Zmestí sa to do vrecka?"]],
+["Oblečenie","👕",[["🧢", "šiltovka"], ["👒", "klobúk"], ["🧤", "rukavice"], ["🧣", "šál"], ["🧥", "kabát"], ["👕", "tričko"], ["👔", "košeľa"], ["👖", "nohavice"], ["🩳", "kraťasy"], ["👗", "šaty"], ["🩱", "plavky"], ["🧦", "ponožka"], ["👟", "tenisky"], ["👢", "čižmy"], ["👡", "sandále"], ["👓", "okuliare"], ["💍", "prsteň"], ["⌚", "hodinky"]],["Nosí sa to v zime?", "Dáva sa to na nohy?", "Nosí to aj ocko?", "Máš to dnes na sebe?"]]
 ];
 /* dve stopy ku každému nápadu, tretia nápoveda je prvé písmeno */
 const STOPY={"pes": ["Je to najlepší kamarát človeka.", "Vrtí chvostom a šteká."],
@@ -85,7 +89,6 @@ const STOPY={"pes": ["Je to najlepší kamarát človeka.", "Vrtí chvostom a š
 "lyžica": ["Je v kuchyni v zásuvke.", "Ješ ňou polievku."],
 "kľúč": ["Je malý a z kovu.", "Otvoríš ním dvere."],
 "dáždnik": ["Rozkladá sa a skladá.", "Nosíš ho, keď prší."],
-"ponožka": ["Nosí sa vždy v páre.", "Dáva sa na nohu do topánky."],
 "kniha": ["Má veľa strán.", "Čítajú sa z nej rozprávky."],
 "budík": ["Ukazuje čas.", "Ráno ťa zobudí."],
 "zubná kefka": ["Nájdeš ju v kúpeľni.", "Ráno a večer ňou čistíš niečo v ústach."],
@@ -95,7 +98,6 @@ const STOPY={"pes": ["Je to najlepší kamarát človeka.", "Vrtí chvostom a š
 "metla": ["Má dlhú rúčku.", "Zametá sa ňou a lieta na nej ježibaba."],
 "dvere": ["Má ich každá izba.", "Otvárajú sa a zatvárajú, majú kľučku."],
 "balón": ["Býva na oslave.", "Nafúkneš ho a môže prasknúť."],
-"bicykel": ["Má dve kolesá.", "Musíš šliapať do pedálov."],
 "mydlo": ["Je v kúpeľni a šmýka sa.", "Umývaš si ním ruky."],
 "mobil": ["Nosí sa vo vrecku.", "Dá sa ním volať a fotiť."],
 "zrkadlo": ["Visí na stene.", "Keď sa doň pozrieš, uvidíš seba."],
@@ -133,12 +135,93 @@ const STOPY={"pes": ["Je to najlepší kamarát človeka.", "Vrtí chvostom a š
 "kráľ": ["Sedí na tróne.", "Vládne krajine a má korunu."],
 "džin": ["Splní ti tri želania.", "Býva v čarovnej lampe."],
 "vlk z Červenej čiapočky": ["Je to zlá postava z lesa.", "Preobliekol sa za starú mamu."],
-"tri prasiatka": ["Sú to súrodenci.", "Každé si postavilo iný domček."]};
+"tri prasiatka": ["Sú to súrodenci.", "Každé si postavilo iný domček."],
+"vlak": ["Jazdí po koľajniciach.", "Má veľa vagónov a zastavuje na stanici."],
+"auto": ["Má štyri kolesá a volant.", "Vozí rodinu na výlet."],
+"autobus": ["Je dlhý a vozí veľa ľudí.", "Zastavuje na zastávkach."],
+"električka": ["Jazdí v meste.", "Ide po koľajniciach uprostred ulice."],
+"bicykel": ["Má dve kolesá.", "Musíš šliapať do pedálov."],
+"kolobežka": ["Stojíš na nej.", "Odrážaš sa jednou nohou."],
+"motorka": ["Má dve kolesá a hlasný motor.", "Jazdec musí mať prilbu."],
+"traktor": ["Má obrovské zadné kolesá.", "Pracuje na poli."],
+"hasičské auto": ["Je červené a hlasno húka.", "Má na sebe rebrík a hadice."],
+"sanitka": ["Húka a ponáhľa sa.", "Vezie chorých do nemocnice."],
+"policajné auto": ["Má maják.", "Naháňa zlodejov."],
+"taxík": ["Odvezie ťa, kam povieš.", "Vodičovi za cestu zaplatíš."],
+"nákladné auto": ["Je veľké a silné.", "Vozí tovar do obchodov."],
+"lietadlo": ["Má krídla, ale nie je to vták.", "Letí sa ním na dovolenku."],
+"vrtuľník": ["Lieta, ale nemá krídla.", "Hore sa mu točí vrtuľa."],
+"raketa": ["Letí veľmi, veľmi vysoko.", "Štartuje s ohňom a letí do vesmíru."],
+"loď": ["Pohybuje sa po vode.", "Má kapitána a kotvu."],
+"lanovka": ["Visí vo vzduchu.", "Vyvezie ťa na kopec."],
+"dúha": ["Má veľa farieb.", "Ukáže sa, keď prší a svieti slnko."],
+"slnko": ["Je na oblohe cez deň.", "Hreje a svieti."],
+"mesiac": ["Je na oblohe v noci.", "Niekedy je okrúhly a niekedy ako rožok."],
+"hviezda": ["V noci sa trbliece.", "Je ich na oblohe veľmi veľa."],
+"snehová vločka": ["Padá v zime.", "Je biela, studená a na ruke sa roztopí."],
+"dážď": ["Padá z oblohy.", "Robí mláky."],
+"búrka": ["Je pri nej veľký hluk.", "Blýska sa a hrmí."],
+"oblak": ["Pláva po oblohe.", "Vyzerá ako biela vata."],
+"vietor": ["Nevidíš ho, ale cítiš ho.", "Fúka a rozstrapatí ti vlasy."],
+"strom": ["Má korene a konáre.", "Rastú na ňom listy a dá sa naň liezť."],
+"tulipán": ["Rastie v záhrade na jar.", "Je to kvet a vyzerá ako farebný pohárik."],
+"list": ["Rastie na strome.", "Na jeseň sa zafarbí a spadne."],
+"muchotrávka": ["Rastie v lese a nesmie sa jesť.", "Má červený klobúk s bielymi bodkami."],
+"hora": ["Je veľmi vysoká.", "Dá sa na ňu vyliezť a navrchu býva sneh."],
+"morská vlna": ["Uvidíš ju pri mori.", "Prichádza k brehu a zmočí ti nohy."],
+"sopka": ["Je to kopec, ktorý vie byť nebezpečný.", "Vyteká z nej horúca láva."],
+"kaktus": ["Rastie na púšti.", "Má pichliače."],
+"ostrov": ["Okolo neho je všade voda.", "Rastú na ňom palmy a piráti tam skrývajú poklad."],
+"oheň": ["Je horúci a svieti.", "Opeká sa na ňom slanina."],
+"lopta": ["Je okrúhla.", "Kope sa do nej a strieľajú sa ňou góly."],
+"hracia kocka": ["Má bodky na každej strane.", "Hodíš ju a vieš, o koľko políčok ideš."],
+"puzzle": ["Má veľa malých dielikov.", "Keď ich poskladáš, vznikne obrázok."],
+"šarkan": ["Lieta, keď fúka vietor.", "Držíš ho na dlhej šnúrke."],
+"kolotoč": ["Točí sa dookola.", "Vozíš sa na ňom na koníkovi."],
+"jojo": ["Je malé a má šnúrku.", "Púšťa sa dole a samo sa vráti hore."],
+"bubon": ["Je to hudobný nástroj.", "Búcha sa doň paličkami."],
+"gitara": ["Je to hudobný nástroj.", "Má struny a brnká sa na nej."],
+"klavír": ["Je to hudobný nástroj.", "Má biele a čierne klávesy."],
+"pastelka": ["Je dlhá a farebná.", "Kreslí sa ňou."],
+"farby": ["Patrí k nim štetec a voda.", "Maľuje sa nimi."],
+"šach": ["Hrajú ho dvaja a premýšľajú.", "Je v ňom kráľ, kráľovná aj koník."],
+"karty": ["Držíš ich v ruke ako vejár.", "Hrá sa s nimi Čierny Peter."],
+"kolky": ["Stoja vedľa seba a čakajú.", "Treba ich zhodiť guľou."],
+"korčule": ["Obuješ si ich v zime.", "Šmýkaš sa na nich po ľade."],
+"sánky": ["Vyťahujú sa, keď napadne sneh.", "Spúšťaš sa na nich z kopca."],
+"skejtbord": ["Je to doska na kolieskach.", "Stojíš na nej a robíš triky."],
+"terč": ["Má kruhy a stred.", "Hádžu sa doň šípky."],
+"šiltovka": ["Dáva sa na hlavu.", "Vpredu má šilt, aby ti slnko nesvietilo do očí."],
+"klobúk": ["Dáva sa na hlavu.", "Má okolo seba širokú strechu."],
+"rukavice": ["Sú dve a nosia sa v zime.", "Hrejú ti prsty."],
+"šál": ["Je dlhý a teplý.", "Omotá sa okolo krku."],
+"kabát": ["Oblieka sa, keď je zima.", "Má dlhé rukávy, gombíky a siaha pod zadok."],
+"tričko": ["Oblieka sa cez hlavu.", "Má krátke rukávy."],
+"košeľa": ["Zapína sa na gombíky.", "Nosí sa ku nej kravata."],
+"nohavice": ["Majú vrecká a zips.", "Každá noha má svoju dieru."],
+"kraťasy": ["Nosia sa v lete.", "Vidno pri nich kolená."],
+"šaty": ["Sú z jedného kusa.", "Princezná ich má dlhé až po zem."],
+"plavky": ["Oblečieš si ich pri vode.", "Môžu sa namočiť."],
+"ponožka": ["Nosí sa vždy v páre.", "Dáva sa na nohu do topánky."],
+"tenisky": ["Obúvajú sa na nohy.", "Majú šnúrky a dobre sa v nich behá."],
+"čižmy": ["Obúvajú sa na nohy.", "Sú vysoké až po koleno."],
+"sandále": ["Obúvajú sa v lete.", "Vidno v nich prsty na nohách."],
+"okuliare": ["Dávajú sa na nos.", "Niekto cez ne lepšie vidí."],
+"prsteň": ["Je malý a leskne sa.", "Dáva sa na prst."],
+"hodinky": ["Nosia sa na ruke.", "Ukazujú, koľko je hodín."]};
 const stopa=(s,i)=>i<2?STOPY[s[1]][i]:`Začína sa na ${/^ch/i.test(s[1])?"CH":s[1][0].toUpperCase()}.`;
-BALICKY.unshift(["Všetko spolu","🎲",BALICKY.flatMap(b=>b[2]),["Je to živé?","Dá sa to zjesť?","Máme to doma?","Je to väčšie ako ja?"]]);
+BALICKY.unshift(["Vyber za nás","🎲",BALICKY.flatMap(b=>b[2]),["Je to živé?","Dá sa to zjesť?","Máme to doma?","Je to väčšie ako ja?"]]);
 const TEMY=["zvierat","druhov ovocia","farieb","vecí v kuchyni","hračiek","vecí, ktoré sú mokré","vecí, ktoré sú okrúhle","druhov zeleniny","vecí, ktoré lietajú","kusov oblečenia","vecí v kúpeľni","dopravných prostriedkov","zvierat z lesa","zvierat z mora","sladkostí","mien dievčat","mien chlapcov","častí tela","vecí, ktoré sú studené","vecí, ktoré svietia","vecí, ktoré voňajú","športov","rozprávok","povolaní","vecí, ktoré sú červené","vecí, ktoré majú kolesá","vecí, ktoré vydávajú zvuk","vecí v škole","nápojov","vecí, ktoré sa nedajú kúpiť","vecí, ktoré sú mäkké","zvierat, ktoré majú srsť"];
 /* vyberie z poľa a nezopakuje, kým sa neminú všetky */
 const mech=a=>{let z=[];return()=>{if(!z.length)z=shuffle([...a]);return z.pop()}};
+/* nápady z balíčka; Vyber za nás strieda témy, aby nešli dve rovnaké po sebe */
+function tahac(b,z=BALICKY){
+  if(b!==z[0])return mech(b[2]);
+  const T=z.slice(1).map(x=>mech(x[2]));let r=[],posl=-1;
+  return()=>{if(!r.length){r=shuffle(T.map((_,i)=>i));if(r[r.length-1]===posl)r.reverse()}posl=r.pop();return T[posl]()};
+}
+/* pri Kto som? by oblečenie bolo priťažké */
+const BAL_KTO=BALICKY.filter(b=>b[0]!=="Oblečenie");
 
 /* každá ďalšia vec znie o tón vyššie, posledná zahrá celý akord */
 const cink=(p,vse)=>{const N=[523,587,659,784,880];tone(N[p-1],0,.28,"triangle",.28);tone(N[p-1]*2,.05,.22,"sine",.12);if(vse)[784,1047,1319].forEach((f,i)=>tone(f,.16+i*.1,.4,"triangle",.24))};
@@ -223,11 +306,21 @@ function bodovanie(el,win,h){
 const hraci=()=>{const d=st.kidSel.length?names():store.kids.map(menoD),a=Array.isArray(store.adults)&&store.adults.length?store.adults:["Rodič"],D=d.length?d:["Dieťa"],o=[];for(let i=0;i<Math.max(D.length,a.length);i++){if(a[i])o.push(a[i]);if(D[i])o.push(D[i])}return o.map(n=>n==="Rodič"||n==="Dieťa"?n.toLowerCase():n)};
 const karta=s=>`<div class="kcard"><span aria-hidden="true">${s[0]}</span><b>${esc(s[1])}</b></div>`;
 
+/* kreslené ikonky klasík */
+const IK=b=>`<svg class="ik" viewBox="0 0 64 64" aria-hidden="true">${b}</svg>`;
+const IK_NUDI='<path d="M0-21q4-5 7 1 7-3 8 4 7 1 5 8 6 4 2 9 4 6-2 9 0 7-7 7-3 6-9 3-4 4-8 0-6 3-9-3-7 0-7-7-6-3-2-9-4-5 2-9-2-7 5-8 1-7 8-4 3-6 7-1z" fill="#5fd3bd" stroke="#2b2140" stroke-width="2.500" stroke-linejoin="round"/><g fill="#fff" stroke="#2b2140" stroke-width="1.800"><ellipse cx="-7" cy="-2" rx="5.500" ry="6.500"/><ellipse cx="7" cy="-2" rx="5.500" ry="6.500"/></g><g fill="#2b2140"><circle cx="-5.500" cy="-3" r="3"/><circle cx="8.500" cy="-3" r="3"/></g><path d="M-5 9q5 5 10 0" fill="none" stroke="#2b2140" stroke-width="2.500" stroke-linecap="round"/><g fill="#ff9f8e"><circle cx="-13" cy="6" r="2.500"/><circle cx="13" cy="6" r="2.500"/></g>';
+const IK_OT='<path d="M-4.500-4.500a4.700 4.700 0 119 1.500q-1.500 2-4 3.500v2.500" fill="none" stroke="#5a35a8" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><circle cx=".4" cy="8.500" r="2.200" fill="#5a35a8"/>';
+const IK_PRST=[[10,30,-34,15,"#ff9f8e"],[21,17,-14,19,"#ffd23f"],[33,13,0,21,"#8fd0ff"],[45,18,14,19,"#b5d96a"],[55,29,30,15,"#c7b8f5"]];
+const IKONY={
+  hadaj:IK(`<g transform="translate(23 41)">${IK_NUDI}</g><g fill="#fff" stroke="#2b2140" stroke-width="2.500"><circle cx="39" cy="26" r="2.500"/><path d="M35 14a8 8 0 0110-9 9 9 0 0114 3 8 8 0 010 14 9 9 0 01-14 2 8 8 0 01-10-10z" stroke-linejoin="round"/></g><g transform="translate(48 13) scale(.8)">${IK_OT}</g>`),
+  ktosom:IK(`<g transform="translate(32 41)">${IK_NUDI}</g><g transform="translate(32 17) rotate(-6)"><rect x="-13" y="-14" width="26" height="28" rx="5" fill="#fff" stroke="#2b2140" stroke-width="2.500"/><g transform="scale(1.15)">${IK_OT}</g></g>`),
+  patveci:IK(`<g stroke="#2b2140" stroke-width="2.500">${IK_PRST.map(([x,y,r,h,c])=>`<rect x="-5.500" y="-6" width="11" height="${h+12}" rx="5.500" fill="${c}" transform="translate(${x} ${y}) rotate(${r})"/>`).join("")}<path d="M15 42q17-12 34 0 2 18-17 19-19-1-17-19z" fill="#ffe8b8"/></g><g fill="#2b2140" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="10" text-anchor="middle">${IK_PRST.map(([x,y],i)=>`<text x="${x}" y="${y+4}">${i+1}</text>`).join("")}</g>`)
+};
 const KLASIKY=[
-{k:"kl_hadaj",id:"hadaj",n:"Hádaj, na čo myslím",v:"od 4 rokov",c:"#c7b8f5",e:"🤔",run(el,win){
+{k:"kl_hadaj",id:"hadaj",n:"Hádaj, na čo myslím",v:"od 4 rokov",c:"#c7b8f5",e:IKONY.hadaj,run(el,win){
   const B=bodovanie(el,win,this),H=hraci();let kolo=0;
   volba(el,"Na čo budete myslieť?",BALICKY.map(b=>[b[1],b[0]]),i=>{
-    overBack=()=>playGame(KLASIKY[0]);const [,,L,Q]=BALICKY[i],tahaj=mech(L);let s,kto,nap=0;
+    overBack=()=>playGame(KLASIKY[0]);const [,,,Q]=BALICKY[i],tahaj=tahac(BALICKY[i]);let s,kto,nap=0;
     const nove=()=>{kto=H[kolo++%H.length];s=tahaj();nap=0;
       el.innerHTML=`${B.cesta()}<p class="big">Myslí ${esc(kto)}</p><div class="kbig" aria-hidden="true">🤫</div><p class="ktip">Mobil si vezme ${esc(kto)}. Ostatní sa nepozerajú!</p><button type="button" class="cta" id="kv">Ukáž mi nápad</button><button type="button" class="act" id="kn">Myslí niekto iný</button>`;
       $("kv").onclick=ukaz;$("kn").onclick=nove};
@@ -243,10 +336,10 @@ const KLASIKY=[
   });
   return()=>{};
 }},
-{k:"kl_ktosom",id:"ktosom",n:"Kto som?",v:"od 5 rokov",c:"#ffb86b",e:"🙃",run(el,win){
+{k:"kl_ktosom",id:"ktosom",n:"Kto som?",v:"od 5 rokov",c:"#ffb86b",e:IKONY.ktosom,run(el,win){
   const B=bodovanie(el,win,this),H=hraci().reverse();let kolo=0,T=0;
-  volba(el,"Čím budete?",BALICKY.map(b=>[b[1],b[0]]),i=>{
-    overBack=()=>playGame(KLASIKY[1]);const tahaj=mech(BALICKY[i][2]);
+  volba(el,"Čím budete?",BAL_KTO.map(b=>[b[1],b[0]]),i=>{
+    overBack=()=>playGame(KLASIKY[1]);const tahaj=tahac(BAL_KTO[i],BAL_KTO);
     const nove=()=>{const kto=H[kolo++%H.length];
       el.innerHTML=`${B.cesta()}<p class="big">Háda ${esc(kto)}</p><div class="kbig" aria-hidden="true">🤳</div><p class="ktip">Prilož si mobil na čelo, obrazovkou k ostatným. Pýtaj sa: „Som veľký? Dá sa ma zjesť?“</p><button type="button" class="cta" id="ks">Mám ho na čele</button><button type="button" class="act" id="kn">Háda niekto iný</button>`;
       $("kn").onclick=nove;$("ks").onclick=()=>{ac();let k=3;const t=()=>{if(!k)return ukaz();el.innerHTML=`<p class="kcount">${k--}</p>`;sfx.tick();T=setTimeout(t,700)};t()}};
@@ -257,7 +350,7 @@ const KLASIKY=[
   });
   return()=>clearTimeout(T);
 }},
-{k:"kl_pat",id:"patveci",n:"Päť vecí",v:"od 3 rokov",c:"#9fe3cc",e:"🖐️",run(el,win){
+{k:"kl_pat",id:"patveci",n:"Päť vecí",v:"od 3 rokov",c:"#9fe3cc",e:IKONY.patveci,run(el,win){
   let R=0;const B=bodovanie(el,win,this);
   volba(el,"Koľko vecí stihneš?",[["3️⃣","Tri veci","Pre menších, bez času"],["5️⃣","Päť vecí","Za 10 sekúnd"]],m=>{
     overBack=()=>playGame(KLASIKY[2]);const ciel=m?5:3,slovo=m?"päť":"tri",tahaj=mech(TEMY);

@@ -1,6 +1,6 @@
 // Pri zmene appky zvýšte číslo verzie. Predpona "nudi-" musí ostať:
 // na tej istej doméne bežia aj iné appky a ich cache nesmieme mazať.
-const CACHE='nudi-v35';
+const CACHE='nudi-v36';
 const ASSETS=['./','./index.html','./style.css','./data.js','./nudi.js','./hry.js','./kapela.js','./nakrm.js','./lame.min.js','./svety.js','./naradie.js','./klasiky.js','./app.js','./nudi.webp','./nudi-zeleny.webp','./nudi-modry.webp','./nudi-fialovy.webp','./nudi-oranzovy.webp','./nudi-ruzovy.webp','./nudi-duhovy.webp','./manifest.webmanifest','./icon-192.png','./icon-512.png','./fonts/baloo2.woff2','./fonts/baloo2-ext.woff2','./fonts/nunito.woff2','./fonts/nunito-ext.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('nudi-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

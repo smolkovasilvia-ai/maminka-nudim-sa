@@ -1,5 +1,5 @@
 /* číslo verzie: rovnaké ako v sw.js a README.txt */
-const VERZIA=35;
+const VERZIA=36;
 /* ---------- Uložené údaje ---------- */
 const LS="mamiNudimSa.v1";
 let store={fav:[],liked:{},last:null,hidden:{},kids:[],diary:[],games:{},stars:0,seen:{},wear:"",sound:true,eggs:null,got:{},pos:{},day:{},color:"",wheel:[]};
@@ -73,7 +73,7 @@ function renderDeti(){
   $("detiH").textContent=n?"Moje deti":"Kto sa nudí?";
   $("klist").innerHTML=K.map(k=>k.id===kEdit?"":`<div class="dieta"><p><b>${esc(menoD(k))}</b><span>${ageLabel(k.age)}</span></p><button type="button" class="act" data-editkid="${esc(k.id)}" aria-label="Upraviť: ${esc(menoD(k))}">Upraviť</button></div>`).join("");
   const uprava=n>0&&kEdit!=="new";
-  $("kform").hidden=n>0&&!kEdit;$("kh").hidden=!n;$("kh").textContent=uprava?"Upraviť dieťa":"Ďalšie dieťa";
+  $("kform").hidden=n>0&&!kEdit;$("kformH").hidden=!n;$("kformH").textContent=uprava?"Upraviť dieťa":"Ďalšie dieťa";
   $("ksave").textContent=uprava?"Uložiť zmeny":"Uložiť dieťa";$("kcancel").hidden=!n;$("kdel").hidden=!uprava;
   $("kdel").textContent=$("kdel").dataset.sure?"Naozaj vymazať?":"Vymazať";
   $("who").innerHTML=n&&!kEdit?`<button type="button" class="link" id="addKid">+ Pridať ďalšie dieťa</button>`:"";
