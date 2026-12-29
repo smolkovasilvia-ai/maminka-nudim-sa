@@ -30,7 +30,7 @@
     <section><h2>Kto sa nudí?</h2><div class="chips" id="who"></div>
       <form id="kform" hidden><label>Meno<input id="kname" required maxlength="20" autocomplete="off"></label><label>Vek<select id="kage" required><option value="">Vyberte vek</option></select></label><button class="act on">Uložiť dieťa</button><p class="hint">Meno a vek ostávajú len v tomto zariadení. Po narodeninách vek upravte tu.</p><div id="klist"></div></form></section>
     <section><h2>Kde ste?</h2><div class="places" id="places"></div></section>
-    <div class="duo"><button type="button" id="ten"><b>Potrebujem 10 minút</b><span>Hry, ktoré dieťa zvládne samo</span></button><button type="button" id="wheelBtn"><b>Koleso šťastia</b><span>Hru vyberie dieťa</span></button></div>
+    <div class="duo"><button type="button" id="ten"><b>Potrebujem 10 minút</b><span>Hry, ktoré dieťa zvládne samo</span></button><button type="button" id="wheelBtn"><b>Koleso šťastia</b><span>Hru vyberie dieťa</span></button><button type="button" id="klasBtn" class="wide"><b>Overené klasiky</b><span>Hádaj, na čo myslím, Kto som? a Päť vecí. Hotové, len hrať.</span></button></div>
     <details class="more" id="more"><summary>Spresniť výber</summary>
       <h3>Koľko máte času?</h3><div class="chips" data-f="time"></div>
       <h3>Čo potrebujete?</h3><div class="chips" data-f="mood"></div>
@@ -52,6 +52,7 @@
   <div class="wrap">
     <div class="eggs" id="eggs"></div>
     <h2 id="svety">Čarovné svety</h2><p class="hint">Z vajíčok sa liahnu nálepky. Posúvaj ich po svete a urob kúzlo. Plný svet dá Nudimu novú farbu!</p><div class="worlds" id="worlds"></div>
+    <h2 id="klasiky">Overené klasiky</h2><p class="hint">Hry, ktoré pozná každý. Appka dáva nápady, vy hádate a zbierate odmeny.</p><div class="games" id="klas"></div>
     <h2 id="hry">Hry s Nudim</h2><div class="games" id="games"></div>
     <h2 id="satnik">Nudiho šatník</h2><p class="hint" id="wearHint"></p><div class="colors" id="colors"></div><div class="wearg" id="wearg"></div>
     <h2 id="nalepky">Odznaky</h2><p class="hint" id="albHint"></p><div class="album" id="album"></div>
@@ -95,6 +96,7 @@
 <script src="hry.js"></script>
 <script src="svety.js"></script>
 <script src="naradie.js"></script>
+<script src="klasiky.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,120 @@
+/* Overené klasiky: hotové hry, ktoré sa hrajú s mobilom v ruke.
+   Appka dáva nápady (obrázok aj slovo), ľudia hrajú spolu a zbierajú body.
+   Kôl môže byť koľkokoľvek, preskočenie nič nestojí. 5 bodov = malá odmena, 10 = väčšia, 15 = najväčšia a koniec.
+   Nová klasika = ďalší záznam v KLASIKY s funkciou run(el, win), ktorá vracia upratanie. */
+
+/* balíček: názov, obrázok, nápady, pomocné otázky pre tých, čo hádajú */
+const BALICKY=[
+["Zvieratá","🐾",[["🐶", "pes"], ["🐱", "mačka"], ["🐭", "myš"], ["🐰", "zajac"], ["🦊", "líška"], ["🐻", "medveď"], ["🐼", "panda"], ["🐨", "koala"], ["🐯", "tiger"], ["🦁", "lev"], ["🐮", "krava"], ["🐷", "prasiatko"], ["🐸", "žaba"], ["🐵", "opica"], ["🐔", "sliepka"], ["🐧", "tučniak"], ["🦆", "kačka"], ["🦅", "orol"], ["🦉", "sova"], ["🦇", "netopier"], ["🐺", "vlk"], ["🐴", "kôň"], ["🐝", "včela"], ["🦋", "motýľ"], ["🐌", "slimák"], ["🐞", "lienka"], ["🐜", "mravec"], ["🕷️", "pavúk"], ["🐢", "korytnačka"], ["🐍", "had"], ["🦀", "krab"], ["🐠", "rybka"], ["🐬", "delfín"], ["🐳", "veľryba"], ["🦈", "žralok"], ["🐊", "krokodíl"], ["🦓", "zebra"], ["🐘", "slon"], ["🦒", "žirafa"], ["🦘", "klokan"], ["🐑", "ovca"], ["🐐", "koza"], ["🦌", "jeleň"], ["🦔", "ježko"], ["🐪", "ťava"], ["🦛", "hroch"], ["🦜", "papagáj"], ["🐿️", "veverička"]],["Má to srsť?","Vie to lietať?","Je to väčšie ako pes?","Žije to vo vode?"]],
+["Jedlo","🍕",[["🍎","jablko"],["🍌","banán"],["🍓","jahoda"],["🥕","mrkva"],["🍕","pizza"],["🍦","zmrzlina"],["🧀","syr"],["🍞","chlieb"],["🥚","vajíčko"],["🍝","špagety"],["🍉","melón"],["🥔","zemiak"],["🍫","čokoláda"],["🍯","med"],["🥞","palacinky"],["🍿","pukance"],["🍋","citrón"],["🥒","uhorka"],["🍲","polievka"],["🎂","torta"]],["Je to sladké?", "Rastie to na strome?", "Je to studené?", "Jete to na raňajky?"]],
+["Veci doma","🛋️",[["🛏️","posteľ"],["🪑","stolička"],["🥄","lyžica"],["🔑","kľúč"],["☂️","dáždnik"],["🧦","ponožka"],["📖","kniha"],["⏰","budík"],["🪥","zubná kefka"],["🧸","plyšák"],["💡","lampa"],["✂️","nožnice"],["🧹","metla"],["🚪","dvere"],["🎈","balón"],["🚲","bicykel"],["🧼","mydlo"],["📱","mobil"],["🪞","zrkadlo"],["🎒","školská taška"]],["Je to v kuchyni?", "Zmestí sa to do ruky?", "Je to mäkké?", "Používa sa to každý deň?"]],
+["Povolania","👩‍🚒",[["👩‍🚒","hasička"],["👮","policajt"],["👩‍⚕️","lekárka"],["👨‍🍳","kuchár"],["👩‍🏫","učiteľka"],["👨‍🌾","farmár"],["👩‍🚀","kozmonautka"],["👨‍🎨","maliar"],["👷","stavbár"],["👩‍✈️","pilotka"],["💇","kaderník"],["👨‍🔧","automechanik"],["👩‍🎤","speváčka"],["🦷","zubár"],["📮","poštár"],["🚌","šofér autobusu"]],["Nosí uniformu?", "Pracuje vonku?", "Pomáha chorým?", "Potrebuje auto?"]],
+["Rozprávky","🏰",[["👸","princezná"],["🤴","princ"],["🐉","drak"],["🧙","čarodejník"],["🧚","víla"],["🧜‍♀️","morská víla"],["🦄","jednorožec"],["👻","duch"],["🏴‍☠️","pirát"],["🧛","upír"],["🤖","robot"],["🎅","Mikuláš"],["⛄","snehuliak"],["🦸","superhrdina"],["👑","kráľ"],["🧞","džin"],["🐺","vlk z Červenej čiapočky"],["🐷","tri prasiatka"]],["Vie čarovať?", "Je to dobrá postava?", "Vie lietať?", "Nosí korunu?"]]
+];
+BALICKY.unshift(["Všetko spolu","🎲",BALICKY.flatMap(b=>b[2]),["Je to živé?","Dá sa to zjesť?","Máme to doma?","Je to väčšie ako ja?"]]);
+const TEMY=["zvierat","druhov ovocia","farieb","vecí v kuchyni","hračiek","vecí, ktoré sú mokré","vecí, ktoré sú okrúhle","druhov zeleniny","vecí, ktoré lietajú","kusov oblečenia","vecí v kúpeľni","dopravných prostriedkov","zvierat z lesa","zvierat z mora","sladkostí","mien dievčat","mien chlapcov","častí tela","vecí, ktoré sú studené","vecí, ktoré svietia","vecí, ktoré voňajú","športov","rozprávok","povolaní","vecí, ktoré sú červené","vecí, ktoré majú kolesá","vecí, ktoré vydávajú zvuk","vecí v škole","nápojov","vecí, ktoré sa nedajú kúpiť","vecí, ktoré sú mäkké","zvierat, ktoré majú srsť"];
+/* vyberie z poľa a nezopakuje, kým sa neminú všetky */
+const mech=a=>{let z=[];return()=>{if(!z.length)z=shuffle([...a]);return z.pop()}};
+
+const volba=(el,q,L,f)=>{el.innerHTML=`<p class="big">${q}</p><div class="kmode">${L.map((m,i)=>`<button type="button" data-i="${i}"><span aria-hidden="true">${m[0]}</span><b>${m[1]}</b>${m[2]?`<small>${m[2]}</small>`:""}</button>`).join("")}</div>`;el.querySelector(".kmode").onclick=e=>{const b=e.target.closest("[data-i]");if(b){sfx.pop();f(+b.dataset.i)}}};
+
+
+/* odmeny: hviezdy a vajíčko v appke + poukážka, ktorá nič nestojí */
+const ODMENY={
+5:{n:"Malá odmena",t:"Drevená truhlička",e:"🎁",s:1,v:0,p:["Veľké medvedie objatie","Tľapnutie a víťazný tanec","Rodič urobí najsmiešnejšiu grimasu","Tajný rodinný pozdrav, ktorý si teraz vymyslíte"]},
+10:{n:"Väčšia odmena",t:"Strieborný poklad",e:"💎",s:2,v:1,p:["Rodič splní jeden smiešny povel","Vyberáš pesničku, na ktorú si všetci zatancujú","Vyberáš, čo sa budeme hrať potom","Rodič bude minútu hovoriť ako robot"]},
+15:{n:"Najväčšia odmena",t:"Kráľovský poklad",e:"👑",s:5,v:1,p:["Vyberáš rozprávku na dobrú noc","Vyberáš, čo bude zajtra na raňajky","Štvrťhodina hry s rodičom, pravidlá určuješ ty","Dnes spolu postavíte pevnosť z diek"]}};
+
+/* spoločné body jednej hry; rozohratá hra sa dá dokončiť aj neskôr */
+function bodovanie(el,win,h){
+  if(!store.klas)store.klas={};
+  const mam=()=>store.klas[h.k]||0;
+  const cesta=()=>{const b=mam(),d=[5,10,15].find(x=>x>b)||15;return `<div class="kpath" role="img" aria-label="Body: ${b} z 15">${Array.from({length:15},(_,i)=>{const n=i+1,o=ODMENY[n];return `<i class="${n<=b?"on":""} ${o?"od":""} ${n===b?"now":""}">${o?o.e:""}</i>`}).join("")}</div><p class="ktip">${b<15?`Ešte ${d-b} ${d-b===1?"bod":d-b<5?"body":"bodov"} a je tu ${ODMENY[d].n.toLowerCase()}`:"Všetkých 15!"}</p>`};
+  const poklad=(b,dalej)=>{
+    const o=ODMENY[b];sfx.pop();
+    el.innerHTML=`<p class="ktip">${b} bodov!</p><p class="big">${o.n}</p><button type="button" class="kchest c${b}" id="kt" aria-label="Otvoriť: ${o.t}"><span aria-hidden="true">${o.e}</span></button><p class="big" id="ko">Ťukni a otvor</p>`;
+    $("kt").onclick=()=>{
+      /* odmena sa zapísala už pri zisku bodu, tu sa len ukáže */
+      const z=store.klasO||{s:o.s,v:0};b===15?sfx.gold():sfx.magic();confetti();spark(innerWidth/2,innerHeight*.4,b===15?30:16);
+      const L=shuffle([...o.p]);let i=0;
+      el.innerHTML=`<div class="kchest c${b} open" aria-hidden="true"><i class="rays"></i><span>${o.e}</span></div><p class="big">${o.t}</p><p class="plus">+${z.s} ${hv(z.s)}${z.v?" a čarovné vajíčko 🥚":""}</p><div class="kpou"><small>Poukážka</small><b id="kpt"></b></div><button type="button" class="act" id="kpi">Iná poukážka</button><button type="button" class="cta" id="kd">${b===15?"Dokončiť hru":"Hráme ďalej!"}</button>${b<15?`<button type="button" class="act" id="kk">Dnes stačí</button>`:""}`;
+      const u=()=>{$("kpt").textContent=L[i%L.length]};u();$("kpi").onclick=()=>{i++;sfx.tap();u()};
+      $("kd").onclick=dalej;if($("kk"))$("kk").onclick=closeOver;
+    };
+  };
+  /* pripíše bod, ukáže cestu a pri 5, 10 a 15 otvorí poklad */
+  const bod=(nadpis,dalej)=>{
+    const b=mam()+1,o=ODMENY[b];
+    if(o){addStars(o.s);store.klasO={s:o.s,v:o.v?screenEgg():0}}
+    store.klas[h.k]=b>=15?0:b;save();
+    const koniec=()=>win("Zvládli ste všetkých 15! Ste majstri: "+h.n);
+    if(o){sfx.win();confetti()}else{sfx.magic();spark(innerWidth/2,innerHeight*.35,14)}
+    const zobraz=()=>{const x=store.klas[h.k];store.klas[h.k]=b;const c=cesta();store.klas[h.k]=x;return c};
+    el.innerHTML=`${nadpis}<p class="kplus">+1 bod</p>${zobraz()}<button type="button" class="cta" id="kd">${o?"Otvoriť odmenu!":"Ďalšie kolo"}</button>`;
+    $("kd").onclick=()=>o?poklad(b,b===15?koniec:dalej):dalej();
+  };
+  return {bod,cesta,mam};
+}
+/* kto je na rade: deti a dospelí sa striedajú */
+const hraci=()=>{const d=st.kidSel.length?names():store.kids.map(k=>k.name),a=Array.isArray(store.adults)&&store.adults.length?store.adults:["Rodič"],D=d.length?d:["Dieťa"],o=[];for(let i=0;i<Math.max(D.length,a.length);i++){if(a[i])o.push(a[i]);if(D[i])o.push(D[i])}return o.map(n=>n==="Rodič"||n==="Dieťa"?n.toLowerCase():n)};
+const karta=s=>`<div class="kcard"><span aria-hidden="true">${s[0]}</span><b>${esc(s[1])}</b></div>`;
+
+const KLASIKY=[
+{k:"kl_hadaj",id:"hadaj",n:"Hádaj, na čo myslím",v:"od 4 rokov",c:"#c7b8f5",e:"🤔",run(el,win){
+  const B=bodovanie(el,win,this),H=hraci();let kolo=0;
+  volba(el,"Na čo budete myslieť?",BALICKY.map(b=>[b[1],b[0]]),i=>{
+    overBack=()=>playGame(KLASIKY[0]);const [,,L,Q]=BALICKY[i],tahaj=mech(L);let s,kto;
+    const nove=()=>{kto=H[kolo++%H.length];s=tahaj();
+      el.innerHTML=`${B.cesta()}<p class="big">Myslí ${esc(kto)}</p><div class="kbig" aria-hidden="true">🤫</div><p class="ktip">Mobil si vezme ${esc(kto)}. Ostatní sa nepozerajú!</p><button type="button" class="cta" id="kv">Ukáž mi nápad</button><button type="button" class="act" id="kn">Myslí niekto iný</button>`;
+      $("kv").onclick=ukaz;$("kn").onclick=nove};
+    const ukaz=()=>{sfx.pop();
+      el.innerHTML=`<p class="big">Mysli na toto</p>${karta(s)}<button type="button" class="cta" id="kh">Mám, skryť</button><button type="button" class="act" id="ki">Iný nápad</button>`;
+      $("kh").onclick=hadaj;$("ki").onclick=()=>{s=tahaj();ukaz()}};
+    const hadaj=()=>{sfx.tap();
+      el.innerHTML=`<p class="big">Pýtajte sa a hádajte!</p><p class="ktip">Odpovedá ${esc(kto)}, a to len áno alebo nie.</p><div class="khelp"><b>Neviete, čo sa spýtať?</b>${Q.map(q=>`<span>${q}</span>`).join("")}</div><button type="button" class="cta" id="ku">Uhádnuté!</button><button type="button" class="act" id="kv">Znova pozrieť tajomstvo</button><button type="button" class="act" id="kx">Nevieme, prezraď</button>`;
+      $("ku").onclick=()=>B.bod(karta(s),nove);$("kv").onclick=ukaz;
+      $("kx").onclick=()=>{sfx.pop();el.innerHTML=`<p class="big">Bolo to toto</p>${karta(s)}<p class="ktip">Nevadí, body vám ostávajú.</p><button type="button" class="cta" id="kd">Ďalšie kolo</button>`;$("kd").onclick=nove}};
+    nove();
+  });
+  return()=>{};
+}},
+{k:"kl_ktosom",id:"ktosom",n:"Kto som?",v:"od 5 rokov",c:"#ffb86b",e:"🙃",run(el,win){
+  const B=bodovanie(el,win,this),H=hraci().reverse();let kolo=0,T=0;
+  volba(el,"Čím budete?",BALICKY.map(b=>[b[1],b[0]]),i=>{
+    overBack=()=>playGame(KLASIKY[1]);const tahaj=mech(BALICKY[i][2]);
+    const nove=()=>{const kto=H[kolo++%H.length];
+      el.innerHTML=`${B.cesta()}<p class="big">Háda ${esc(kto)}</p><div class="kbig" aria-hidden="true">🤳</div><p class="ktip">Prilož si mobil na čelo, obrazovkou k ostatným. Pýtaj sa: „Som veľký? Dá sa ma zjesť?“</p><button type="button" class="cta" id="ks">Mám ho na čele</button><button type="button" class="act" id="kn">Háda niekto iný</button>`;
+      $("kn").onclick=nove;$("ks").onclick=()=>{ac();let k=3;const t=()=>{if(!k)return ukaz();el.innerHTML=`<p class="kcount">${k--}</p>`;sfx.tick();T=setTimeout(t,700)};t()}};
+    const ukaz=()=>{const s=tahaj();sfx.pop();
+      el.innerHTML=`<div class="kwho"><span aria-hidden="true">${s[0]}</span><b>${esc(s[1])}</b></div><p class="ktip">Ostatní odpovedajú len áno alebo nie a ťuknú sem:</p><div class="kans"><button type="button" class="ka" id="k1">Uhádnuté!</button><button type="button" class="kn" id="k0">Iný nápad</button></div>`;
+      $("k1").onclick=()=>B.bod(karta(s),nove);$("k0").onclick=ukaz};
+    nove();
+  });
+  return()=>clearTimeout(T);
+}},
+{k:"kl_pat",id:"patveci",n:"Päť vecí",v:"od 3 rokov",c:"#9fe3cc",e:"🖐️",run(el,win){
+  let R=0;const B=bodovanie(el,win,this);
+  volba(el,"Koľko vecí stihneš?",[["3️⃣","Tri veci","Pre menších, bez času"],["5️⃣","Päť vecí","Za 10 sekúnd"]],m=>{
+    overBack=()=>playGame(KLASIKY[2]);const ciel=m?5:3,slovo=m?"päť":"tri",tahaj=mech(TEMY);
+    const sklon=t=>m?t:({"zvierat":"zvieratá","druhov ovocia":"druhy ovocia","farieb":"farby","vecí v kuchyni":"veci v kuchyni","hračiek":"hračky","druhov zeleniny":"druhy zeleniny","kusov oblečenia":"kusy oblečenia","vecí v kúpeľni":"veci v kúpeľni","dopravných prostriedkov":"dopravné prostriedky","zvierat z lesa":"zvieratá z lesa","zvierat z mora":"zvieratá z mora","sladkostí":"sladkosti","mien dievčat":"mená dievčat","mien chlapcov":"mená chlapcov","častí tela":"časti tela","športov":"športy","rozprávok":"rozprávky","povolaní":"povolania","vecí v škole":"veci v škole","nápojov":"nápoje"}[t]||t.replace(/^vecí/,"veci").replace(/^zvierat/,"zvieratá"));
+    const kolo=()=>{
+      clearInterval(R);
+      const t=tahaj();
+      el.innerHTML=`${B.cesta()}<p class="big">Povedz ${slovo} ${sklon(t)}!</p>${m?`<button type="button" class="cta" id="ks">Štart</button>`:""}<div id="kr"></div><button type="button" class="act" id="ki">Iná téma</button>`;
+      $("ki").onclick=()=>{clearInterval(R);kolo()};if(m)$("ks").onclick=hraj;else hraj();
+    };
+    const hraj=()=>{
+      let p=0,left=100;if($("ks"))$("ks").remove();ac();
+      $("kr").innerHTML=`${m?`<div class="ktime"><i id="kt"></i></div>`:""}<button type="button" class="kpalce" id="kf" aria-label="Pridať jednu vec"></button><p class="ktip">Za každú povedanú vec ťuknite sem.</p>`;
+      const pal=()=>{$("kf").innerHTML=Array.from({length:ciel},(_,k)=>`<i class="${k<p?"on":""}">${k+1}</i>`).join("")};pal();
+      const koniec=y=>{clearInterval(R);$("kf").disabled=true;if(y){R=0;return setTimeout(()=>{if($("kf"))B.bod(`<p class="big">Super, máš to!</p>`,kolo)},500)}sfx.bell();
+        el.insertAdjacentHTML("beforeend",`<p class="big" aria-live="polite">Čas! Skoro.</p><button type="button" class="cta" id="kd">Ďalšia téma</button>`);$("ki").remove();$("kd").onclick=kolo;$("kd").scrollIntoView({block:"nearest"})};
+      $("kf").onclick=()=>{p++;sfx.tap();pal();if(p===ciel)koniec(true)};
+      if(m){const od=Date.now();R=setInterval(()=>{if(!$("kt"))return clearInterval(R);left=100-(Date.now()-od)/100;$("kt").style.width=Math.max(0,left)+"%";if(left<=0)koniec(false)},100)}
+    };
+    kolo();
+  });
+  return()=>{clearInterval(R)};
+}}
+];
+const KLASIKA_K=Object.fromEntries(KLASIKY.map(h=>[h.id,h]));

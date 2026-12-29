@@ -230,14 +230,14 @@ function startPlay(x){
   const end=()=>{gone=true;stopTool();if(wake)wake.release().catch(()=>{});};
   openOver("play",`<div class="ptop"><div class="gn sm" id="pn"></div><h2>${x.n}</h2></div><div class="prog" id="pp"></div><div id="ps" aria-live="polite"></div>
   <div class="dbtn"><button type="button" class="act" id="pB">Späť</button><button type="button" class="cta" id="pF">Ďalej</button></div>
-  ${naradieHTML(x)}`,end,"Hráme: "+x.n);
+  ${KLASIKA_K[x.id]?`<button type="button" class="act on kmob" id="pK">${KLASIKA_K[x.id].e} Hrať túto hru priamo v mobile</button>`:""}${naradieHTML(x)}`,end,"Hráme: "+x.n);
   mountNudi($("pn"),store.wear);
   const draw=()=>{const s=list[i];$("pp").innerHTML=list.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("");
     $("ps").innerHTML=`<p class="sh">${s.h}</p><p class="st">${esc(s.t)}</p>${s.w?`<p class="warn">Pozor: ${s.w}</p>`:""}`;
     $("pB").style.visibility=i?"":"hidden";$("pF").textContent=i===list.length-1?"Dohrali sme!":"Ďalej"};
   $("pB").onclick=()=>{i--;draw()};
   $("pF").onclick=()=>{if(i===list.length-1)return finish(x);i++;sfx.tap();mood($("pn"),"jump",600);draw()};
-  stopTool=naradie(x);
+  stopTool=naradie(x);if($("pK"))$("pK").onclick=()=>playGame(KLASIKA_K[x.id]);
   draw();
 }
 function addStars(n){
@@ -274,13 +274,14 @@ function sleepyLater(){clearTimeout(kidT);kidT=setTimeout(()=>{if(!$("kidsv").hi
 function renderKids(){
   mountNudi($("kidNudi"),store.wear);
   $("starN").textContent=store.stars;$("starN").nextSibling.textContent=" "+hv(store.stars);
-  $("games").innerHTML=HRY.map(h=>`<button type="button" data-g="${h.k}" style="background:${h.c}"><span class="em" aria-hidden="true">${h.e}</span><b>${h.n}</b><small>${h.v}</small></button>`).join("");
+  const dlazd=h=>`<button type="button" data-g="${h.k}" style="background:${h.c}"><span class="em" aria-hidden="true">${h.e}</span><b>${h.n}</b><small>${h.v}</small></button>`;
+  $("games").innerHTML=HRY.map(dlazd).join("");$("klas").innerHTML=KLASIKY.map(dlazd).join("");
   const nx=OUTFITS.find(o=>o.s>store.stars);
   $("wearHint").textContent=nx?`Ešte ${nx.s-store.stars} ${hv(nx.s-store.stars)} a Nudi dostane: ${nx.n.toLowerCase()}. Hra na obrazovke dáva 1 hviezdu, hra naozaj 2.`:"Nudi má všetko oblečenie. Neuveriteľné!";
   $("wearg").innerHTML=OUTFITS.map(o=>{const ok=o.s<=store.stars;return `<button type="button" data-w="${o.k}" ${ok?"":"disabled"} aria-pressed="${store.wear===o.k}"><svg viewBox="-310 -470 620 720" aria-hidden="true" fill="none">${o.d}</svg><small>${ok?o.n:o.s+" "+hv(o.s)}</small></button>`}).join("");
   $("wearg").querySelectorAll("svg").forEach(v=>{const b=v.getBBox();if(b.width)v.setAttribute("viewBox",`${b.x-14} ${b.y-14} ${b.width+28} ${b.height+28}`)});
   const cnt={};store.diary.forEach(d=>{const t=THEME_OF[d.aid];cnt[t]=(cnt[t]||0)+1});const T=Object.entries(THEMES),NM={hladanie:"Hľadač",pohyb:"Športovec",kreslenie:"Maliar",hudba:"Muzikant",varenie:"Kuchár",slova:"Rečník",priroda:"Prírodovedec",stavanie:"Staviteľ",dotyk:"Maznáčik",rozpravka:"Rozprávkar",voda:"Námorník",pocty:"Počtár",sviatky:"Sviatočný"};
-  const cells=[...T.map(([k,[c,d]])=>[cnt[k]||0,pic(c,d),NM[k]]),...HRY.map(h=>[store.games[h.k]||0,`<span class="em" style="background:${h.c}">${h.e}</span>`,h.n])];
+  const cells=[...T.map(([k,[c,d]])=>[cnt[k]||0,pic(c,d),NM[k]]),...[...KLASIKY,...HRY].map(h=>[store.games[h.k]||0,`<span class="em" style="background:${h.c}">${h.e}</span>`,h.n])];
   $("albHint").textContent=`Máš ${cells.filter(c=>c[0]).length} z ${cells.length}. Bronz je za prvú hru, striebro za tretiu a zlato za siedmu.`;
   $("album").innerHTML=cells.map(c=>`<div class="${c[0]?"got "+(c[0]>6?"zl":c[0]>2?"st":"br"):""}">${c[1]}<small>${c[2]}</small></div>`).join("");
   $("sound").checked=snd.on;renderMagic();sleepyLater();
@@ -292,12 +293,13 @@ $("wearg").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(
 $("worlds").addEventListener("click",e=>{const b=e.target.closest("[data-wk]");if(b)openWorld(SVETY.find(w=>w.k===b.dataset.wk))});
 $("colors").addEventListener("click",e=>{const b=e.target.closest("[data-col]");if(!b)return;store.color=b.dataset.col;save();renderKids();sfx.magic();mood($("kidNudi"),"dance",1600);scrollTo({top:0,behavior:calmMotion()?"auto":"smooth"});const r=$("kidNudi").getBoundingClientRect();spark(innerWidth/2,Math.max(200,r.top+r.height/2),20)});
 $("sound").addEventListener("change",e=>{snd.on=store.sound=e.target.checked;save()});
-$("games").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b)playGame(HRY.find(h=>h.k===b.dataset.g))});
+for(const g of["games","klas"])$(g).addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b)playGame([...HRY,...KLASIKY].find(h=>h.k===b.dataset.g))});
+$("klasBtn").addEventListener("click",()=>{show("kidsv");jump("klasiky")});
 function playGame(h){
   overBack=null;ac();let stop=null,over=false;
   openOver("kid",`<div class="stage" id="stage"></div>`,()=>{if(stop)stop();stop=null},h.n);$("over").style.setProperty("--k",h.c);
   const win=msg=>{
-    if(over)return;over=true;if(stop)stop();stop=null;
+    if(over)return;over=true;overBack=null;if(stop)stop();stop=null;
     const first=!store.games[h.k];store.games[h.k]=(store.games[h.k]||0)+1;const o=addStars(1),eg=screenEgg();save();
     $("stage").className="stage";$("stage").removeAttribute("style");
     $("stage").innerHTML=`<div class="gn" id="fn" data-base="happy"></div><p class="big">${esc(msg)}</p><p class="plus">+1 hviezda${first?" a nový odznak":""}</p>${eggBtn(eg)}${unlock(o)}<button type="button" class="cta" id="wAgain">Ešte raz!</button><button type="button" class="act" id="wEnd">Iná hra</button>`;
@@ -370,7 +372,7 @@ if(store.theme)theme();
 const jump=id=>$(id).scrollIntoView({behavior:"auto",block:"start"});
 const diaryTab=t=>{dTab=t;show("diary")};
 const MENU=[["Hrať sa",[["ideas","Nápady na hry",TABS[0][2],()=>show("ideas")],["ten","Potrebujem 10 minút",I.ten,()=>{show("ideas");$("ten").click()}],["wheel","Koleso šťastia",I.wheel,()=>openWheel()]]],
-["Pre deti",[["kidsv","Hry s Nudim",TABS[1][2],()=>show("kidsv")],["wear","Nudiho šatník",I.wear,()=>{show("kidsv");jump("satnik")}],["svet","Čarovné svety",'<path d="M12 3c4 0 7 6 7 11a7 7 0 01-14 0c0-5 3-11 7-11zM5 13l3-2 3 3 3-3 2 2 3-1"/>',()=>{show("kidsv");jump("svety")}],["alb","Odznaky",I.alb,()=>{show("kidsv");jump("nalepky")}]]],
+["Pre deti",[["klas","Overené klasiky",'<path d="M12 3l2.700 5.800 6.300.7-4.700 4.200 1.300 6.300-5.600-3.200L6.400 20l1.300-6.300L3 9.500l6.300-.7z"/>',()=>{show("kidsv");jump("klasiky")}],["kidsv","Hry s Nudim",TABS[1][2],()=>show("kidsv")],["wear","Nudiho šatník",I.wear,()=>{show("kidsv");jump("satnik")}],["svet","Čarovné svety",'<path d="M12 3c4 0 7 6 7 11a7 7 0 01-14 0c0-5 3-11 7-11zM5 13l3-2 3 3 3-3 2 2 3-1"/>',()=>{show("kidsv");jump("svety")}],["alb","Odznaky",I.alb,()=>{show("kidsv");jump("nalepky")}]]],
 ["Pre rodiča",[["mem","Spomienky",TABS[2][2],()=>diaryTab("mem")],["fav","Obľúbené hry",I.fav,()=>diaryTab("fav")],["hid","Skryté hry",I.hid,()=>diaryTab("hid")],["sos","Krízový režim",I.sos,()=>show("sos")],["kid","Moje deti",I.kid,()=>{show("ideas");$("kform").hidden=false;renderHome();$("kform").scrollIntoView({block:"center"})}]]],
 ["Appka",[["send","Poslať kamarátke",I.send,()=>shareText("Skús túto appku, keď sa deti nudia:")],["about","O appke",I.info,()=>show("about")]]]];
 function openSide(){
