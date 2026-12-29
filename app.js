@@ -244,8 +244,9 @@ function finish(x){
   $("fEnd").onclick=()=>{closeOver();toast("Uložené v denníku.")};
   $("fMore").onclick=()=>{if(!st.ages.length)return openWheel();const r=pick({});openDeck(r.list,r.note)};
 }
-const eggBtn=n=>store.eggs?`<button type="button" class="eggw" data-egg>${eggSVG(SVETY.find(w=>have(w)<8)||SVETY[0])}<b>${n>1?"Máš dve čarovné vajíčka!":n?"Máš čarovné vajíčko!":"Vajíčka na teba stále čakajú!"}<small>Ťukni a otvor</small></b></button>`:"";
-$("overB").addEventListener("click",e=>{if(e.target.closest("[data-egg]"))openEgg()});
+const eggText=e=>e===1?"Čaká na teba ešte 1 vajíčko!":e<5?`Čakajú na teba ešte ${e} vajíčka!`:`Čaká na teba ešte ${e} vajíčok!`;
+const eggBtn=n=>store.eggs?`<button type="button" class="eggw" data-egg>${eggSVG(SVETY.find(w=>have(w)<8)||SVETY[0])}<b>${n>1?"Máš dve čarovné vajíčka!":n?"Máš čarovné vajíčko!":eggText(store.eggs)}<small>Ťukni a otvor</small></b></button>`:"";
+for(const k of["overB","homeEgg"])$(k).addEventListener("click",e=>{if(e.target.closest("[data-egg]"))openEgg()});
 const unlock=o=>o?`<div class="unl"><b>Nové oblečenie: ${o.n}</b><button type="button" class="act on" id="uW">Obliecť Nudiho</button></div>`:"";
 function bindUnlock(o,el){if(o)$("uW").onclick=()=>{store.wear=o.k;save();mountNudi(el,o.k);mood(el,"jump",700);sfx.giggle();$("uW").textContent="Oblečené!"}}
 function shrink(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.8))};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u})}
@@ -336,7 +337,10 @@ $("bBtn").addEventListener("click",()=>{if(br)brStop();else{$("bBtn").textConten
 const TABS=[["ideas","Nápady",'<path d="M9 18h6M10 21h4M8 14a6 6 0 118 0c-1 1-1 2-1 2H9s0-1-1-2z"/>'],["kidsv","Pre deti",'<circle cx="12" cy="12" r="9"/><path d="M8.500 14.500a4.500 4.500 0 007 0M9 9.500h.01M15 9.500h.01"/>'],["diary","Denník",'<path d="M6 4h12v16H6zM10 4v16"/>'],["sos","Krízový",'<path d="M12 20S4 15 4 9.500A4.200 4.200 0 0112 7a4.200 4.200 0 018 2.500C20 15 12 20 12 20z"/>']];
 let tab="ideas";
 $("tabs").innerHTML=TABS.map(t=>`<button type="button" data-t="${t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}</button>`).join("");
-function renderAll(){if(tab==="ideas"){renderHome();mountNudi($("homeNudi"),store.wear)}if(tab==="kidsv")renderKids();if(tab==="diary")renderDiary();if(tab==="sos")renderSos()}
+function renderAll(){
+  $("homeEgg").innerHTML=eggBtn(0);
+  const kb=$("tabs").querySelector("[data-t=kidsv]");kb.dataset.n=store.eggs||"";kb.setAttribute("aria-label","Pre deti"+(store.eggs?`, vajíčka na otvorenie: ${store.eggs}`:""));
+  if(tab==="ideas"){renderHome();mountNudi($("homeNudi"),store.wear)}if(tab==="kidsv")renderKids();if(tab==="diary")renderDiary();if(tab==="sos")renderSos()}
 function show(v){
   tab=v;if(br)brStop();clearTimeout(kidT);
   document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!==v);

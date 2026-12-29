@@ -210,3 +210,5 @@ nav [aria-current]{color:var(--dark);background:var(--sun)}
 .magic .cta{background:var(--sun);box-shadow:0 7px 0 #d99a00}
 .album .br>:first-child{border-color:#d08a4e}.album .st>:first-child{border-color:#b9c3d3}.album .zl>:first-child{border-color:#ffc21a;box-shadow:0 0 0 4px #ffe27a}
 #svety,#hry{scroll-margin-top:16px}
+#homeEgg .eggw{width:100%;margin-top:20px}
+nav button{position:relative}nav [data-n]:not([data-n=""])::after{content:attr(data-n);position:absolute;top:2px;left:calc(50% + 10px);min-width:24px;height:24px;border-radius:99px;background:var(--coral);color:var(--dark);font:800 15px/24px Nunito,sans-serif;text-align:center;padding:0 6px}

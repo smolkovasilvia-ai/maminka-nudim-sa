@@ -76,7 +76,7 @@ function openEgg(){
 /* ---------- Svet s nálepkami ---------- */
 function openWorld(w,fresh){
   overBack=null;ac();const n=have(w),full=n===8;let sel=null,T=0;
-  openOver("magic worldv",`<h2 class="big">${w.n}</h2><div class="scene ${full?"full":""}" id="sc"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${w.bg("g_"+w.k)}</svg></div>
+  openOver("magic worldv",`<h2 class="big">${w.n}</h2><div class="scene ${full?"full":""}" id="sc"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${w.bg("g_"+w.k)}</svg></div>${eggBtn(0)}
   <div class="tools" id="tl" hidden><button type="button" data-z="1.2" aria-label="Zväčšiť">+</button><button type="button" data-z=".83" aria-label="Zmenšiť">−</button><button type="button" data-flip aria-label="Otočiť">⇄</button><button type="button" data-o>Odlepiť</button></div>
   <div class="tray" id="tr"></div><button type="button" class="cta" id="mg">✨ Kúzlo!</button>`,()=>{clearTimeout(T);save()},w.n);
   $("over").style.setProperty("--g",w.c[0]);
