@@ -5,6 +5,10 @@ const POVELY=[["👃","Dotkni sa nosa!"],["👏","Zatlieskaj trikrát!"],["🦘"
 const JEDLO=[["🍎",["jablko","jablká","jabĺk"]],["🍌",["banán","banány","banánov"]],["🍓",["jahodu","jahody","jahôd"]],["🥕",["mrkvu","mrkvy","mrkiev"]],["🍪",["koláčik","koláčiky","koláčikov"]],["🍐",["hrušku","hrušky","hrušiek"]]];
 const tvar=(n,f)=>n===1?f[0]:n<5?f[1]:f[2];
 
+/* pexeso: p = počet dvojíc, c = hranice pokusov, h = hviezdy (do prvej hranice, do druhej, viac) */
+const PEX=[{k:"l",n:"Ľahké",p:4,c:[7,10],h:[3,2,1]},{k:"s",n:"Stredné",p:6,c:[11,15],h:[4,3,2]},{k:"t",n:"Ťažké",p:10,c:[21,30],h:[5,4,3]}];
+const pexStupen=(L,m)=>m<=L.c[0]?0:m<=L.c[1]?1:2;
+const pokusov=n=>n+(n===1?" pokus":n<5?" pokusy":" pokusov");
 const HRY=[
 {k:"nakrm",n:"Nakŕm Nudiho",v:"od 2 rokov",c:"#ff9f8e",e:"🍓",run(el,win){
   let i=0,left=0,want=0,food;
@@ -93,20 +97,25 @@ const HRY=[
   return()=>clearInterval(t);
 }},
 {k:"pexeso",n:"Pexeso",v:"od 3 rokov",c:"#ff9f8e",e:"🃏",run(el,win){
-  let T=0;
-  const start=p=>{
-    const cs=shuffle(shuffle(ZV).slice(0,p).flatMap(z=>[z,z]));let open=[],ok=0,moves=0;
-    el.innerHTML=`<p class="big">Nájdi dvojice!</p><div class="pex" style="--c:${p===3?3:p===6?3:4}">${cs.map((z,i)=>`<button type="button" data-i="${i}" aria-label="Kartička ${i+1}"></button>`).join("")}</div>`;
+  let T=0;const rek=()=>store.pex&&typeof store.pex==="object"?store.pex:{};
+  const start=L=>{
+    const p=L.p,cs=shuffle(shuffle(ZV).slice(0,p).flatMap(z=>[z,z]));let open=[],ok=0,moves=0;
+    el.innerHTML=`<div class="phead"><b>${L.n}</b><span aria-live="polite">Pokusy: <b id="pp">0</b></span></div><div class="pciel" id="pc"></div><div class="pex" style="--c:${p===6?3:4}">${cs.map((z,i)=>`<button type="button" data-i="${i}" aria-label="Kartička ${i+1}"></button>`).join("")}</div>`;
+    /* ktorá odmena je ešte v hre: počíta sa aj pokus, ktorý práve prebieha */
+    const ciel=()=>{const t=pexStupen(L,moves+(ok<p?1:0));$("pp").textContent=moves;$("pc").innerHTML=[0,1,2].map(i=>`<span class="${i===t?"on":i<t?"off":""}">${i<2?"do "+L.c[i]:"viac"}<b>${L.h[i]} ⭐</b></span>`).join("")};ciel();
     el.querySelector(".pex").onclick=e=>{
       const b=e.target.closest("button");if(!b||b.classList.contains("up")||open.length===2)return;
       const z=cs[b.dataset.i];b.classList.add("up");b.textContent=z[0];b.setAttribute("aria-label",z[1]);sfx.tap();open.push([b,z]);
       if(open.length<2)return;moves++;const[a,c]=open;
-      if(a[1]===c[1]){ok++;a[0].classList.add("ok");c[0].classList.add("ok");open=[];sfx.pop();if(ok===p)T=setTimeout(()=>win(`Hotovo na ${moves} ťahov!`),900)}
+      if(a[1]===c[1]){ok++;a[0].classList.add("ok");c[0].classList.add("ok");open=[];sfx.pop();
+        if(ok===p)T=setTimeout(()=>{const R=rek(),old=R[L.k],t=pexStupen(L,moves);if(!old||moves<old){R[L.k]=moves;store.pex=R}
+          win(`${["Výborná pamäť!","Pekne!","Všetko nájdené!"][t]} ${L.n} pexeso na ${pokusov(moves)}.`,L.h[t],old&&moves<old?`Nový rekord! Predtým ${pokusov(old)}.`:t?`Na ${L.h[0]} hviezd${L.h[0]<5?"y":""} treba najviac ${pokusov(L.c[0])}.`:"")},900)}
       else T=setTimeout(()=>{open.forEach(([b])=>{b.classList.remove("up");b.textContent="";b.setAttribute("aria-label","Kartička "+(+b.dataset.i+1))});open=[]},1000);
+      ciel();
     };
   };
-  el.innerHTML=`<p class="big">Koľko dvojíc?</p><div class="lvl">${[3,6,8].map(p=>`<button type="button" class="cta" data-p="${p}">${p}</button>`).join("")}</div>`;
-  el.querySelector(".lvl").onclick=e=>{const b=e.target.closest("[data-p]");if(b)start(+b.dataset.p)};
+  el.innerHTML=`<p class="big">Aké ťažké pexeso?</p><div class="plev">${PEX.map((L,i)=>`<button type="button" data-p="${i}"><b>${L.n}</b><span>${L.p} ${L.p<5?"dvojice":"dvojíc"}, najviac ${L.h[0]} ⭐</span><small>${rek()[L.k]?`Rekord: ${pokusov(rek()[L.k])}`:`Skús to do ${L.c[0]} pokusov`}</small></button>`).join("")}</div>`;
+  el.querySelector(".plev").onclick=e=>{const b=e.target.closest("[data-p]");if(b)start(PEX[+b.dataset.p])};
   return()=>clearTimeout(T);
 }},
 {k:"kapela",n:"Nudiho kapela",v:"od 1 roka",c:"#c7b8f5",e:"🥁",run(el,win){

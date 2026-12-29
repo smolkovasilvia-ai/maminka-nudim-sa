@@ -19,12 +19,30 @@ const OUTFITS=[
 {k:"klobuk",n:"Čarodejník",s:80,d:'<path d="M-104-216Q-40-360 66-448q-8 110 44 232z" fill="#5a35a8"/><ellipse cy="-212" rx="196" ry="38" fill="#7a4fd0"/><path d="M-10-300l8 18 20 2-15 13 5 19-18-10-17 10 4-19-15-13 20-2z" fill="#ffd23f"/>'}
 ];
 
+/* p = časť tela; z jednej časti má Nudi najviac jednu vec, rôzne časti sa vrstvia v poradí VRSTVY.
+   a:1 = súradnice celého obrázka (900 × 849) namiesto hlavy. */
+const VRSTVY=["chrbat","brucho","nohy","usi","krk","brada","oci","hlava"];
+const CASTI={okuliare:"oci",pirat:"oci",maska:"oci",ciapka:"hlava",koruna:"hlava",kuchar:"hlava",klobuk:"hlava",motylik:"krk",sluchadla:"usi",fuzy:"brada"};
+OUTFITS.push(
+{k:"sal",n:"Teplý šál",s:0,p:"krk",a:1,d:'<path d="M268 596l-34 158q34 22 74 12l26-150z" fill="#e0372c"/><path d="M238 734q36 18 74 10" stroke="#ffd23f" stroke-width="15"/><path d="M160 520q170 104 400 84v66q-250 22-392-78z" fill="#ff6f59"/><path d="M226 562l-10 62M306 592l-8 66M388 608l-4 68M470 612v68" stroke="#ffd23f" stroke-width="15"/>'},
+{k:"gumaky",n:"Gumáky",s:3,p:"nohy",a:1,d:'<path d="M292 728h122v82q0 18-18 18H282q-26 0-24-28 4-26 34-36zM482 728h122v36q34 10 36 38 0 26-26 26H500q-18 0-18-18z" fill="#ffc21a" stroke="#d98f00" stroke-width="6" stroke-linejoin="round"/><path d="M286 728h134M476 728h134" stroke="#e0372c" stroke-width="20" stroke-linecap="round"/><path d="M262 818h148M486 818h150" stroke="#d98f00" stroke-width="12" stroke-linecap="round"/>'},
+{k:"plast",n:"Hrdinský plášť",s:11,p:"chrbat",a:1,d:'<path d="M250 250Q90 470 34 800q60 34 118-4 58 40 120 4 60 36 120 0 62 36 122 0 60 36 122 0 60 36 122-2 54 34 108-6Q826 470 680 250z" fill="#e0372c"/><path d="M150 480Q92 640 84 780M762 480q50 160 66 298" stroke="#a81f17" stroke-width="14" stroke-linecap="round"/>'},
+{k:"sortky",n:"Kvetované šortky",s:17,p:"brucho",a:1,d:'<path d="M192 648q190 74 470 40l-30 92-154 6-22-34h-24l-16 34-148-6q-62-60-76-132z" fill="#39a7e8"/><path d="M190 646q200 78 480 40" stroke="#1d6fb0" stroke-width="20" stroke-linecap="round"/><g fill="#fff"><circle cx="270" cy="712" r="13"/><circle cx="350" cy="748" r="13"/><circle cx="424" cy="722" r="13"/><circle cx="520" cy="752" r="13"/></g><g fill="#ffd23f"><circle cx="312" cy="722" r="9"/><circle cx="388" cy="758" r="9"/><circle cx="478" cy="730" r="9"/></g>'},
+{k:"tenisky",n:"Rýchle tenisky",s:24,p:"nohy",a:1,d:'<path d="M298 758h112v58H264q-14-34 34-58zM486 758h112q48 24 34 58H486z" fill="#7a4fd0"/><path d="M256 816h158M482 816h158" stroke="#fff" stroke-width="22" stroke-linecap="round"/><path d="M302 776l36 14M330 766l32 14M594 776l-36 14M566 766l-32 14" stroke="#fff" stroke-width="9" stroke-linecap="round"/>'},
+{k:"kridla",n:"Motýlie krídla",s:31,p:"chrbat",a:1,d:'<path d="M300 420C170 160-20 130 0 300c8 90 60 150 130 190C40 520 20 640 70 720c70 80 200 0 260-160zM600 420C730 160 920 130 900 300c-8 90-60 150-130 190 90 30 110 150 60 230-70 80-200 0-260-160z" fill="#ff9ccf" stroke="#d9589f" stroke-width="12"/><g fill="#ffe27a"><circle cx="66" cy="286" r="32"/><circle cx="834" cy="250" r="32"/><circle cx="104" cy="662" r="27"/><circle cx="800" cy="676" r="27"/></g>'},
+{k:"sukna",n:"Tylová sukňa",s:40,p:"brucho",a:1,d:'<path d="M196 640q200 76 470 44l60 112q-46 24-84-6-40 32-82 2-40 30-80 0-42 30-82-2-42 28-82-4-42 24-80-10-42 14-76-18z" fill="#ff9ccf"/><path d="M196 640q-6 66-22 100M280 670l-26 96M370 686l-16 104M460 690v102M548 690l14 100" stroke="#ffd0e8" stroke-width="10" stroke-linecap="round"/><path d="M190 638q206 80 480 44" stroke="#d9589f" stroke-width="20" stroke-linecap="round"/>'});
+OUTFITS.sort((a,b)=>a.s-b.s);OUTFITS.forEach(o=>o.p=o.p||CASTI[o.k]);
+/* store.wear sú kľúče oddelené medzerou; starší zápis s jednou vecou platí tiež */
+const naSebe=w=>(w||"").split(" ").map(k=>OUTFITS.find(o=>o.k===k)).filter(Boolean);
+const oblec=(w,k)=>{const o=OUTFITS.find(x=>x.k===k),L=naSebe(w);return (L.includes(o)?L.filter(x=>x!==o):[...L.filter(x=>x.p!==o.p),o]).map(x=>x.k).join(" ")};
+
 /* Postavička = pôvodný obrázok + kreslené oči, viečka a oblečenie. */
 let nudiN=0;
 function nudiSVG(wear){
-  const col=store.color&&LIDS[store.color]?store.color:"",L=LIDS[col],u="n"+(++nudiN),o=OUTFITS.find(x=>x.k===wear);
+  const col=store.color&&LIDS[store.color]?store.color:"",L=LIDS[col],u="n"+(++nudiN),W=naSebe(wear).sort((a,b)=>VRSTVY.indexOf(a.p)-VRSTVY.indexOf(b.p));
+  const kus=o=>o.a?`<g fill="none" ${o.p==="chrbat"?"":`clip-path="url(#${u}k)"`}>${o.d}</g>`:`<g class="wear" fill="none" transform="translate(445 395) rotate(13.4)">${o.d}</g>`;
   const eye=(cx,cy,ix,iy,k)=>`<g clip-path="url(#${u+k})"><ellipse cx="${cx}" cy="${cy}" rx="66" ry="70" fill="#fdf8f1"/><g class="iris"><circle cx="${ix}" cy="${iy}" r="48" fill="#0b7f94"/><path d="M${ix-40} ${iy+22}a48 48 0 0080 0 60 60 0 01-80 0z" fill="#25d3d0"/><circle cx="${ix}" cy="${iy-3}" r="35" fill="#081425"/><circle cx="${ix-14}" cy="${iy-26}" r="15" fill="#fff"/><circle cx="${ix+22}" cy="${iy+4}" r="7" fill="#fff"/></g><rect class="lid" x="${cx-80}" y="${cy-230}" width="160" height="152" fill="${L[0]}" stroke="${L[1]}" stroke-width="7"/></g>`;
-  return `<svg class="nudi" viewBox="0 -70 900 920" role="img" aria-label="Nudi"><defs><clipPath id="${u}a"><ellipse cx="331" cy="367" rx="63" ry="68" transform="rotate(8 331 367)"/></clipPath><clipPath id="${u}b"><ellipse cx="560" cy="422" rx="66" ry="68" transform="rotate(8 560 422)"/></clipPath></defs><g class="body"><image href="nudi${col?"-"+col:""}.webp" width="900" height="849"/>${eye(331,367,338,376,"a")}${eye(560,422,552,428,"b")}${o?`<g class="wear" fill="none" transform="translate(445 395) rotate(13.4)">${o.d}</g>`:""}</g></svg>`;
+  return `<svg class="nudi" viewBox="0 -70 900 920" role="img" aria-label="Nudi"><defs><clipPath id="${u}a"><ellipse cx="331" cy="367" rx="63" ry="68" transform="rotate(8 331 367)"/></clipPath><clipPath id="${u}b"><ellipse cx="560" cy="422" rx="66" ry="68" transform="rotate(8 560 422)"/></clipPath><clipPath id="${u}k"><path d="M-200-200H1100V440H640L616 482 501 682Q500 694 512 702L634 766 1100 900V1100H-200z"/></clipPath></defs><g class="body">${W.filter(o=>o.p==="chrbat").map(kus).join("")}<image href="nudi${col?"-"+col:""}.webp" width="900" height="849"/>${eye(331,367,338,376,"a")}${eye(560,422,552,428,"b")}${W.filter(o=>o.p!=="chrbat").map(kus).join("")}</g></svg>`;
 }
 function mountNudi(el,wear){el.innerHTML=nudiSVG(wear)}
 /* nálady: happy, sleepy, think, dance, jump, freeze, eat */

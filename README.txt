@@ -1,4 +1,4 @@
-MAMI, NUDÍM SA (verzia 25)
+MAMI, NUDÍM SA (verzia 26)
 
 Appka: https://smolkovasilvia-ai.github.io/maminka-nudim-sa/
 

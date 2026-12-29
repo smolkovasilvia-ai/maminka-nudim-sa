@@ -116,6 +116,7 @@ function openWorld(w,fresh){
 }
 
 /* ---------- Prehľad v časti Pre deti ---------- */
+function farby(){const cs=SVETY.filter(w=>have(w)===8);return cs.length?[["","Tyrkysový Nudi","#6fdcc6"],...cs.map(w=>[w.col,w.cn,w.col==="duhovy"?"conic-gradient(#ff6f7d,#ffe45e,#6fd98a,#5cb8ff,#a77bff,#ff6f7d)":LIDS[w.col][0]])].map(c=>`<button type="button" data-col="${c[0]}" aria-pressed="${(store.color||"")===c[0]}" aria-label="${c[1]}" style="background:${c[2]}"></button>`).join(""):"";}
 function renderMagic(){
   const h=new Date().getHours();document.querySelector("#kidsv .world").classList.toggle("night",h>=19||h<6);
   const cur=SVETY.find(w=>have(w)<8)||SVETY[0],e=store.eggs;
@@ -124,6 +125,4 @@ function renderMagic(){
   if($("eggGo"))$("eggGo").onclick=openEgg;
   let prev=true;
   $("worlds").innerHTML=SVETY.map((w,i)=>{const n=have(w),open=prev||n>0;prev=n===8||(i===0);return `<button type="button" data-wk="${w.k}" ${open?"":"disabled"} class="${n===8?"full":""}"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${w.bg("t_"+w.k)}</svg><span class="minis">${w.st.map((s,j)=>store.got[w.k+j]?`<span>${s[0]}</span>`:"").join("")}</span><b>${open?w.n:"Tajný svet"}</b><small>${open?n+" z 8":"Čoskoro sa otvorí"}</small></button>`}).join("");
-  const cs=SVETY.filter(w=>have(w)===8);
-  $("colors").innerHTML=cs.length?[["","Tyrkysový Nudi","#6fdcc6"],...cs.map(w=>[w.col,w.cn,w.col==="duhovy"?"conic-gradient(#ff6f7d,#ffe45e,#6fd98a,#5cb8ff,#a77bff,#ff6f7d)":LIDS[w.col][0]])].map(c=>`<button type="button" data-col="${c[0]}" aria-pressed="${(store.color||"")===c[0]}" aria-label="${c[1]}" style="background:${c[2]}"></button>`).join(""):"";
 }
