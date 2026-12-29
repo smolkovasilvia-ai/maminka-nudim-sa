@@ -1,28 +1,17 @@
 {
-  "name": "Mami, nudím sa!",
-  "short_name": "Nudi",
-  "description": "Hotové hry pre deti bez rozmýšľania.",
+  "name": "Mami, nudím sa",
+  "short_name": "Nudím sa",
+  "description": "Nápady na zábavu pre deti podľa veku a miesta, kde práve ste.",
   "lang": "sk",
-  "start_url": "./?reset=1",
+  "id": "./",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F8FBF7",
-  "theme_color": "#F8FBF7",
+  "background_color": "#fff9ec",
+  "theme_color": "#ffd23f",
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    },
-    {
-      "src": "icon-1024.png",
-      "sizes": "1024x1024",
-      "type": "image/png"
-    }
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-1024.png", "sizes": "1024x1024", "type": "image/png"}
   ]
 }

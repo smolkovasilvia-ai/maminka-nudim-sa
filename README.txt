@@ -1,36 +1,13 @@
-MAMI, NUDÍM SA! — RESET 1
+MAMI, NUDÍM SA
 
-Toto je zámerne zjednodušený nový základ aplikácie.
+Nápady na zábavu pre deti 0–12 rokov podľa veku a miesta.
+Appka: https://smolkovasilvia-ai.github.io/maminka-nudim-sa/
 
-JADRO PRODUKTU
-1. rodič nastaví iba vek 2–8 rokov,
-2. vyberie jednu zo 4 situácií,
-3. Nudi ponúkne jednu konkrétnu hru,
-4. „Spustiť hru“ vedie rodiča po jednom kroku,
-5. „Inú hru“ používa balíček bez okamžitého opakovania.
+index.html             celá appka (vzhľad, aktivity, logika)
+sw.js                  fungovanie bez internetu; pri zmene appky zvýšte číslo verzie v CACHE
+manifest.webmanifest   názov a ikona na ploche
+fonts/                 písma Baloo 2 a Nunito (licencia SIL Open Font License)
+fresh-start.html       záchranná stránka, ak mobil ukazuje starú verziu
 
-OBSAH
-35 ručne kurátorovaných hier = presne 5 pre každý vek.
-Počet je zámerne nízky. Najprv musí byť bezchybný core flow a kvalita hier; až potom má zmysel rozširovať databázu.
-
-ČO JE ZÁMERNE PREČ
-- profily detí,
-- achievementy,
-- história,
-- pokročilé filtre,
-- zásoby domácnosti,
-- spodná navigácia,
-- komplikované dashboardy.
-
-GITHUB
-Nahraj všetky súbory z ZIP-u PRIAMO do rootu repozitára. index.html musí byť priamo v root.
-
-DÔLEŽITÉ PRI PRECHODE ZO STAREJ VERZIE
-RESET 1 zámerne neregistruje nový service worker, aby ti iPhone pri testovaní neukazoval starý JavaScript.
-Appka sa pri spustení pokúsi odregistrovať staré service workery a vymazať staré Nudi/MNS cache.
-
-Ak sa ti aj tak zobrazuje stará verzia, po nahratí súborov otvor jednorazovo:
-https://TVOJ-GITHUB-PAGES-LINK/fresh-start.html
-Táto stránka vyčistí starý service worker/cache a presmeruje ťa do RESET 1.
-
-VERZIA: RESET 1
+Súbory HRY_*.json, QA_* a CONTENT_AUDIT* patria k augustovej verzii a appka ich nepoužíva.
+Augustová verzia je v histórii repozitára (commity z 14. 8. 2026).
