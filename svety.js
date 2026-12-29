@@ -41,11 +41,14 @@ const vsetky=()=>Object.values(NAL),matt=()=>vsetky().filter(s=>store.got[s.id])
 function addEggs(n){store.eggs+=n;return n}
 /* každá dohraná hra na obrazovke dá jedno vajíčko, hra naozaj tri; bez denného limitu */
 const screenEgg=()=>addEggs(1);
-/* nová nálepka z troch prvých nedokončených svetov; zlatá príde v každom svete ako posledná */
+/* svety sa otvárajú podľa všetkých nálepiek spolu: prvé tri hneď, potom ďalší za každých KROK; svet, kde už nálepka je, ostáva otvorený */
+const KROK=6,otvorene=()=>Math.min(SVETY.length,3+Math.floor(matt().length/KROK)),jeOtv=(w,i)=>i<otvorene()||have(w)>0;
+const prazdny=ex=>SVETY.find((w,i)=>i<otvorene()&&!have(w)&&!(ex&&NAL[ex].w===w));
+/* nová nálepka: najprv jedna na privítanie do každého otvoreného prázdneho sveta, inak po poradí od prvého nedokončeného; zlatá príde v každom svete ako posledná */
 function hatch(ex){
-  const open=SVETY.filter(w=>w.st.some((_,i)=>!store.got[w.k+i]&&w.k+i!==ex)).slice(0,3);if(!open.length)return null;
-  const q=Math.random(),w=open[q<.5?0:q<.8?1:2]||open[0],free=w.st.map((_,i)=>i).filter(i=>!store.got[w.k+i]&&w.k+i!==ex),nogold=free.filter(i=>i!==7);
-  if(!nogold.length&&ex&&ex.startsWith(w.k)&&have(w)<CELY-1)return null;
+  const w=prazdny(ex)||SVETY.find(w=>w.st.some((_,i)=>!store.got[w.k+i]&&w.k+i!==ex));if(!w)return null;
+  const free=w.st.map((_,i)=>i).filter(i=>!store.got[w.k+i]&&w.k+i!==ex),nogold=free.filter(i=>i!==7);
+  if(!nogold.length&&ex&&NAL[ex].w===w&&have(w)<CELY-1)return null;
   return NAL[w.k+(nogold.length?nogold[rnd(nogold.length)]:7)];
 }
 /* druhá zbierka: každá získaná nálepka sa môže zmeniť na trblietavú */
@@ -55,6 +58,7 @@ const POHYB=[["🐸","Zaskáč päťkrát ako žabka!","zaba"],["🦩","Stoj na 
 function prekvapenie(){const q=Math.random();if(q<.34){const m=POHYB[rnd(POHYB.length)];return {p:"pohyb",e:m[0],n:m[1],c:m[2],h:2}}if(q<.62)return {p:"hviezdy",h:2+rnd(4)};if(q<.84)return {p:"nudi",h:1};return {p:"vajcia",v:2}}
 function obsah(){
   const n=matt().length,q=Math.random();
+  if(prazdny())return {s:hatch()};
   if(n>=6&&q<.17)return prekvapenie();
   if(n>=8&&q<.29){const t=trblietava();if(t)return {t}}
   const s=hatch();if(s)return {s};
@@ -113,9 +117,9 @@ function openEgg(){
       b.innerHTML=eggSVG(v,cr,z);$("eq").textContent=q;zahrajKusok(b,ku);return}
     busy=1;b.innerHTML=eggSVG(F||w,2,vzF);b.classList.add("puka");
     /* všetko sa zapíše hneď, aby sa nestratilo pri zavretí */
-    store.eggs=Math.max(0,store.eggs-1);let hz=typ.k==="zlate"?3:0;const plne=[],hotove=[];
+    store.eggs=Math.max(0,store.eggs-1);let hz=typ.k==="zlate"?3:0;const plne=[],hotove=[],bolo=SVETY.map(jeOtv);
     for(const o of O){if(o.s){store.got[o.s.id]=Date.now();if(have(o.s.w)===ODM)plne.push(o.s.w);if(have(o.s.w)===CELY){hotove.push(o.s.w);hz+=10}}if(o.t)store.trb[o.t.id]=1;if(o.h&&o.p!=="pohyb")hz+=o.h;if(o.v)store.eggs+=o.v}
-    const nove=hz?addStars(hz):null;save();
+    const nove=hz?addStars(hz):null,novyS=SVETY.filter((w,i)=>jeOtv(w,i)&&!bolo[i]);save();
     T=setTimeout(()=>{
       const N=O.filter(o=>o.s||o.t).map(o=>({s:o.s||o.t,tr:!!o.t})),g=N.some(x=>x.s.gold),P=O.find(o=>o.p&&!(N.length&&o.p==="hviezdy")),hl=N[0];
       $("over").classList.add("lit");g||hotove.length||typ.k==="zlate"?sfx.gold():sfx.magic();confetti();{const r=b.getBoundingClientRect();skrupiny(r.left+r.width/2,r.top+r.height/2,(F||w).egg||(F||w).c)}spark(innerWidth/2,innerHeight*.42,22);b.remove();if(hotove.length)[700,1500,2300].forEach(t=>setTimeout(()=>{if(!$("over").hidden)confetti()},t));
@@ -125,7 +129,7 @@ function openEgg(){
       else if(P.p==="nudi")h='<div class="gn" id="bn" data-base="dance"></div>';
       else if(P.c)h=`<div class="cvikw" id="ec"></div><p class="big">${P.n}</p>`;
       else h=`<div class="reveal"><i class="rays"></i><span class="stk">${P.e||(P.p==="hviezdy"?"🌟":"🥚🥚")}</span></div>${P.n?`<p class="big">${P.n}</p>`:""}`;
-      h+=hz?`<p class="plus">+${hz} ${hv(hz)}</p>`:"";h+=plne.map(x=>`<p class="plus">Máš už ${ODM} nálepiek! Získavaš: ${odmenaSveta(x)}!</p>`).join("");h+=nove?`<p class="plus">Nové oblečenie v šatníku: ${nove.n}</p>`:"";
+      h+=hz?`<p class="plus">+${hz} ${hv(hz)}</p>`:"";h+=plne.map(x=>`<p class="plus">Máš už ${ODM} nálepiek! Získavaš: ${odmenaSveta(x)}!</p>`).join("");h+=novyS.map(x=>`<p class="plus novys">🔓 Otvoril sa nový svet: ${x.n}!</p>`).join("");h+=nove?`<p class="plus">Nové oblečenie v šatníku: ${nove.n}</p>`:"";
       const dal=store.eggs?`Ďalšie vajíčko (${store.eggs})`:"";
       h+=hl?`<button type="button" class="cta" id="eS">Ukáž ju v jej svete!</button>${dal?`<button type="button" class="act" id="eN">${dal}</button>`:""}`
         :P.p==="pohyb"?`<button type="button" class="cta" id="eP">Splnené!</button>${dal?`<button type="button" class="act" id="eN">Preskočiť</button>`:""}`
@@ -183,6 +187,5 @@ function renderMagic(){
   const nz=matt().length,nt=matt().filter(x=>store.trb[x.id]).length,NZ=vsetky().length;
   $("zbier").textContent=`Nálepky ${nz} z ${NZ}`+(nt?`, trblietavé ${nt} z ${NZ}.`:".");
   $("eggs").innerHTML=eggBtn(0);
-  let prev=true;
-  $("worlds").innerHTML=SVETY.map((w,i)=>{const n=have(w),open=prev||n>0;prev=maOdmenu(w)||i<2;return `<button type="button" data-wk="${w.k}" ${open?"":"disabled"} class="${cely(w)?"full":""}"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${w.bg("t_"+w.k)}</svg><span class="minis">${w.st.map((s,j)=>store.got[w.k+j]?`<span>${s[0]}</span>`:"").join("")}</span><b>${open?w.n:"Tajný svet"}</b><small>${open?n+" z "+CELY+(n>=ODM?" 🎁":"")+(w.st.some((_,j)=>store.trb[w.k+j])?" ✨"+w.st.filter((_,j)=>store.trb[w.k+j]).length:""):"Čoskoro sa otvorí"}</small></button>`}).join("");
+  $("worlds").innerHTML=SVETY.map((w,i)=>{const n=have(w),open=jeOtv(w,i),z=(i-2)*KROK-matt().length;return `<button type="button" data-wk="${w.k}" ${open?"":"disabled"} class="${cely(w)?"full":""}"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${w.bg("t_"+w.k)}</svg><span class="minis">${w.st.map((s,j)=>store.got[w.k+j]?`<span>${s[0]}</span>`:"").join("")}</span><b>${open?w.n:"Tajný svet"}</b><small>${open?n+" z "+CELY+(n>=ODM?" 🎁":"")+(w.st.some((_,j)=>store.trb[w.k+j])?" ✨"+w.st.filter((_,j)=>store.trb[w.k+j]).length:""):`Ešte ${z} ${z===1?"nálepka":z<5?"nálepky":"nálepiek"}`}</small></button>`}).join("");
 }

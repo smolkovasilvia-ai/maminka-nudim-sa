@@ -372,3 +372,4 @@ body::before{position:fixed;opacity:.38}.sek::before{opacity:.26}.hero,.sek{posi
 .pdr{grid-template-columns:repeat(3,minmax(0,1fr))}.hatch #eq{position:relative;z-index:2;text-shadow:0 2px 10px #1a1150,0 0 4px #1a1150}
 @media(max-height:640px){.cvikw{width:min(190px,30vh)}.stol .jt{height:96px}.stol .jt button{font-size:27px;min-width:32px}.hlad{width:110px}.jed .jh{min-height:96px}}
 @media(max-width:350px){.jb{padding:8px 10px}.jb b{font-size:18px}}
+.novys{background:#fff;color:var(--dark);border-radius:99px;padding:8px 18px;animation:hop .7s}
