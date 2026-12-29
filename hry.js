@@ -2,7 +2,6 @@
 const ZV=[["🐻","Medveď","Choď po štyroch a hlasno mumli!","po štyroch"],["🐸","Žaba","Skáč z drepu tak vysoko, ako vieš!","skok"],["🐍","Had","Plaz sa po bruchu a syč!","plazenie"],["🦩","Plameniak","Stoj na jednej nohe a nespadni!","jedna noha"],["🐧","Tučniak","Kráčaj s nohami pri sebe a mávaj krídlami!","tučniačia chôdza"],["🐘","Slon","Dupkaj a rukou urob chobot!","dupanie"],["🦀","Krab","Choď bokom ako krab!","bokom"],["🐱","Mačka","Natiahni sa a prejdi úplne potichu!","po špičkách"],["🐴","Kôň","Cválaj dookola a zaerdži!","cval"],["🦅","Orol","Roztiahni krídla a leť po izbe!","let"]];
 const FARBY=[["červené","#e5383b","#fff"],["modré","#2474d4","#fff"],["zelené","#2f9e4f","#fff"],["žlté","#ffd23f","#2b2140"],["oranžové","#ff8a1f","#2b2140"],["ružové","#ff8fb8","#2b2140"],["hnedé","#85522f","#fff"],["biele","#ffffff","#2b2140"],["čierne","#1b1b22","#fff"],["fialové","#7a4fd0","#fff"]];
 const POVELY=[["👃","Dotkni sa nosa!"],["👏","Zatlieskaj trikrát!"],["🦘","Skoč do výšky!"],["🌀","Otoč sa dookola!"],["🦩","Stoj na jednej nohe!"],["👋","Zamávaj!"],["🐸","Urob drep!"],["😋","Pohladkaj si brucho!"],["🦶","Dotkni sa prstov na nohách!"],["🦆","Zakývaj zadkom!"],["🤪","Urob smiešnu tvár!"],["😌","Zavri oči!"],["🙌","Ruky hore!"],["🤗","Objím sám seba!"],["😛","Vyplaz jazyk!"]];
-const JEDLO=[["🍎",["jablko","jablká","jabĺk"]],["🍌",["banán","banány","banánov"]],["🍓",["jahodu","jahody","jahôd"]],["🥕",["mrkvu","mrkvy","mrkiev"]],["🍪",["koláčik","koláčiky","koláčikov"]],["🍐",["hrušku","hrušky","hrušiek"]]];
 const tvar=(n,f)=>n===1?f[0]:n<5?f[1]:f[2];
 
 /* bubliny: s, ds = veľkosť, t = trvanie letu, i = ako často pribúdajú, naraz = najviac na obrazovke */
@@ -16,27 +15,6 @@ const PEX=[{k:"l",n:"Ľahké",p:4,c:[7,10],h:[3,2,1]},{k:"s",n:"Stredné",p:6,c:
 const pexStupen=(L,m)=>m<=L.c[0]?0:m<=L.c[1]?1:2;
 const pokusov=n=>n+(n===1?" pokus":n<5?" pokusy":" pokusov");
 const HRY=[
-{k:"nakrm",n:"Nakŕm Nudiho",v:"od 2 rokov",c:"#ff9f8e",e:"🍓",run(el,win){
-  let i=0,left=0,want=0,food;
-  el.innerHTML=`<p class="big" id="gq"></p><div class="gn" id="gn" data-base="happy"></div><div class="dots" id="gd"></div><button type="button" class="food" id="gf"></button>`;
-  mountNudi($("gn"),store.wear);
-  let lock=false;
-  const next=()=>{
-    if(i===5)return win("Mňam! Nudi má plné bruško.");
-    food=JEDLO[rnd(JEDLO.length)];want=left=Math.min(6,1+i+rnd(2));lock=false;
-    const f=tvar(want,food[1]);$("gq").textContent=`Prosím si ${want} ${f}!`;
-    $("gf").textContent=food[0];$("gf").setAttribute("aria-label","Daj Nudimu "+food[1][0]);draw();
-    babble(6);
-  };
-  const draw=()=>$("gd").innerHTML=Array.from({length:want},(_,k)=>`<i class="${k<want-left?"on":""}">${food[0]}</i>`).join("");
-  $("gf").onclick=()=>{
-    if(lock)return;left--;draw();mood($("gn"),"eat",500);sfx.yum();
-    const f=$("gf");if(f.animate&&!calmMotion())f.animate([{transform:"none"},{transform:"translateY(-170px) scale(.3)",opacity:.3},{transform:"none"}],{duration:380});
-    if(!left){lock=true;i++;$("gq").textContent="Ďakujem, mňam!";setTimeout(()=>{if(!el.isConnected||!$("gn"))return;sfx.giggle();mood($("gn"),"jump",700);later(next,1300)},350)}
-  };
-  let T=[];const later=(f,ms)=>T.push(setTimeout(f,ms));
-  next();return()=>T.forEach(clearTimeout);
-}},
 {k:"bubliny",n:"Bubliny",v:"od 1 roka",c:"#a9d8ff",e:"🫧",run(el,win){
   let t=0;
   const hraj=L=>{
@@ -73,7 +51,7 @@ const HRY=[
     uloha();t=setInterval(add,U.i);add();add();
   };
   const deti=store.kids.map(k=>[k.name,k.age<3?0:k.age<6?1:k.age<9?2:3]);
-  el.innerHTML=`<p class="big">Čo budeme praskať?</p><div class="plev">${BUBL.map((U,i)=>{const d=deti.filter(x=>x[1]===i).map(x=>esc(x[0])).join(", ");return `<button type="button" data-l="${i}" class="${d?"moj":""}"><b>${U.n}</b><span>${U.p}, ${i?`najviac ${i+2}`:1} ⭐</span>${d?`<small>${d}</small>`:""}</button>`}).join("")}</div>`;
+  el.innerHTML=`<p class="big">Čo budeme praskať?</p><div class="plev">${BUBL.map((U,i)=>{const d=deti.filter(x=>x[1]===i).map(x=>esc(x[0])).join(", ");return `<button type="button" data-l="${i}" class="${d?"moj":""}"><b>${U.n}</b><span>${U.p}, ${i?`najviac ${i+2}`:1} ⭐</span>${d?`<small class="kto">${d}</small>`:""}</button>`}).join("")}</div>`;
   el.querySelector(".plev").onclick=e=>{const b=e.target.closest("[data-l]");if(b){ac();hraj(+b.dataset.l)}};
   return()=>{clearInterval(t);el.classList.remove("sea")};
 }},
