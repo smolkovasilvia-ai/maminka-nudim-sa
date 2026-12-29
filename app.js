@@ -23,13 +23,17 @@ const foto={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const 
   put(k,v){return this.run("readwrite",s=>s.put(v,k))},get(k){return this.run("readonly",s=>s.get(k))},del(k){return this.run("readwrite",s=>s.delete(k))}};
 
 /* ---------- Deti a vek ---------- */
-function months(born){const b=new Date(born+"T12:00:00"),n=new Date();return (n.getFullYear()-b.getFullYear())*12+n.getMonth()-b.getMonth()-(n.getDate()<b.getDate()?1:0)}
-function groupOf(born){const m=months(born);return m<12?0:m<36?1:m<72?2:m<108?3:4}
-function ageLabel(born){const m=months(born);if(m<24)return m+(m===1?" mesiac":m>1&&m<5?" mesiace":" mesiacov");const y=Math.floor(m/12);return y+(y<5?" roky":" rokov")}
+const ageLabel=a=>a<1?"do 1 roka":a===1?"1 rok":a+(a<5?" roky":" rokov");
+const groupOf=a=>a<1?0:a<3?1:a<6?2:a<9?3:4;
+const ageOpts=v=>Array.from({length:13},(_,a)=>`<option value="${a}" ${a===v?"selected":""}>${ageLabel(a)}</option>`).join("");
+/* staršie verzie ukladali dátum narodenia: necháme len vek a dátum zmažeme */
+{let ch=false;for(const k of store.kids){if("born" in k){const b=new Date(k.born+"T12:00:00"),n=new Date();if(k.age==null)k.age=n.getFullYear()-b.getFullYear()-(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate())?1:0);delete k.born;ch=true}
+  const a=Math.max(0,Math.min(12,Math.floor(+k.age)||0));if(a!==k.age){k.age=a;ch=true}}if(ch)save()}
+$("kage").insertAdjacentHTML("beforeend",ageOpts(-1));
 const selKids=()=>st.kidSel.map(id=>store.kids.find(k=>k.id===id)).filter(Boolean);
 const names=()=>selKids().map(k=>k.name);
 const joinA=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" a "+a[a.length-1];
-function syncAges(){const k=selKids();if(k.length)st.ages=[...new Set(k.map(x=>groupOf(x.born)))].sort()}
+function syncAges(){const k=selKids();if(k.length)st.ages=[...new Set(k.map(x=>groupOf(x.age)))].sort()}
 
 /* ---------- Domov ---------- */
 let allPlaces=false;
@@ -38,10 +42,10 @@ function renderHome(){
   const n=names();
   $("hello").textContent=n.length?`${joinA(n)} sa ${n.length>1?"nudia":"nudí"}? Ja mám plán!`:st.ages.length?"Nuda? Ja mám plán!":"Ahoj, som Nudi! Koľko rokov má dieťa?";
   $("go").textContent=n.length||st.ages.length?"Pomôž nám!":"Vybrať vek";
-  $("who").innerHTML=store.kids.map(k=>`<button type="button" class="chip kid" data-kid="${esc(k.id)}" aria-pressed="${st.kidSel.includes(k.id)}">${esc(k.name)}<small>${ageLabel(k.born)}</small></button>`).join("")+
+  $("who").innerHTML=store.kids.map(k=>`<button type="button" class="chip kid" data-kid="${esc(k.id)}" aria-pressed="${st.kidSel.includes(k.id)}">${esc(k.name)}<small>${ageLabel(k.age)}</small></button>`).join("")+
     (st.kidSel.length?[]:AGES).map((a,i)=>`<button type="button" class="chip" data-a="${i}" aria-pressed="${!st.kidSel.length&&st.ages.includes(i)}">${a[2]}</button>`).join("")+
     `<button type="button" class="chip add" id="addKid" aria-expanded="${!$("kform").hidden}">${store.kids.length?"Upraviť deti":"+ Pridať dieťa"}</button>`;
-  $("klist").innerHTML=store.kids.map(k=>`<div class="krow"><span>${esc(k.name)}, ${ageLabel(k.born)}</span><button type="button" class="act" data-delkid="${esc(k.id)}">Odstrániť</button></div>`).join("");
+  $("klist").innerHTML=store.kids.map(k=>`<div class="krow"><b>${esc(k.name)}</b><select data-agekid="${esc(k.id)}" aria-label="Vek: ${esc(k.name)}">${ageOpts(k.age)}</select><button type="button" class="act" data-delkid="${esc(k.id)}">Odstrániť</button></div>`).join("");
   const base=["doma","vonku","auto","energia","restauracia","spanie"];if(!base.includes(st.place))base[5]=st.place;
   const ps=allPlaces?PLACES:base.map(k=>PLACES.find(p=>p.k===k));
   $("places").innerHTML=ps.map(p=>`<button type="button" data-p="${p.k}" aria-pressed="${st.place===p.k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p.i}</svg>${p.k==="energia"?"Vybiť energiu":p.n}</button>`).join("")+`<button type="button" class="moreP" id="moreP">${allPlaces?"Menej miest":"Ďalšie miesta"}</button>`;
@@ -59,13 +63,12 @@ $("who").addEventListener("click",e=>{
   sfx.tap();mood($("homeNudi"),"jump",700);renderHome();persist();
 });
 $("kform").addEventListener("submit",e=>{
-  e.preventDefault();const name=$("kname").value.trim(),born=$("kborn").value;if(!name||!born)return;
-  if(months(born)<0){toast("Dátum narodenia je v budúcnosti.");return}
-  const id="k"+Date.now().toString(36);store.kids.push({id,name,born});st.kidSel.push(id);$("kform").reset();$("kform").hidden=true;
-  if(months(born)>=156)toast("Appka je do 12 rokov, ponúkneme hry pre najstarších.");
+  e.preventDefault();const name=$("kname").value.trim(),v=$("kage").value;if(!name||v==="")return;
+  const id="k"+Date.now().toString(36);store.kids.push({id,name,age:+v});st.kidSel.push(id);$("kform").reset();$("kform").hidden=true;
   renderHome();persist();mood($("homeNudi"),"jump",700);
 });
 $("klist").addEventListener("click",e=>{const b=e.target.closest("[data-delkid]");if(!b)return;const id=b.dataset.delkid;store.kids=store.kids.filter(k=>k.id!==id);st.kidSel=st.kidSel.filter(x=>x!==id);if(!st.kidSel.length)st.ages=[];renderHome();persist()});
+$("klist").addEventListener("change",e=>{const k=store.kids.find(k=>k.id===e.target.dataset.agekid);if(k){k.age=+e.target.value;renderHome();persist();toast("Vek je upravený.")}});
 $("places").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="moreP")allPlaces=!allPlaces;else{st.place=b.dataset.p;allPlaces=false;sfx.tap()}renderHome();persist()});
 $("more").addEventListener("click",e=>{
   const b=e.target.closest(".chip");if(!b)return;const f=b.parentElement.dataset.f;let v=b.dataset.v;if(f==="time"||f==="quiet")v=+v;

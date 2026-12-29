@@ -27,7 +27,7 @@
   </div></header>
   <div class="wrap">
     <section><h2>Kto sa nudí?</h2><div class="chips" id="who"></div>
-      <form id="kform" hidden><label>Meno<input id="kname" required maxlength="20" autocomplete="off"></label><label>Dátum narodenia<input id="kborn" type="date" required></label><button class="act on">Uložiť dieťa</button><p class="hint">Vek sa počíta sám. Mená ostávajú len v tomto zariadení.</p><div id="klist"></div></form></section>
+      <form id="kform" hidden><label>Meno<input id="kname" required maxlength="20" autocomplete="off"></label><label>Vek<select id="kage" required><option value="">Vyberte vek</option></select></label><button class="act on">Uložiť dieťa</button><p class="hint">Meno a vek ostávajú len v tomto zariadení. Po narodeninách vek upravte tu.</p><div id="klist"></div></form></section>
     <section><h2>Kde ste?</h2><div class="places" id="places"></div></section>
     <div class="duo"><button type="button" id="ten"><b>Potrebujem 10 minút</b><span>Hry, ktoré dieťa zvládne samo</span></button><button type="button" id="wheelBtn"><b>Koleso šťastia</b><span>Hru vyberie dieťa</span></button></div>
     <details class="more" id="more"><summary>Spresniť výber</summary>
@@ -75,7 +75,7 @@
   <p>Appka pomáha v chvíľach, keď dieťa nemá čo robiť a vám dochádzajú nápady. Vyberiete, kto sa nudí a kde ste, a Nudi navrhne hru, ktorú prejdete krok za krokom.</p>
   <h2>Ako ju mať po ruke</h2><p>V mobile si stránku pridajte na plochu: v Safari cez tlačidlo Zdieľať → Pridať na plochu, v Chrome cez menu (tri bodky) → Pridať na plochu. Po prvom otvorení funguje aj bez internetu.</p>
   <h2>Bezpečnosť</h2><p>Pri malých deťoch buďte vždy nablízku, najmä pri vode a drobných predmetoch. „Zvládne samo“ znamená, že sa nemusíte hrať s dieťaťom, nie že môže ostať bez dozoru.</p>
-  <h2>Vaše údaje</h2><p>Mená detí, denník aj fotky sa ukladajú iba v tomto zariadení. Nikam sa neposielajú. Ak vymažete údaje prehliadača, zmiznú.</p>
+  <h2>Vaše údaje</h2><p>Mená a vek detí, denník aj fotky sa ukladajú iba v tomto zariadení. Nikam sa neposielajú. Ak vymažete údaje prehliadača, zmiznú.</p>
   <button type="button" class="act" id="aboutBack">Späť</button></div></section>
 </main>
 
