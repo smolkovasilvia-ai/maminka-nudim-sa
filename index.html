@@ -26,9 +26,13 @@
   </div></header>
   <div class="wrap">
     <div id="homeEgg"></div>
-    <section><h2>Kto sa nudí?</h2><div class="chips" id="who"></div>
-      <form id="kform" hidden><label>Meno<input id="kname" required maxlength="20" autocomplete="off"></label><label>Vek<select id="kage" required><option value="">Vyberte vek</option></select></label><button class="act on">Uložiť dieťa</button><p class="hint">Meno a vek ostávajú len v tomto zariadení. Po narodeninách vek upravte tu.</p><div id="klist"></div></form></section>
+    <section id="deti"><h2 id="detiH">Kto sa nudí?</h2><div id="klist"></div>
+      <form id="kform" novalidate><h3 id="kh" hidden></h3><label>Meno dieťaťa<input id="kname" maxlength="20" autocomplete="off"></label><label>Vek<select id="kage"><option value="">Vyberte vek</option></select></label>
+        <div class="kbtn"><button class="act on" id="ksave">Uložiť dieťa</button><button type="button" class="act" id="kcancel" hidden>Zrušiť</button><button type="button" class="act" id="kdel" hidden>Odstrániť dieťa</button></div>
+        <p class="hint">Meno a vek ostávajú len v tomto zariadení. Po narodeninách vek upravte tu.</p></form>
+      <div id="who"></div></section>
     <section><h2>Kde ste?</h2><div class="places" id="places"></div></section>
+    <section id="preKoho" hidden><h2>Pre koho vymyslieť hru?</h2><div class="kchk" id="kchk"></div></section>
     <details class="more" id="more"><summary>Spresniť výber</summary>
       <h3>Koľko máte času?</h3><div class="chips" data-f="time"></div>
       <h3>Čo potrebujete?</h3><div class="chips" data-f="mood"></div>
