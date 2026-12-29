@@ -25,6 +25,15 @@ const ODMENY={
 10:{n:"Väčšia odmena",t:"Strieborný poklad",e:"💎",s:2,v:1,p:["Rodič splní jeden smiešny povel","Vyberáš pesničku, na ktorú si všetci zatancujú","Vyberáš, čo sa budeme hrať potom","Rodič bude minútu hovoriť ako robot"]},
 15:{n:"Najväčšia odmena",t:"Kráľovský poklad",e:"👑",s:5,v:1,p:["Vyberáš rozprávku na dobrú noc","Vyberáš, čo bude zajtra na raňajky","Štvrťhodina hry s rodičom, pravidlá určuješ ty","Dnes spolu postavíte pevnosť z diek"]}};
 
+/* poukážky: sľub rodiča, ktorý si dieťa vyberie hneď alebo neskôr */
+function novaPouk(b){const L=ODMENY[b].p,x={id:Date.now().toString(36)+rnd(1e6).toString(36),t:L[rnd(L.length)],b,ts:Date.now(),used:0};store.pouk.unshift(x);return x}
+/* kto body získal skôr, ako sa poukážky ukladali, dostane ich dodatočne */
+function poukStart(){if(Array.isArray(store.pouk))return;store.pouk=[];for(const b of Object.values(store.klas||{}))for(const o of [5,10])if(b>=o)store.pouk.unshift({id:"s"+o+rnd(1e6),t:ODMENY[o].p[0],b:o,ts:Date.now(),used:0});save()}
+function renderPouk(){
+  const L=[...store.pouk].sort((a,b)=>!!a.used-!!b.used||b.ts-a.ts),v=L.filter(x=>!x.used).length;
+  $("poukHint").textContent=L.length?`Poukážka je sľub od rodiča. Keď si ju chceš vybrať, ukáž ju a ťukni na Použiť. ${v?`Čaká ich tu ${v}.`:"Všetky sú použité."}`:"Za 5, 10 a 15 bodov v Overených klasikách dostaneš poukážku, napríklad na veľké medvedie objatie. Uloží sa sem.";
+  $("pouk").innerHTML=L.slice(0,30).map(x=>`<div class="ptic ${x.used?"used":""}"><span aria-hidden="true">${(ODMENY[x.b]||ODMENY[5]).e}</span><b>${esc(x.t)}</b><button type="button" class="act ${x.used?"":"on"}" data-pk="${esc(x.id)}">${x.used?"Vrátiť":"Použiť"}</button></div>`).join("");
+}
 /* spoločné body jednej hry; rozohratá hra sa dá dokončiť aj neskôr */
 function bodovanie(el,win,h){
   if(!store.klas)store.klas={};
@@ -36,16 +45,16 @@ function bodovanie(el,win,h){
     $("kt").onclick=()=>{
       /* odmena sa zapísala už pri zisku bodu, tu sa len ukáže */
       const z=store.klasO||{s:o.s,v:0};b===15?sfx.gold():sfx.magic();confetti();spark(innerWidth/2,innerHeight*.4,b===15?30:16);
-      const L=shuffle([...o.p]);let i=0;
-      el.innerHTML=`<div class="kchest c${b} open" aria-hidden="true"><i class="rays"></i><span>${o.e}</span></div><p class="big">${o.t}</p><p class="plus">+${z.s} ${hv(z.s)}${z.v?" a čarovné vajíčko 🥚":""}</p><div class="kpou"><small>Poukážka</small><b id="kpt"></b></div><button type="button" class="act" id="kpi">Iná poukážka</button><button type="button" class="cta" id="kd">${b===15?"Dokončiť hru":"Hráme ďalej!"}</button>${b<15?`<button type="button" class="act" id="kk">Dnes stačí</button>`:""}`;
-      const u=()=>{$("kpt").textContent=L[i%L.length]};u();$("kpi").onclick=()=>{i++;sfx.tap();u()};
+      const L=o.p,P=store.pouk.find(x=>x.id===z.p)||novaPouk(b);let i=L.indexOf(P.t);
+      el.innerHTML=`<div class="kchest c${b} open" aria-hidden="true"><i class="rays"></i><span>${o.e}</span></div><p class="big">${o.t}</p><p class="plus">+${z.s} ${hv(z.s)}${z.v?" a čarovné vajíčko 🥚":""}</p><div class="kpou"><small>Poukážka od rodiča</small><b id="kpt"></b><span>Vyber si ju hneď alebo neskôr. Nájdeš ju v časti Pre deti, Moje poukážky.</span></div><button type="button" class="act" id="kpi">Iná poukážka</button><button type="button" class="cta" id="kd">${b===15?"Dokončiť hru":"Hráme ďalej!"}</button>${b<15?`<button type="button" class="act" id="kk">Dnes stačí</button>`:""}`;
+      const u=()=>{P.t=L[(i+L.length)%L.length];$("kpt").textContent=P.t;save()};u();$("kpi").onclick=()=>{i++;sfx.tap();u()};
       $("kd").onclick=dalej;if($("kk"))$("kk").onclick=closeOver;
     };
   };
   /* pripíše bod, ukáže cestu a pri 5, 10 a 15 otvorí poklad */
   const bod=(nadpis,dalej)=>{
     const b=mam()+1,o=ODMENY[b];
-    if(o){addStars(o.s);store.klasO={s:o.s,v:o.v?screenEgg():0}}
+    if(o){addStars(o.s);store.klasO={s:o.s,v:o.v?screenEgg():0,p:novaPouk(b).id}}
     store.klas[h.k]=b>=15?0:b;save();
     const koniec=()=>win("Zvládli ste všetkých 15! Ste majstri: "+h.n);
     if(o){sfx.win();confetti()}else{sfx.magic();spark(innerWidth/2,innerHeight*.35,14)}
@@ -71,8 +80,8 @@ const KLASIKY=[
       el.innerHTML=`<p class="big">Mysli na toto</p>${karta(s)}<button type="button" class="cta" id="kh">Mám, skryť</button><button type="button" class="act" id="ki">Iný nápad</button>`;
       $("kh").onclick=hadaj;$("ki").onclick=()=>{s=tahaj();ukaz()}};
     const hadaj=()=>{sfx.tap();
-      el.innerHTML=`<p class="big">Pýtajte sa a hádajte!</p><p class="ktip">Odpovedá ${esc(kto)}, a to len áno alebo nie.</p><div class="khelp"><b>Neviete, čo sa spýtať?</b>${Q.map(q=>`<span>${q}</span>`).join("")}</div><button type="button" class="cta" id="ku">Uhádnuté!</button><button type="button" class="act" id="kv">Znova pozrieť tajomstvo</button><button type="button" class="act" id="kx">Nevieme, prezraď</button>`;
-      $("ku").onclick=()=>B.bod(karta(s),nove);$("kv").onclick=ukaz;
+      el.innerHTML=`<p class="big">Pýtajte sa a hádajte!</p><p class="ktip">Odpovedá ${esc(kto)}, a to len áno alebo nie.</p><div class="khelp"><b>Neviete, čo sa spýtať?</b>${Q.map(q=>`<span>${q}</span>`).join("")}</div><button type="button" class="cta kzel" id="ku">Uhádnuté!</button><button type="button" class="act kspat" id="kv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Otočiť kartičku späť</button><button type="button" class="act kcer" id="kx">Nevieme, prezraď</button>`;
+      $("ku").onclick=()=>B.bod(karta(s),nove);$("kv").onclick=()=>{ukaz();el.querySelector(".kcard").classList.add("otoc")};
       $("kx").onclick=()=>{sfx.pop();el.innerHTML=`<p class="big">Bolo to toto</p>${karta(s)}<p class="ktip">Nevadí, body vám ostávajú.</p><button type="button" class="cta" id="kd">Ďalšie kolo</button>`;$("kd").onclick=nove}};
     nove();
   });
