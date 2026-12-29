@@ -1,6 +1,7 @@
 /* Pomôcky priamo v hre: stopky, minútka, body hráčov a vyhlásenie víťazov.
+   Sú len pri hrách, ktorých pravidlá čas alebo body naozaj potrebujú.
    t: "up" = stopky, číslo = minútka v sekundách; z: časy sa zapisujú hráčom;
-   p: čo sa počíta; k: po koľko sa pridáva; low: vyhráva najmenej; solo: jedno spoločné počítadlo; h: návod */
+   p: čo sa počíta; m: ponuka časov; k: po koľko sa pridáva; low: vyhráva najmenej; solo: jedno spoločné počítadlo; h: návod */
 const NARADIE={
 olympiada:{t:"up",z:1,p:"Medaily",h:"Odmerajte disciplínu a ťuknite na meno toho, komu čas patrí. Kto disciplínu vyhrá, dostane medailu."},
 draha:{t:"up",z:1,h:"Odmerajte, ako rýchlo kto prejde dráhu, a ťuknite na jeho meno."},
@@ -8,35 +9,30 @@ ninja:{t:"up",z:1,h:"Odmerajte, ako rýchlo kto prejde cez lasery, a ťuknite na
 ladvana:{t:"up",h:"Zapnite stopky, keď kocku pustíte do vody. Zastavte ich, keď sa roztopí."},
 rad:{t:"up",h:"Odmerajte, ako dlho trvá jeden človek v rade."},
 hubka:{t:"up",z:1,h:"Odmerajte, ako rýchlo kto naplní vedierko, a ťuknite na jeho meno."},
-patveci:{t:10,p:"Body",h:"Na päť vecí je 10 sekúnd. Kto to stihne, dostane bod."},
-mesto:{t:60,p:"Body",k:[1,2],h:"Na jedno písmeno je minúta. Originálna odpoveď má 2 body, rovnaká 1 bod."},
-futbal:{t:5,p:"Góly",low:1,h:"Na slovo je 5 sekúnd. Kto ho nestihne, dostane gól. Vyhráva ten, kto má gólov najmenej."},
-upratovanie:{t:180,h:"Jedno kolo trvá 3 minúty. Keď zazvoní, spočítajte veci v škatuli."},
-trener:{t:600,h:"Celý tréning trvá 10 minút."},
+patveci:{t:10,m:[10,20,30],p:"Body",h:"Na päť vecí je 10 sekúnd. Kto to stihne, dostane bod."},
+mesto:{p:"Body",k:[1,2],h:"Originálna odpoveď má 2 body, rovnaká 1 bod."},
+futbal:{p:"Góly",low:1,h:"Kto zaváha alebo slovo zopakuje, dostane gól. Vyhráva ten, kto má gólov najmenej."},
+zvukolov:{t:60,m:[30,60,120],h:"Zapnite minútku, zatvorte oči a počúvajte, kým nezazvoní."},
+upratovanie:{t:180,m:[60,180,300],h:"Jedno kolo trvá 3 minúty. Keď zazvoní, spočítajte veci v škatuli."},
 farba:{p:"Autá",h:"Za každé auto svojej farby ťuknite na +1. Kto má prvý 10, vyhráva."},
 basket:{p:"Body",k:[1,2,3],h:"Pridajte toľko bodov, z ktorej čiary bol kôš. Kto má prvý 21, vyhráva."},
-abeceda:{p:"Slová",h:"Kto nájde slovo, dostane +1."},
-bodky:{p:"Štvorčeky",h:"Za každý uzavretý štvorček +1."},
 cena:{p:"Body",h:"Kto bol najbližšie, dostane bod."},
-odhadvoda:{p:"Body",h:"Kto bol najbližšie, dostane bod."},
-dvepravdy:{p:"Body",h:"Kto odhalí lož, dostane bod."},
-ktosom:{p:"Body",h:"Kto uhádne, kým je, dostane bod."},
-kapitan:{p:"Body",h:"Koho kapitán nenachytá, dostane bod."},
-vajicka:{p:"Vajíčka",h:"Za každé nájdené vajíčko +1."},
 golf:{p:"Hody",low:1,h:"Za každý hod +1. Vyhráva ten, kto má hodov najmenej."},
 balon:{p:"Dotyky",solo:1,h:"Koľkokrát sa balóna dotknete, kým spadne?"},
 sto:{p:"Súčet",solo:1,k:[1,5,10],h:"Pripočítajte, koľko opakovaní ste spravili. Cieľ je 100."}
 };
 const cas=ms=>{const d=Math.floor(ms/100);return `${Math.floor(d/600)}:${String(Math.floor(d/10)%60).padStart(2,"0")},${d%10}`};
 const naradieHTML=x=>{
-  const c=NARADIE[x.id]||{t:180},nm=[c.t==="up"?"Stopky":c.t?"Minútka":"",c.p||""].filter(Boolean).join(" a ").replace(/ a (.)/,(_,l)=>" a "+l.toLowerCase());
-  return `<details class="opts" ${NARADIE[x.id]?"open":""}><summary>${nm}</summary><div class="tool" id="tool">${c.h?`<p class="hint">${c.h}</p>`:""}
-  ${c.t?`<div class="tdisp" id="tD"></div>${c.t==="up"?"":`<div class="chips" id="tM">${[...new Set([c.t,60,180,300,600])].sort((a,b)=>a-b).map(m=>`<button type="button" class="chip" data-m="${m}">${m<60?m+" s":m/60+" min"}</button>`).join("")}</div>`}<div class="tbtn"><button type="button" class="cta" id="tG">Štart</button><button type="button" class="act" id="tR">Vynulovať</button></div>`:""}
+  const c=NARADIE[x.id];if(!c)return "";
+  const nm=[c.t==="up"?"Stopky":c.t?"Minútka":"",c.p||""].filter(Boolean).join(" a ").replace(/ a (.)/,(_,l)=>" a "+l.toLowerCase());
+  return `<details class="opts" open><summary>${nm}</summary><div class="tool" id="tool"><p class="hint">${c.h}</p>
+  ${c.t?`<div class="tdisp" id="tD"></div>${c.t==="up"?"":`<div class="chips" id="tM">${c.m.map(m=>`<button type="button" class="chip" data-m="${m}">${m<60?m+" s":m/60+" min"}</button>`).join("")}</div>`}<div class="tbtn"><button type="button" class="cta" id="tG">Štart</button><button type="button" class="act" id="tR">Vynulovať</button></div>`:""}
   <div id="tW" aria-live="polite"></div><div id="tB"></div></div></details>`;
 };
 /* oživí pomôcky, vráti funkciu na upratanie */
 function naradie(x){
-  const c=NARADIE[x.id]||{t:180},up=c.t==="up",board=(c.p&&!c.solo)||c.z,box=$("tool");
+  const c=NARADIE[x.id];if(!c)return ()=>{};
+  const up=c.t==="up",board=(c.p&&!c.solo)||c.z,box=$("tool");
   let run=0,from=0,acc=0,set=up?0:c.t*1000,wait=0,edit=false,rang=false;
   const kids=st.kidSel.length?names():store.kids.map(k=>k.name);
   if(!Array.isArray(store.adults))store.adults=["Rodič"];
