@@ -37,9 +37,8 @@ const have=w=>w.st.filter((_,i)=>store.got[w.k+i]).length;
 const odmenaSveta=w=>w.cn||OUTFITS.find(o=>o.k===w.wr).n;
 const vsetky=()=>Object.values(NAL),matt=()=>vsetky().filter(s=>store.got[s.id]);
 function addEggs(n){store.eggs+=n;return n}
-/* hry na obrazovke dajú najviac DENNE vajíčok za deň, hry naozaj vždy 3 bez obmedzenia */
-const DENNE=8;
-function screenEgg(){const d=new Date().toDateString();if(store.day.d!==d)store.day={d,n:0};if(store.day.n>=DENNE)return 0;store.day.n++;return addEggs(1)}
+/* každá dohraná hra na obrazovke dá jedno vajíčko, hra naozaj tri; bez denného limitu */
+const screenEgg=()=>addEggs(1);
 /* nová nálepka z troch prvých nedokončených svetov; zlatá príde v každom svete ako posledná */
 function hatch(ex){
   const open=SVETY.filter(w=>w.st.some((_,i)=>!store.got[w.k+i]&&w.k+i!==ex)).slice(0,3);if(!open.length)return null;
@@ -181,7 +180,7 @@ function renderMagic(){
   const cur=SVETY.find(w=>have(w)<8)||SVETY[store.eggs%SVETY.length],e=store.eggs,nz=matt().length,nt=matt().filter(x=>store.trb[x.id]).length,NZ=vsetky().length;
   $("zbier").textContent=`Nálepky ${nz} z ${NZ}`+(nt?`, trblietavé ${nt} z ${NZ}.`:".");
   $("eggs").innerHTML=
-    `<button type="button" id="eggGo" class="${e?"ready":""}" ${e?"":"disabled"}>${eggSVG(cur,0,e%6)}${e?`<i>${e}</i>`:""}</button><div class="eggt"><b>${e?(e===1?"Čaká na teba vajíčko!":`${e<5?"Čakajú":"Čaká"} na teba ${e} ${e<5?"vajíčka":"vajíčok"}!`):"Kde je ďalšie vajíčko?"}</b><span>${e?"Ťukni a pozri, čo sa vyliahne.":store.day.d===new Date().toDateString()&&store.day.n>=DENNE?"Dnes ho už získaš len hrou naozaj. Za jednu sú hneď tri!":"Dohraj hru. Za hru naozaj dostaneš hneď tri!"}</span></div>`;
+    `<button type="button" id="eggGo" class="${e?"ready":""}" ${e?"":"disabled"}>${eggSVG(cur,0,e%6)}${e?`<i>${e}</i>`:""}</button><div class="eggt"><b>${e?(e===1?"Čaká na teba vajíčko!":`${e<5?"Čakajú":"Čaká"} na teba ${e} ${e<5?"vajíčka":"vajíčok"}!`):"Kde je ďalšie vajíčko?"}</b><span>${e?"Ťukni a pozri, čo sa vyliahne.":"Dohraj hru. Za hru naozaj dostaneš hneď tri!"}</span></div>`;
   if($("eggGo"))$("eggGo").onclick=openEgg;
   let prev=true;
   $("worlds").innerHTML=SVETY.map((w,i)=>{const n=have(w),open=prev||n>0;prev=n===8||i<2;return `<button type="button" data-wk="${w.k}" ${open?"":"disabled"} class="${n===8?"full":""}"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${w.bg("t_"+w.k)}</svg><span class="minis">${w.st.map((s,j)=>store.got[w.k+j]?`<span>${s[0]}</span>`:"").join("")}</span><b>${open?w.n:"Tajný svet"}</b><small>${open?n+" z 8"+(w.st.some((_,j)=>store.trb[w.k+j])?" ✨"+w.st.filter((_,j)=>store.trb[w.k+j]).length:""):"Čoskoro sa otvorí"}</small></button>`}).join("");
