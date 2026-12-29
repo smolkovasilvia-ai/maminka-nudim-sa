@@ -1,13 +1,15 @@
-MAMI, NUDÍM SA
+MAMI, NUDÍM SA (verzia 9)
 
-Nápady na zábavu pre deti 0–12 rokov podľa veku a miesta.
 Appka: https://smolkovasilvia-ai.github.io/maminka-nudim-sa/
 
-index.html             celá appka (vzhľad, aktivity, logika)
-sw.js                  fungovanie bez internetu; pri zmene appky zvýšte číslo verzie v CACHE
-manifest.webmanifest   názov a ikona na ploche
-fonts/                 písma Baloo 2 a Nunito (licencia SIL Open Font License)
-fresh-start.html       záchranná stránka, ak mobil ukazuje starú verziu
+index.html   kostra stránky
+style.css    vzhľad
+data.js      aktivity, miesta, vekové skupiny, krízové rady
+nudi.js      postavička Nudi, oblečenie, zvuky, hlas, konfety
+hry.js       osem detských minihier
+app.js       výber nápadov, karty, koleso, režim hry, denník
+sw.js        fungovanie bez internetu; pri každej zmene zvýšte číslo v CACHE
+fonts/       písma Baloo 2 a Nunito (licencia SIL Open Font License)
+fresh-start.html  záchranná stránka, ak mobil ukazuje starú verziu
 
 Súbory HRY_*.json, QA_* a CONTENT_AUDIT* patria k augustovej verzii a appka ich nepoužíva.
-Augustová verzia je v histórii repozitára (commity z 14. 8. 2026).

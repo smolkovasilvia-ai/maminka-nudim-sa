@@ -1,0 +1,342 @@
+/* ---------- Uložené údaje ---------- */
+const LS="mamiNudimSa.v1";
+let store={fav:[],liked:{},last:null,hidden:{},kids:[],diary:[],games:{},stars:0,seen:{},wear:"",sound:true};
+try{const s=JSON.parse(localStorage.getItem(LS));if(s&&typeof s==="object")store=Object.assign(store,s)}catch(e){}
+for(const [k,v] of Object.entries({fav:[],liked:{},hidden:{},kids:[],diary:[],games:{},seen:{}}))if(!store[k]||typeof store[k]!=="object")store[k]=v;
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){toast("Zariadenie nemá miesto na uloženie.")}};
+snd.on=store.sound!==false;
+
+const st={ages:[],place:"doma",time:null,mood:null,have:[],quiet:null,kidSel:[]};
+if(store.last)for(const k of Object.keys(st))if(store.last[k]!=null)st[k]=store.last[k];
+if(st.place==="kaviaren")st.place="restauracia";
+if(!PLACES.some(p=>p.k===st.place))st.place="doma";
+st.kidSel=st.kidSel.filter(id=>store.kids.some(k=>k.id===id));
+const persist=()=>{store.last={...st};save()};
+const byId=Object.fromEntries(ALL.map(x=>[x.id,x]));
+const ill=x=>{const [c,d]=THEMES[THEME_OF[x.id]];return pic(c,d)};
+const pic=(c,d)=>`<svg class="ill" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${c}"/><g fill="none" stroke="#2b2140" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
+const plName=k=>(PLACES.find(p=>p.k===k)||{n:""}).n;
+
+/* fotky do denníka: IndexedDB */
+const foto={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open("nudi-foto",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+  async run(m,fn){const d=await this.open();return new Promise((ok,no)=>{const r=fn(d.transaction("f",m).objectStore("f"));r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})},
+  put(k,v){return this.run("readwrite",s=>s.put(v,k))},get(k){return this.run("readonly",s=>s.get(k))},del(k){return this.run("readwrite",s=>s.delete(k))}};
+
+/* ---------- Deti a vek ---------- */
+function months(born){const b=new Date(born+"T12:00:00"),n=new Date();return (n.getFullYear()-b.getFullYear())*12+n.getMonth()-b.getMonth()-(n.getDate()<b.getDate()?1:0)}
+function groupOf(born){const m=months(born);return m<12?0:m<36?1:m<72?2:m<108?3:4}
+function ageLabel(born){const m=months(born);if(m<24)return m+(m===1?" mesiac":m>1&&m<5?" mesiace":" mesiacov");const y=Math.floor(m/12);return y+(y<5?" roky":" rokov")}
+const selKids=()=>st.kidSel.map(id=>store.kids.find(k=>k.id===id)).filter(Boolean);
+const names=()=>selKids().map(k=>k.name);
+const joinA=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" a "+a[a.length-1];
+function syncAges(){const k=selKids();if(k.length)st.ages=[...new Set(k.map(x=>groupOf(x.born)))].sort()}
+
+/* ---------- Domov ---------- */
+let allPlaces=false;
+function renderHome(){
+  syncAges();
+  const n=names();
+  $("hello").textContent=n.length?`${joinA(n)} sa ${n.length>1?"nudia":"nudí"}? Ja mám plán!`:st.ages.length?"Nuda? Ja mám plán!":"Ahoj, som Nudi! Koľko rokov má dieťa?";
+  $("go").textContent=n.length||st.ages.length?"Pomôž nám!":"Vybrať vek";
+  $("who").innerHTML=store.kids.map(k=>`<button type="button" class="chip kid" data-kid="${esc(k.id)}" aria-pressed="${st.kidSel.includes(k.id)}">${esc(k.name)}<small>${ageLabel(k.born)}</small></button>`).join("")+
+    (st.kidSel.length?[]:AGES).map((a,i)=>`<button type="button" class="chip" data-a="${i}" aria-pressed="${!st.kidSel.length&&st.ages.includes(i)}">${a[2]}</button>`).join("")+
+    `<button type="button" class="chip add" id="addKid" aria-expanded="${!$("kform").hidden}">${store.kids.length?"Upraviť deti":"+ Pridať dieťa"}</button>`;
+  $("klist").innerHTML=store.kids.map(k=>`<div class="krow"><span>${esc(k.name)}, ${ageLabel(k.born)}</span><button type="button" class="act" data-delkid="${esc(k.id)}">Odstrániť</button></div>`).join("");
+  const base=["doma","vonku","auto","energia","restauracia","spanie"];if(!base.includes(st.place))base[5]=st.place;
+  const ps=allPlaces?PLACES:base.map(k=>PLACES.find(p=>p.k===k));
+  $("places").innerHTML=ps.map(p=>`<button type="button" data-p="${p.k}" aria-pressed="${st.place===p.k}"><svg viewBox="0 0 24 24" aria-hidden="true">${p.i}</svg>${p.k==="energia"?"Vybiť energiu":p.n}</button>`).join("")+`<button type="button" class="moreP" id="moreP">${allPlaces?"Menej miest":"Ďalšie miesta"}</button>`;
+  document.querySelectorAll("[data-f]").forEach(el=>{const f=el.dataset.f;el.innerHTML=F[f].map(([v,l])=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${f==="have"?st.have.includes(v):st[f]===v}">${l}</button>`).join("")});
+  const fn=[st.time,st.mood,st.quiet].filter(Boolean).length+(st.have.length?1:0);
+  $("more").firstElementChild.textContent="Spresniť výber"+(fn?` (${fn})`:"");
+  const se=INSEASON.filter(x=>!store.hidden[x.id]&&(!st.ages.length||st.ages.some(a=>x.a.includes(a))));
+  $("season").innerHTML=se.length?`<h2>${SEASON_NAME[MONTH]}</h2><div class="sez">${se.map(x=>`<button type="button" data-sez="${x.id}">${ill(x)}<b>${x.n}</b></button>`).join("")}</div>`:"";
+}
+$("who").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="addKid"){$("kform").hidden=!$("kform").hidden;renderHome();if(!$("kform").hidden)$("kname").focus();return}
+  if(b.dataset.kid){const id=b.dataset.kid;st.kidSel=st.kidSel.includes(id)?st.kidSel.filter(x=>x!==id):[...st.kidSel,id];if(!st.kidSel.length)st.ages=[]}
+  else{const i=+b.dataset.a;if(st.kidSel.length){st.kidSel=[];st.ages=[]}st.ages=st.ages.includes(i)?st.ages.filter(x=>x!==i):[...st.ages,i].sort()}
+  sfx.tap();mood($("homeNudi"),"jump",700);renderHome();persist();
+});
+$("kform").addEventListener("submit",e=>{
+  e.preventDefault();const name=$("kname").value.trim(),born=$("kborn").value;if(!name||!born)return;
+  if(months(born)<0){toast("Dátum narodenia je v budúcnosti.");return}
+  const id="k"+Date.now().toString(36);store.kids.push({id,name,born});st.kidSel.push(id);$("kform").reset();$("kform").hidden=true;
+  if(months(born)>=156)toast("Appka je do 12 rokov, ponúkneme hry pre najstarších.");
+  renderHome();persist();mood($("homeNudi"),"jump",700);
+});
+$("klist").addEventListener("click",e=>{const b=e.target.closest("[data-delkid]");if(!b)return;const id=b.dataset.delkid;store.kids=store.kids.filter(k=>k.id!==id);st.kidSel=st.kidSel.filter(x=>x!==id);if(!st.kidSel.length)st.ages=[];renderHome();persist()});
+$("places").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="moreP")allPlaces=!allPlaces;else{st.place=b.dataset.p;allPlaces=false;sfx.tap()}renderHome();persist()});
+$("more").addEventListener("click",e=>{
+  const b=e.target.closest(".chip");if(!b)return;const f=b.parentElement.dataset.f;let v=b.dataset.v;if(f==="time"||f==="quiet")v=+v;
+  if(f==="have"){if(v==="nic")st.have=st.have.includes("nic")?[]:["nic"];else{st.have=st.have.filter(x=>x!=="nic");st.have=st.have.includes(v)?st.have.filter(x=>x!==v):[...st.have,v]}}else st[f]=st[f]===v?null:v;
+  renderHome();persist();
+});
+$("season").addEventListener("click",e=>{const b=e.target.closest("[data-sez]");if(b)openDeck([byId[b.dataset.sez],...shuffle(INSEASON.filter(x=>x.id!==b.dataset.sez&&!store.hidden[x.id]))],"")});
+function needAge(){
+  if(st.ages.length)return false;
+  toast("Najprv ťuknite, koľko rokov má dieťa.");$("who").scrollIntoView({behavior:calmMotion()?"auto":"smooth",block:"center"});return true;
+}
+$("go").addEventListener("click",()=>{if(needAge())return;ac();const r=pick({});openDeck(r.list,r.note)});
+$("ten").addEventListener("click",()=>{if(needAge())return;const r=pick({solo:true});openDeck(r.list,r.note||"Dieťa sa zabaví samo, vy buďte v dosluchu.")});
+$("wheelBtn").addEventListener("click",()=>openWheel());
+
+/* ---------- Výber nápadov ---------- */
+const HOMEP=["doma","energia","chore","navsteva","spanie","kupanie"];
+const bucket=t=>t<=7?5:t<=20?15:30;
+function score(x){
+  let s=Math.random()*2.4;
+  if(st.time)s+=bucket(x.t)===st.time?2:bucket(x.t)<st.time?.8:-1.5;
+  if(st.mood&&x.m===st.mood)s+=2.2;
+  if(st.have.length){const need=x.g.filter(g=>g!=="nic"&&!(g==="dom"&&HOMEP.includes(st.place)));s+=need.every(g=>st.have.includes(g))?(need.length?1.5:2):-3}
+  if(x.sez)s+=.8;
+  s+=Math.max(-2,Math.min(store.liked[x.id]||0,3))*.4;
+  const seen=store.seen[x.id];if(seen){const h=(Date.now()-seen)/36e5;s-=h<24?4:h<96?2:0}
+  return s;
+}
+function pick(o){
+  const base=POOL.filter(x=>!store.hidden[x.id]&&x.p.includes(st.place)),notes=[];
+  let c=base.filter(x=>st.ages.every(a=>x.a.includes(a)));
+  if(c.length<3&&st.ages.length>1){c=base.filter(x=>st.ages.some(a=>x.a.includes(a)));notes.push("Spoločných hier je tu málo, pridali sme aj hry pre jedno z detí.")}
+  if(o.solo){
+    let q=c.filter(x=>x.r==="samo");
+    if(q.length<3){q=POOL.filter(x=>!store.hidden[x.id]&&x.r==="samo"&&x.p.includes(st.place)&&st.ages.some(a=>x.a.includes(a)))}
+    if(st.ages.includes(0)&&st.ages.length===1){notes.push("Bábätko potrebuje vašu blízkosť stále, preto sú tu pokojné hry, pri ktorých si aj vy oddýchnete.");c=c.filter(x=>x.m==="calm"||x.r==="samo")}
+    else if(q.length)c=q;else notes.push("Na tomto mieste nemáme hry, ktoré dieťa zvládne samo. Tu sú tie spoločné.");
+  }
+  if(st.quiet){const q=c.filter(x=>x.q);if(q.length)c=q}
+  return {list:c.map(x=>({x,s:score(x)})).sort((a,b)=>b.s-a.s).map(o=>o.x),note:notes.join(" ")};
+}
+/* starší text rozdelí na kroky po vetách, vety v úvodzovkách drží pokope */
+function steps(x){
+  if(x.k)return x.k;
+  const out=[];let cur="",q=0;const h=x.how;
+  for(let i=0;i<h.length;i++){const c=h[i];cur+=c;if(c==="„")q++;if(c==="“"||c==="”")q=Math.max(0,q-1);
+    if(!q&&/[.!?…“]/.test(c)&&(c!=="“"||/[.!?…]/.test(h[i-1]))&&(i===h.length-1||(h[i+1]===" "&&/[A-ZÁČĎÉÍĽŇÓŠŤÚÝŽ„]/.test(h[i+2]||"")))){out.push(cur.trim());cur=""}}
+  if(cur.trim())out.push(cur.trim());
+  const r=[];for(const s of out){if(r.length&&(s.length<34||r[r.length-1].length<34))r[r.length-1]+=" "+s;else r.push(s)}
+  return r;
+}
+function own(t){const n=names();return n.length?t.replace(/(^|[^\p{L}])(Ema|Lucka)(?!\p{L})/gu,(m,a)=>a+n[0]):t}
+const plain=x=>`${x.n}\n\n${steps(x).map((s,i)=>`${i+1}. ${own(s)}`).join("\n")}\n\nPrečo to funguje: ${x.why}${x.v?`\n\nInak: ${x.v}`:""}${x.w?`\n\nPozor: ${x.w}`:""}`;
+const tags=x=>`<div class="tags"><span>${x.t>=60?"hodina a viac":x.t+" min"}</span><span>${x.need==="nič"?"nič netreba":x.need}</span><span>${x.r==="spolu"?"hráte sa spolu":"zvládne samo"}</span></div>`;
+
+/* ---------- Okno cez celú obrazovku ---------- */
+let overEnd=null,overBack=null,lastFocus=null;
+function openOver(cls,html,end,label){
+  if(overEnd)overEnd();overEnd=end||null;
+  if($("over").hidden)lastFocus=document.activeElement;
+  $("over").hidden=false;$("over").className="over "+cls;$("over").setAttribute("aria-label",label||"Hra");$("overB").className="obody";$("overB").removeAttribute("style");$("overB").innerHTML=html;$("over").scrollTop=0;
+  document.body.classList.add("lock");document.querySelector("main").inert=true;$("tabs").inert=true;$("overX").focus({preventScroll:true});
+}
+function closeOver(){
+  if(overEnd)overEnd();overEnd=null;hush();$("over").hidden=true;$("overB").innerHTML="";document.body.classList.remove("lock");document.querySelector("main").inert=false;$("tabs").inert=false;
+  renderAll();if(lastFocus&&lastFocus.isConnected)lastFocus.focus({preventScroll:true});
+}
+$("overX").addEventListener("click",()=>{if(overBack){const f=overBack;overBack=null;f()}else closeOver()});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("over").hidden)$("overX").click()});
+
+/* ---------- Kopa kariet ---------- */
+let deck={list:[],i:0,note:""};
+function openDeck(list,note){
+  if(!list.length){toast("Pre túto kombináciu nemáme nápad. Skúste iné miesto.");return}
+  deck={list,i:0,note};drawDeck();
+}
+function drawDeck(){
+  overBack=null;const x=deck.list[deck.i];store.seen[x.id]=Date.now();save();
+  const fav=store.fav.includes(x.id);
+  openOver("deck",`${deck.note?`<p class="note">${esc(deck.note)}</p>`:""}
+  <div class="pile"><article class="card" id="card"><div class="art" style="background:${THEMES[THEME_OF[x.id]][0]}">${ill(x)}<span class="stamp yes">Hráme!</span><span class="stamp nope">Iné</span></div>
+  <div class="cbody"><h2>${x.n}</h2>${tags(x)}<p class="lead">${esc(own(steps(x)[0]))}</p>${x.w?`<p class="warn">Pozor: ${x.w}</p>`:""}
+  <details><summary>Prečo to funguje</summary><p>${x.why}</p></details></div></article></div>
+  <div class="dbtn"><button type="button" class="round" id="dNext"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 0112-5l2 2M19 4v5h-5M19 12a7 7 0 01-12 5l-2-2M5 20v-5h5"/></svg>Iné</button><button type="button" class="cta" id="dPlay">Hráme sa!</button><button type="button" class="round ${fav?"on":""}" id="dFav" aria-pressed="${fav}"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9.500A4.200 4.200 0 0112 7a4.200 4.200 0 018 2.500C20 15 12 20 12 20z"/></svg>Uložiť</button></div>
+  <details class="opts"><summary>Ďalšie možnosti</summary><div class="chips"><button type="button" class="act" id="dPrev" ${deck.i?"":"disabled"}>Predošlá karta</button><button type="button" class="act" id="dRead">Čítaj nahlas</button><button type="button" class="act" id="dCopy">Poslať alebo kopírovať</button><button type="button" class="act" data-hide="known">Už poznáme</button><button type="button" class="act" data-hide="bored">Nebaví nás</button></div></details>`,null,"Nápad na hru");
+  const card=$("card");let sx=0,sy=0,dx=0,drag=false;
+  card.onpointerdown=e=>{if(e.target.closest("summary,button"))return;sx=e.clientX;sy=e.clientY;dx=0;drag=true;card.style.transition="none"};
+  card.onpointermove=e=>{if(!drag)return;dx=e.clientX-sx;if(Math.abs(dx)<8)return;if(!card.hasPointerCapture(e.pointerId))card.setPointerCapture(e.pointerId);card.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`;card.style.setProperty("--y",Math.max(0,Math.min(1,dx/90)));card.style.setProperty("--n",Math.max(0,Math.min(1,-dx/90)))};
+  const up=e=>{if(!drag)return;drag=false;card.style.transition="";if(e.type==="pointerup"&&dx>95)return startPlay(x);if(e.type==="pointerup"&&dx<-95)return next();card.style.transform="";card.style.setProperty("--y",0);card.style.setProperty("--n",0)};
+  card.onpointerup=up;card.onpointercancel=up;
+  let busy=false;
+  const next=()=>{if(busy)return;busy=true;sfx.pop();card.style.transform="translateX(-130%) rotate(-18deg)";setTimeout(()=>{if($("card")!==card)return;if(++deck.i>=deck.list.length){deck.i=0;if(deck.list.length>1)toast("To boli všetky nápady, ideme od začiatku.")}drawDeck()},calmMotion()?0:190)};
+  $("dNext").onclick=next;$("dPlay").onclick=()=>startPlay(x);
+  $("dPrev").onclick=()=>{deck.i--;drawDeck()};
+  $("dFav").onclick=()=>{const on=store.fav.includes(x.id);store.fav=on?store.fav.filter(z=>z!==x.id):[...store.fav,x.id];save();$("dFav").classList.toggle("on",!on);$("dFav").setAttribute("aria-pressed",!on);toast(on?"Odobraté z obľúbených.":"Uložené v Denníku medzi obľúbené.")};
+  $("dRead").onclick=e=>readAloud(plain(x),e.currentTarget);
+  $("dCopy").onclick=()=>shareText(plain(x));
+  $("overB").querySelectorAll("[data-hide]").forEach(b=>b.onclick=()=>{store.hidden[x.id]=b.dataset.hide;save();toast("Skryté. Vrátiť sa dá v Denníku.");deck.list.splice(deck.i,1);if(!deck.list.length)return closeOver();deck.i%=deck.list.length;drawDeck()});
+}
+function shareText(t){
+  t+="\n\nMami, nudím sa: https://smolkovasilvia-ai.github.io/maminka-nudim-sa/";
+  const copy=()=>{try{navigator.clipboard.writeText(t).then(()=>toast("Skopírované. Vložte to do správy."),()=>toast("Kopírovanie tu nie je povolené."))}catch(e){toast("Kopírovanie tu nie je povolené.")}};
+  if(navigator.share)navigator.share({text:t}).catch(e=>{if(e.name!=="AbortError")copy()});else copy();
+}
+
+/* ---------- Koleso šťastia ---------- */
+function openWheel(){
+  overBack=null;
+  let list=st.ages.length?pick({}).list:shuffle(POOL.filter(x=>x.p.includes(st.place)&&x.a.includes(2)&&!store.hidden[x.id]));
+  if(!list.length){toast("Tu nemáme čo losovať. Skúste iné miesto.");return}
+  /* najprv rôzne obrázky, aby bolo koleso pestré */
+  const seen=new Set(),a=[],b=[];for(const x of list){const t=THEME_OF[x.id];(seen.has(t)?b:a).push(x);seen.add(t)}
+  const it=[...a,...b].slice(0,8),n=it.length,A=360/n,pt=(r,d)=>{const q=(d-90)*Math.PI/180;return [200+r*Math.cos(q),200+r*Math.sin(q)]};
+  const cols=["#ffd23f","#ff9f8e","#9fe3cc","#c7b8f5","#a9d8ff","#ffb86b","#f6a5c8","#c9e77f"];
+  const slice=(x,i)=>{const [x1,y1]=pt(188,i*A-A/2),[x2,y2]=pt(188,i*A+A/2),[tx,ty]=pt(124,i*A);return `${n===1?`<circle cx="200" cy="200" r="188" fill="${cols[0]}"/>`:`<path d="M200 200L${x1} ${y1}A188 188 0 ${A>180?1:0} 1 ${x2} ${y2}z" fill="${cols[i]}" stroke="#fff" stroke-width="5"/>`}<g transform="translate(${tx} ${ty}) rotate(${i*A}) scale(1.25) translate(-32 -32)" fill="none" stroke="#2b2140" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${THEMES[THEME_OF[x.id]][1]}</g>`};
+  let spin=false,rot=0,T=0,last=0,am=0;
+  openOver("wheelv",`<h2 class="big" id="wq">Zatoč kolesom!</h2><div class="wheelw"><i class="pin"></i><svg id="wheel" viewBox="0 0 400 400" role="img" aria-label="Koleso s hrami">${it.map(slice).join("")}<circle cx="200" cy="200" r="44" fill="#fff"/><circle cx="200" cy="200" r="28" fill="#35c9b0"/></svg></div><button type="button" class="cta" id="wGo">Zatočiť</button><button type="button" class="act" id="wShake">Zapnúť zatrasenie mobilom</button><div id="wRes"></div>`,()=>{clearInterval(T);clearTimeout(last);removeEventListener("devicemotion",shake)},"Koleso šťastia");
+  const go=()=>{
+    if(spin)return;spin=true;ac();$("wRes").innerHTML="";$("wGo").disabled=true;$("wq").textContent="Točí sa…";
+    const i=rnd(n),cur=((rot%360)+360)%360,goal=(360-i*A)%360;rot+=360*5+((goal-cur+360)%360)+(Math.random()-.5)*A*.6;
+    const ms=calmMotion()?300:4200;$("wheel").style.transition=`transform ${ms}ms cubic-bezier(.12,.75,.12,1)`;$("wheel").style.transform=`rotate(${rot}deg)`;
+    T=setInterval(sfx.tick,160);setTimeout(()=>clearInterval(T),ms*.6);
+    last=setTimeout(()=>{const x=it[i];spin=false;$("wGo").disabled=false;$("wGo").textContent="Zatočiť znova";$("wq").textContent=x.n+"!";sfx.win();confetti();say(x.n+"!");
+      $("wRes").innerHTML=`<div class="res">${ill(x)}<div><b>${x.n}</b>${tags(x)}</div><button type="button" class="cta" id="wPlay">Hráme sa!</button></div>`;$("wPlay").onclick=()=>startPlay(x);$("wPlay").scrollIntoView({behavior:"smooth",block:"nearest"})},ms+80);
+  };
+  function shake(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const m=Math.hypot(a.x,a.y,a.z);if(am&&Math.abs(m-am)>13)go();am=m}
+  $("wGo").onclick=go;$("wheel").onclick=go;
+  const D=window.DeviceMotionEvent;$("wShake").hidden=!D||!matchMedia("(pointer:coarse)").matches;
+  $("wShake").onclick=async()=>{try{if(D.requestPermission&&await D.requestPermission()!=="granted")throw 0;addEventListener("devicemotion",shake);$("wShake").hidden=true;toast("Teraz mobilom poriadne zatraste!")}catch(e){toast("Zatrasenie tu nie je povolené. Ťuknite na koleso.")}};
+}
+
+/* ---------- Režim hry krok za krokom ---------- */
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+function startPlay(x){
+  const list=[...(x.need!=="nič"||x.w?[{h:"Pripravte si",t:x.need==="nič"?"Nepotrebujete nič.":x.need[0].toUpperCase()+x.need.slice(1)+".",w:x.w}]:[]),...steps(x).map((t,i)=>({h:"Krok "+(i+1),t:own(t)})),...(x.v?[{h:"A ešte inak",t:x.v}]:[])];
+  let i=0,left=180,set=180,run=0,sc=[0,0],wake=null;
+  try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>{wake=w;if(gone)w.release()},()=>{})}catch(e){}
+  let gone=false;
+  const end=()=>{gone=true;clearInterval(run);run=0;if(wake)wake.release().catch(()=>{});speakBtn=null};
+  openOver("play",`<div class="ptop"><div class="gn sm" id="pn"></div><h2>${x.n}</h2></div><div class="prog" id="pp"></div><div id="ps" aria-live="polite"></div>
+  <div class="dbtn"><button type="button" class="act" id="pB">Späť</button><button type="button" class="cta" id="pF">Ďalej</button></div>
+  <details class="opts"><summary>Stopky${TOOLS.has(x.id)?" a skóre":""}</summary><div class="tool"><div class="tdisp" id="tD">3:00</div><div class="chips">${[1,3,5,10].map(m=>`<button type="button" class="chip" data-m="${m}" aria-pressed="${m===3}">${m} min</button>`).join("")}<button type="button" class="act on" id="tG">Štart</button></div>${TOOLS.has(x.id)?`<div class="score">${["Rodič",joinA(names())||"Dieťa"].map((p,k)=>`<div><span>${esc(p)}</span><b id="s${k}">0</b><button type="button" class="act" data-s="${k}" data-v="-1" aria-label="Ubrať bod">−</button><button type="button" class="act on" data-s="${k}" data-v="1" aria-label="Pridať bod">+</button></div>`).join("")}</div>`:""}</div></details>`,end,"Hráme: "+x.n);
+  mountNudi($("pn"),store.wear);
+  const draw=()=>{const s=list[i];$("pp").innerHTML=list.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("");
+    $("ps").innerHTML=`<p class="sh">${s.h}</p><p class="st">${esc(s.t)}</p>${s.w?`<p class="warn">Pozor: ${s.w}</p>`:""}<button type="button" class="link" id="pR">Čítaj nahlas</button>`;
+    $("pR").onclick=e=>readAloud(s.t,e.currentTarget);$("pB").style.visibility=i?"":"hidden";$("pF").textContent=i===list.length-1?"Dohrali sme!":"Ďalej"};
+  const stopRead=()=>{hush();speakBtn=null};
+  $("pB").onclick=()=>{stopRead();i--;draw()};
+  $("pF").onclick=()=>{stopRead();if(i===list.length-1)return finish(x);i++;sfx.tap();mood($("pn"),"jump",600);draw()};
+  const T=()=>{$("tD").textContent=left?fmt(left):"Čas!";$("tG").textContent=run?"Pauza":"Štart"};
+  $("overB").querySelector(".tool").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.m){clearInterval(run);run=0;left=set=b.dataset.m*60;b.parentElement.querySelectorAll("[data-m]").forEach(z=>z.setAttribute("aria-pressed",z===b));T()}
+    else if(b.dataset.s){const k=+b.dataset.s;sc[k]=Math.max(0,sc[k]+ +b.dataset.v);$("s"+k).textContent=sc[k];sfx.tap()}
+    else{ac();if(run){clearInterval(run);run=0}else{if(!left)left=set;const till=Date.now()+left*1000;run=setInterval(()=>{left=Math.max(0,Math.round((till-Date.now())/1000));if(!left){clearInterval(run);run=0;sfx.bell()}T()},250)}T()}};
+  draw();
+}
+function addStars(n){
+  const was=OUTFITS.filter(o=>o.s<=store.stars).length;store.stars+=n;
+  const got=OUTFITS.filter(o=>o.s<=store.stars);return got.length>was?got[got.length-1]:null;
+}
+function finish(x){
+  const id=Date.now().toString(36)+rnd(1e6).toString(36),entry={id,aid:x.id,ts:Date.now(),who:joinA(names()),place:st.place,r:0,note:"",ph:false};
+  const first=!store.diary.some(d=>THEME_OF[d.aid]===THEME_OF[x.id]);store.diary.unshift(entry);const o=addStars(2);save();
+  overBack=null;
+  openOver("done",`<div class="gn" id="fn" data-base="happy"></div><h2 class="big">Hurá, dohrali ste!</h2><p class="plus">+2 hviezdy${first?" a nová nálepka":""}</p>${unlock(o)}
+  <h3>Ako to dieťa bavilo?</h3><div class="react"><button type="button" data-r="3">Super!</button><button type="button" data-r="2">Dobré</button><button type="button" data-r="1">Nič moc</button></div>
+  <label class="fl">Spomienka<input id="fNote" maxlength="140" placeholder="Čo vás rozosmialo?" autocomplete="off"></label>
+  <label class="act file">Pridať fotku<input type="file" id="fPh" accept="image/*"></label><p class="hint" id="fMsg">Fotka ostane len v tomto zariadení.</p>
+  <button type="button" class="cta" id="fEnd">Uložiť do denníka</button><button type="button" class="act" id="fMore">Ešte jednu hru</button>`,()=>{entry.note=$("fNote").value.trim();save()},"Hotovo");
+  mountNudi($("fn"),store.wear);mood($("fn"),"dance",2600);bindUnlock(o,$("fn"));sfx.win();confetti();
+  $("overB").querySelector(".react").onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;const r=+b.dataset.r,v=z=>z===3?1:z===1?-1:0;store.liked[x.id]=(store.liked[x.id]||0)-v(entry.r)+v(r);entry.r=r;save();b.parentElement.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));sfx.tap();mood($("fn"),r===1?"sleepy":"jump",900)};
+  $("fPh").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await shrink(f);await foto.put(id,b);entry.ph=true;save();$("fMsg").textContent="Fotka je v denníku."}catch(err){$("fMsg").textContent="Fotku sa nepodarilo uložiť."}};
+  $("fEnd").onclick=()=>{closeOver();toast("Uložené v denníku.")};
+  $("fMore").onclick=()=>{if(!st.ages.length)return openWheel();const r=pick({});openDeck(r.list,r.note)};
+}
+const unlock=o=>o?`<div class="unl"><b>Nové oblečenie: ${o.n}</b><button type="button" class="act on" id="uW">Obliecť Nudiho</button></div>`:"";
+function bindUnlock(o,el){if(o)$("uW").onclick=()=>{store.wear=o.k;save();mountNudi(el,o.k);mood(el,"jump",700);sfx.giggle();$("uW").textContent="Oblečené!"}}
+function shrink(f){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.8))};i.onerror=()=>{URL.revokeObjectURL(u);no()};i.src=u})}
+
+/* ---------- Svet pre deti ---------- */
+const hv=n=>n===1?"hviezda":n>1&&n<5?"hviezdy":"hviezd";
+const SAYS=["Hihi, to šteklí!","Ešte, ešte!","Poď sa hrať!","Ja som Nudi!","Mám ťa rád!","Čo dnes vymyslíme?","Kto mi zjedol koláčik?","Hop!"];
+let kidT=0;
+function sleepyLater(){clearTimeout(kidT);kidT=setTimeout(()=>{if(!$("kidsv").hidden&&$("over").hidden){mood($("kidNudi"),"sleepy");$("kidHello").textContent="Zzz… zobuď ma!"}},16000)}
+function renderKids(){
+  mountNudi($("kidNudi"),store.wear);
+  $("starN").textContent=store.stars;$("starN").nextSibling.textContent=" "+hv(store.stars);
+  $("games").innerHTML=HRY.map(h=>`<button type="button" data-g="${h.k}" style="background:${h.c}"><span class="em" aria-hidden="true">${h.e}</span><b>${h.n}</b><small>${h.v}</small></button>`).join("");
+  const nx=OUTFITS.find(o=>o.s>store.stars);
+  $("wearHint").textContent=nx?`Ešte ${nx.s-store.stars} ${hv(nx.s-store.stars)} a Nudi dostane: ${nx.n.toLowerCase()}. Hra na obrazovke dáva 1 hviezdu, hra naozaj 2.`:"Nudi má všetko oblečenie. Neuveriteľné!";
+  $("wearg").innerHTML=OUTFITS.map(o=>{const ok=o.s<=store.stars;return `<button type="button" data-w="${o.k}" ${ok?"":"disabled"} aria-pressed="${store.wear===o.k}"><svg viewBox="-310 -470 620 720" aria-hidden="true" fill="none">${o.d}</svg><small>${ok?o.n:o.s+" "+hv(o.s)}</small></button>`}).join("");
+  $("wearg").querySelectorAll("svg").forEach(v=>{const b=v.getBBox();if(b.width)v.setAttribute("viewBox",`${b.x-14} ${b.y-14} ${b.width+28} ${b.height+28}`)});
+  const th=new Set(store.diary.map(d=>THEME_OF[d.aid])),T=Object.entries(THEMES),NM={hladanie:"Hľadač",pohyb:"Športovec",kreslenie:"Maliar",hudba:"Muzikant",varenie:"Kuchár",slova:"Rečník",priroda:"Prírodovedec",stavanie:"Staviteľ",dotyk:"Maznáčik",rozpravka:"Rozprávkar",voda:"Námorník",pocty:"Počtár",sviatky:"Sviatočný"};
+  const cells=[...T.map(([k,[c,d]])=>[th.has(k),pic(c,d),NM[k]]),...HRY.map(h=>[store.games[h.k],`<span class="em" style="background:${h.c}">${h.e}</span>`,h.n])];
+  $("albHint").textContent=`Máš ${cells.filter(c=>c[0]).length} z ${cells.length} nálepiek. Každý druh hry má svoju.`;
+  $("album").innerHTML=cells.map(c=>`<div class="${c[0]?"got":""}">${c[1]}<small>${c[2]}</small></div>`).join("");
+  $("sound").checked=snd.on;sleepyLater();
+}
+$("kidNudi").addEventListener("click",()=>{ac();sfx.giggle();mood($("kidNudi"),["jump","dance","jump"][rnd(3)],1100);const t=SAYS[rnd(SAYS.length)];$("kidHello").textContent=t;say(t);sleepyLater()});
+$("homeNudi").addEventListener("click",()=>{ac();sfx.giggle();mood($("homeNudi"),"jump",800)});
+$("kidWheel").addEventListener("click",openWheel);
+$("wearg").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;store.wear=store.wear===b.dataset.w?"":b.dataset.w;save();renderKids();sfx.giggle();mood($("kidNudi"),"jump",800);scrollTo({top:0,behavior:calmMotion()?"auto":"smooth"})});
+$("sound").addEventListener("change",e=>{snd.on=store.sound=e.target.checked;if(!snd.on)hush();save()});
+$("games").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(b)playGame(HRY.find(h=>h.k===b.dataset.g))});
+function playGame(h){
+  overBack=null;ac();let stop=null,over=false;
+  openOver("kid",`<div class="stage" id="stage"></div>`,()=>{if(stop)stop();stop=null},h.n);$("over").style.setProperty("--k",h.c);
+  const win=msg=>{
+    if(over)return;over=true;if(stop)stop();stop=null;
+    const first=!store.games[h.k];store.games[h.k]=(store.games[h.k]||0)+1;const o=addStars(1);save();
+    $("stage").className="stage";$("stage").removeAttribute("style");
+    $("stage").innerHTML=`<div class="gn" id="fn" data-base="happy"></div><p class="big">${esc(msg)}</p><p class="plus">+1 hviezda${first?" a nová nálepka":""}</p>${unlock(o)}<button type="button" class="cta" id="wAgain">Ešte raz!</button><button type="button" class="act" id="wEnd">Iná hra</button>`;
+    mountNudi($("fn"),store.wear);mood($("fn"),"dance",2500);bindUnlock(o,$("fn"));sfx.win();confetti();say(msg);
+    $("wAgain").onclick=()=>playGame(h);$("wEnd").onclick=closeOver;
+  };
+  stop=h.run($("stage"),win);
+}
+
+/* ---------- Denník ---------- */
+let dTab="mem",dSeq=0;
+const RN={3:"Super!",2:"Dobré",1:"Nič moc"};
+async function renderDiary(){
+  const seq=++dSeq;document.querySelectorAll("#dtabs [data-d]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===dTab));
+  const el=$("dbody");
+  if(dTab==="mem"){
+    const L=store.diary.filter(d=>byId[d.aid]),wk=L.filter(d=>Date.now()-d.ts<7*864e5).length;
+    el.innerHTML=L.length?`<div class="nums"><p><b>${L.length}</b>${L.length===1?"odohraná hra":L.length<5?"odohrané hry":"odohraných hier"}</p><p><b>${wk}</b>za posledných 7 dní</p></div>`+L.slice(0,200).map(d=>`<article class="mem" data-id="${esc(d.id)}">${d.ph?`<img alt="Fotka z hry" data-ph="${esc(d.id)}">`:ill(byId[d.aid])}<div><b>${byId[d.aid].n}</b><small>${new Date(d.ts).toLocaleDateString("sk-SK",{weekday:"long",day:"numeric",month:"long"})}${d.who?", "+esc(d.who):""}${d.r?" · "+RN[d.r]:""}</small>${d.note?`<p>${esc(d.note)}</p>`:""}<button type="button" class="link" data-again="${d.aid}">Zahrať znova</button> <button type="button" class="link" data-del>Vymazať</button></div></article>`).join(""):`<div class="empty"><div class="gn" id="dn" data-mood="sleepy"></div><p>Denník ešte spí. Dohrajte prvú hru a objaví sa tu spomienka.</p></div>`;
+    if($("dn"))mountNudi($("dn"),store.wear);
+    for(const i of el.querySelectorAll("[data-ph]")){try{const s=await foto.get(i.dataset.ph);if(seq!==dSeq)return;if(s)i.src=s;else i.remove()}catch(e){i.remove()}}
+  }else{
+    const fav=dTab==="fav",L=(fav?store.fav:Object.keys(store.hidden)).filter(id=>byId[id]);
+    el.innerHTML=L.length?L.map(id=>`<article class="mem">${ill(byId[id])}<div><b>${byId[id].n}</b>${fav?tags(byId[id])+`<button type="button" class="link" data-again="${id}">Zahrať</button> <button type="button" class="link" data-unfav="${id}">Odobrať</button>`:`<small>${store.hidden[id]==="known"?"Už poznáme":"Nebaví nás"}</small><button type="button" class="link" data-unhide="${id}">Vrátiť medzi nápady</button>`}</div></article>`).join(""):`<p class="empty">${fav?"Pri hre ťuknite na srdiečko a nájdete ju tu.":"Nemáte skryté žiadne hry."}</p>`;
+  }
+}
+$("dtabs").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(b){dTab=b.dataset.d;renderDiary()}});
+$("dbody").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.again)return startPlay(byId[d.again]);
+  if(d.unfav)store.fav=store.fav.filter(x=>x!==d.unfav);
+  else if(d.unhide)delete store.hidden[d.unhide];
+  else if("del" in d){if(!d.sure){d.sure=1;b.textContent="Naozaj vymazať?";return}const id=b.closest(".mem").dataset.id;store.diary=store.diary.filter(x=>x.id!==id);foto.del(id).catch(()=>{})}
+  save();renderDiary();
+});
+
+/* ---------- Krízový režim ---------- */
+let cSel=null,br=0;
+function renderSos(){
+  if(!$("brN").firstChild)mountNudi($("brN"),"");
+  $("ctiles").innerHTML=CRISIS.map(c=>`<button type="button" data-c="${c.k}" aria-pressed="${cSel===c.k}"><b>${c.n}</b><small>${c.sub}</small></button>`).join("");
+  const c=CRISIS.find(z=>z.k===cSel),li=a=>a.map(t=>`<li>${t}</li>`).join("");
+  $("cpanel").innerHTML=c?`<h2>Hneď teraz</h2><ol class="now">${li(c.now)}</ol><h3>Krok za krokom</h3><ul>${li(c.steps)}</ul><h3>Čo nerobiť</h3><ul>${li(c.no)}</ul><details class="more"><summary>Prečo to funguje</summary><p>${c.why}</p></details>${c.help?`<p class="warn">${c.help}</p>`:""}<div class="chips"><button type="button" class="act" id="cR">Čítaj nahlas</button><button type="button" class="act" id="cC">Poslať alebo kopírovať</button></div>`:"";
+  if(c){$("cR").onclick=e=>readAloud(`${c.n}. ${c.now.join(" ")} ${c.steps.join(" ")}`,e.currentTarget);$("cC").onclick=()=>shareText(`${c.n}\n\nHneď teraz:\n- ${c.now.join("\n- ")}\n\nKrok za krokom:\n- ${c.steps.join("\n- ")}\n\nČo nerobiť:\n- ${c.no.join("\n- ")}`)}
+}
+$("ctiles").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;hush();speakBtn=null;cSel=cSel===b.dataset.c?null:b.dataset.c;renderSos();if(cSel)$("cpanel").scrollIntoView({behavior:calmMotion()?"auto":"smooth"})});
+function brStop(){clearTimeout(br);br=0;$("brN").className="brn";$("bText").textContent="Dýchajte s Nudim";$("bBtn").textContent="Začať dýchať"}
+function brIn(){$("brN").className="brn in";$("bText").textContent="Nafúkni balón…";br=setTimeout(brOut,4000)}
+function brOut(){$("brN").className="brn out";$("bText").textContent="Sfúkni sviečku…";br=setTimeout(brIn,6000)}
+$("bBtn").addEventListener("click",()=>{if(br)brStop();else{$("bBtn").textContent="Zastaviť";brIn()}});
+
+/* ---------- Menu ---------- */
+const TABS=[["ideas","Nápady",'<path d="M9 18h6M10 21h4M8 14a6 6 0 118 0c-1 1-1 2-1 2H9s0-1-1-2z"/>'],["kidsv","Pre deti",'<circle cx="12" cy="12" r="9"/><path d="M8.500 14.500a4.500 4.500 0 007 0M9 9.500h.01M15 9.500h.01"/>'],["diary","Denník",'<path d="M6 4h12v16H6zM10 4v16"/>'],["sos","Krízový",'<path d="M12 20S4 15 4 9.500A4.200 4.200 0 0112 7a4.200 4.200 0 018 2.500C20 15 12 20 12 20z"/>']];
+let tab="ideas";
+$("tabs").innerHTML=TABS.map(t=>`<button type="button" data-t="${t[0]}"><svg viewBox="0 0 24 24" aria-hidden="true">${t[2]}</svg>${t[1]}</button>`).join("");
+function renderAll(){if(tab==="ideas"){renderHome();mountNudi($("homeNudi"),store.wear)}if(tab==="kidsv")renderKids();if(tab==="diary")renderDiary();if(tab==="sos")renderSos()}
+function show(v){
+  tab=v;hush();speakBtn=null;if(br)brStop();clearTimeout(kidT);
+  document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!==v);
+  $("tabs").querySelectorAll("button").forEach(b=>b.dataset.t===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  renderAll();scrollTo(0,0);
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b){show(b.dataset.t);if(b.dataset.t==="kidsv"){$("kidHello").textContent="Ahoj! Ťukni na mňa!";mood($("kidNudi"),"jump",700)}}});
+$("aboutBtn").addEventListener("click",()=>show("about"));$("aboutBack").addEventListener("click",()=>show("ideas"));
+show("ideas");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
