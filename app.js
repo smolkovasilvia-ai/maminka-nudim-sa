@@ -1,5 +1,5 @@
 /* číslo verzie: rovnaké ako v sw.js a README.txt */
-const VERZIA=42;
+const VERZIA=43;
 /* ---------- Uložené údaje ---------- */
 const LS="mamiNudimSa.v1";
 let store={fav:[],liked:{},last:null,hidden:{},kids:[],diary:[],games:{},stars:0,seen:{},wear:"",sound:true,eggs:null,got:{},pos:{},day:{},color:"",wheel:[]};
@@ -507,6 +507,7 @@ function openSide(){
   MENU.map(([h,it])=>`<h2>${h}</h2>${it.map(m=>`<button type="button" class="mi" data-m="${m[0]}" ${m[0]===cur?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${m[2]}</svg>${m[1]}${m[0]==="fav"&&nf?`<small>${nf}</small>`:""}</button>`).join("")}`).join("")+
   `<details class="nast"><summary class="mi"><svg viewBox="0 0 24 24" aria-hidden="true">${I.nast}</svg>Nastavenia</summary>
   <label class="switch"><input type="checkbox" id="sSound" ${snd.on?"checked":""}> Zvuky</label>
+  <div class="nbt"><button type="button" class="act" id="zSkus">Vyskúšať zvuk</button><p class="hint" id="zvMsg" role="status"></p></div>
   <h3>Vzhľad</h3><div class="seg" role="group" aria-label="Vzhľad">${[["","Automaticky"],["light","Svetlý"],["dark","Tmavý"]].map(([k,l])=>`<button type="button" data-th="${k}" aria-pressed="${(store.theme||"")===k}">${l}</button>`).join("")}</div>
   <h3>Farba appky</h3><div class="skiny" role="group" aria-label="Farba appky">${SKINY.map(([k,l,a,b])=>`<button type="button" data-skin="${k}" aria-pressed="${(store.skin||"")===k}"><i style="background:linear-gradient(135deg,${a} 50%,${b} 50%)"></i>${l}</button>`).join("")}</div>
   <h3>Záloha</h3><p class="hint">Hviezdy, nálepky aj mená detí si uložíte do súboru, napríklad pred výmenou mobilu. Fotky v zálohe nie sú.</p>
@@ -526,6 +527,7 @@ $("side").addEventListener("click",e=>{
   if(b.id==="sideX")return closeSide();
   if("th" in b.dataset){store.theme=b.dataset.th;save();theme();$("side").querySelectorAll("[data-th]").forEach(z=>z.setAttribute("aria-pressed",z===b));return}
   if("skin" in b.dataset){store.skin=b.dataset.skin;save();skin();sfx.tap();$("side").querySelectorAll("[data-skin]").forEach(z=>z.setAttribute("aria-pressed",z===b));return}
+  if(b.id==="zSkus"){snd.on=store.sound=true;save();$("sSound").checked=$("sound").checked=true;sfx.win();return setTimeout(()=>{if($("zvMsg"))$("zvMsg").textContent=snd.ac&&snd.ac.state==="running"?"Práve hrala melódia. Ak ste ju nepočuli, pridajte hlasitosť bočným tlačidlom hneď po ťuknutí a pozrite, či mobil nie je spojený so slúchadlami alebo reproduktorom cez Bluetooth.":"Mobil zvuk nepustil. Ťuknite ešte raz. Ak to nepomôže, appku úplne zavrite a otvorte znova."},600)}
   if(b.id==="zUloz")return ulozZalohu().then(m=>{if($("zMsg"))$("zMsg").textContent=m});
   if(b.id==="zAno")return zData&&nanovo(zData,"Záloha je obnovená.");
   if(b.id==="zNula"){if(b.dataset.sure)return odznova();b.dataset.sure=1;b.classList.add("on");b.textContent="Naozaj všetko vymazať?";return}

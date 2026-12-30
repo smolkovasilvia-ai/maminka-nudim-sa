@@ -83,7 +83,15 @@ function look(e){
 
 /* ---------- Zvuky (všetko sa skladá v prehliadači, bez súborov) ---------- */
 const snd={ac:null,on:true};
-function ac(){try{if(!snd.ac)snd.ac=new (window.AudioContext||window.webkitAudioContext)();if(snd.ac.state!=="running")snd.ac.resume().catch(()=>{});return snd.ac}catch(e){return null}}
+/* iPhone: "playback" hrá aj vtedy, keď je telefón prepnutý na tichý režim (vypínač zvuku je v appke) */
+function ac(){try{if(!snd.ac){try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(_){}snd.ac=new (window.AudioContext||window.webkitAudioContext)()}if(snd.ac.state!=="running")snd.ac.resume().catch(()=>{});return snd.ac}catch(e){return null}}
+/* mobil púšťa zvuk až po zdvihnutí prsta a po návrate z inej appky ho nechá stáť: každý ťuk ho zobudí, a keď aj tak stojí, založí sa nový */
+function zobudZvuk(){
+  const a=snd.ac;if(!a||!snd.on)return;const t=a.currentTime;if(a.state!=="running")a.resume().catch(()=>{});
+  clearTimeout(snd.T);snd.T=setTimeout(()=>{if(snd.ac===a&&!document.hidden&&a.currentTime===t){snd.ac=null;a.close().catch(()=>{})}},700);
+}
+["touchend","click","keydown"].forEach(e=>addEventListener(e,zobudZvuk,{capture:true,passive:true}));
+document.addEventListener("visibilitychange",()=>{const a=snd.ac;if(!a)return;if(document.hidden){clearTimeout(snd.T);a.suspend().catch(()=>{})}else if(snd.on)a.resume().catch(()=>{})});
 function tone(f,at=0,len=.2,type="sine",vol=.18,to){
   if(!snd.on)return;const a=ac();if(!a)return;
   const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);
