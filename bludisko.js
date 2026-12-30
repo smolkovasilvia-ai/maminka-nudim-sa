@@ -65,14 +65,14 @@ run(el,win){
       C.stop();const u=U.U[q],M=bludGen(u),W=svet(),[pod,st,vr,ciel,kam,vec,veci,tmavy]=W,{w,h}=M;
       const cs=Math.floor(Math.min((Math.min(innerWidth,520)-28)/w,(innerHeight-182)/h,84)),X=c=>(c%w+.5)*cs,Y=c=>((c/w|0)+.5)*cs,sw=Math.max(5,cs*.17);
       let poz=M.A,kluc=0,zb=new Set(),stopa=[M.A],fr=[],koniec=false,krokov=0,nap=L?3:Infinity,t0=0,narazil=-1;
-      const uloha=()=>{const z=M.Z.length-zb.size;return z?`Pozbieraj ${vec} a doveď Nudiho ${kam}!`:u.k&&!kluc?"Nájdi 🔑 kľúč a odomkni bránu!":`Doveď Nudiho ${kam}! ${ciel}`};
+      const uloha=()=>{const z=M.Z.length-zb.size;return z?`Pozbieraj ${vec} a doveď ‹Nudiho¦Nudinku› ${kam}!`:u.k&&!kluc?"Nájdi 🔑 kľúč a odomkni bránu!":`Doveď ‹Nudiho¦Nudinku› ${kam}! ${ciel}`};
       /* steny: každá medzi políčkami raz, okraj dookola */
       let d=`M0 0H${w*cs}V${h*cs}H0Z`;for(let c=0;c<M.n;c++){const x=c%w*cs,y=(c/w|0)*cs;if(c%w<w-1&&!M.O[c].includes(c+1))d+=`M${x+cs} ${y}v${cs}`;if(c+w<M.n&&!M.O[c].includes(c+w))d+=`M${x} ${y+cs}h${cs}`}
       const znak=(c,t,k,id="")=>`<span class="bz ${k}" ${id} style="left:${X(c)}px;top:${Y(c)}px" aria-hidden="true">${t}</span>`;
       const br=M.brana&&(()=>{const [a,b]=M.brana;return `<span class="bbr ${Math.abs(a-b)===1?"zvis":""}" id="bb" style="left:${(X(a)+X(b))/2}px;top:${(Y(a)+Y(b))/2}px" aria-hidden="true">🔒</span>`})();
       el.className="stage blud";
       el.innerHTML=`<div class="bhl"><p class="big" id="bq" aria-live="polite"></p><p class="bst"><span>${U.n} ${q+1} z ${U.U.length}</span><span id="bs"></span></p></div>
-      <div class="bpl ${tmavy?"tmv":""}" id="bp" role="application" aria-label="Bludisko. Ťahaj Nudiho prstom alebo použi šípky." style="--c:${cs}px;width:${w*cs}px;height:${h*cs}px;background:${pod}"><svg width="${w*cs}" height="${h*cs}" aria-hidden="true"><path class="bstopa" id="bt" fill="none" stroke-width="${Math.max(3,cs*.11)}" stroke-dasharray="0.1 ${Math.max(7,cs*.25)}" stroke-linecap="round"/><path d="${d}" transform="translate(0 ${sw*.28})" fill="none" stroke="${st}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${vr}" stroke-width="${sw*.72}" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="bpl ${tmavy?"tmv":""}" id="bp" role="application" aria-label="Bludisko. Ťahaj ‹Nudiho¦Nudinku› prstom alebo použi šípky." style="--c:${cs}px;width:${w*cs}px;height:${h*cs}px;background:${pod}"><svg width="${w*cs}" height="${h*cs}" aria-hidden="true"><path class="bstopa" id="bt" fill="none" stroke-width="${Math.max(3,cs*.11)}" stroke-dasharray="0.1 ${Math.max(7,cs*.25)}" stroke-linecap="round"/><path d="${d}" transform="translate(0 ${sw*.28})" fill="none" stroke="${st}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${vr}" stroke-width="${sw*.72}" stroke-linecap="round" stroke-linejoin="round"/></svg>
       ${znak(M.A,"A","ba")}${M.V.map(c=>znak(c,"🌀","bv")).join("")}${M.Z.map(c=>znak(c,vec,"bi",`data-z="${c}"`)).join("")}${M.kluc>=0?znak(M.kluc,"🔑","bk",'id="bk"'):""}${br||""}<div id="bn2"></div>
       ${u.t?'<div class="btma" id="bm"></div>':""}${znak(M.B,`${ciel}<b>B</b>`,"bc",'id="bc"')}<div class="bnu" id="bn"><div class="gn" id="gn"></div></div>${q||L>1?"":`<span class="bruka" id="br" aria-hidden="true">👆</span>`}</div>
       <div class="srad"><button type="button" class="act knap" id="bh"></button><button type="button" class="act" id="bx">Ukončiť hru</button></div>`;
@@ -88,7 +88,7 @@ run(el,win){
         if(jeBrana(M,poz,x)&&$("bb")){sfx.magic();const r=$("bb").getBoundingClientRect();spark(r.left+r.width/2,r.top+r.height/2,12);$("bb").remove();stav("Brána je otvorená!");kluc=1}
         if(!t0)t0=Date.now();if($("br"))$("br").remove();narazil=-1;krokov++;
         const c=bludKam(M,x);$("bn").classList.toggle("vlavo",x%w<poz%w);
-        if(c!==x){/* vír */fr=[];tah=null;poz=x;poloz();stopa.push(x);koniec=true;C.po(()=>{sfx.magic();$("bn").classList.add("vir");C.po(()=>{poz=c;stopa.push(-1,c);poloz();kresliStopu();$("bn").classList.remove("vir");koniec=false;stav("🌀 Hop! Nudi je inde.")},calmMotion()?30:380)},90);return kresliStopu()}
+        if(c!==x){/* vír */fr=[];tah=null;poz=x;poloz();stopa.push(x);koniec=true;C.po(()=>{sfx.magic();$("bn").classList.add("vir");C.po(()=>{poz=c;stopa.push(-1,c);poloz();kresliStopu();$("bn").classList.remove("vir");koniec=false;stav("🌀 Hop! ‹Nudi¦Nudinka› je inde.")},calmMotion()?30:380)},90);return kresliStopu()}
         if(stopa[stopa.length-2]===c)stopa.pop();else stopa.push(c);poz=c;poloz();kresliStopu();sfx.krok(krokov);
         if(M.Z.includes(c)&&!zb.has(c)){zb.add(c);const z=bp.querySelector(`[data-z="${c}"]`),r=z.getBoundingClientRect();spark(r.left+r.width/2,r.top+r.height/2,8);z.remove();sfx.pop();tone(784,.04,.18,"triangle",.16);const zv=M.Z.length-zb.size;stav(zv?`Mňam! Ešte ${zv}× ${vec}`.replace("Mňam",vec==="🍓"||vec==="🍬"||vec==="🥕"?"Mňam":"Super"):`Máš všetky ${veci}! Teraz ${kam} ${ciel}`)}
         if(c===M.kluc&&!kluc){kluc=1;$("bk").remove();sfx.win();stav("Máš 🔑 kľúč! Utekaj k bráne 🔒")}
@@ -114,20 +114,20 @@ run(el,win){
       bp.onpointermove=e=>{if(!tah||tah.id!==e.pointerId)return;const [x,y]=bod(e),dx=x-tah.x,dy=y-tah.y,v=Math.hypot(dx,dy);
         if(tah.drzi){const n=Math.max(1,Math.ceil(v/(cs*.4)));for(let i=1;i<=n;i++){const p=pol(tah.x+dx*i/n,tah.y+dy*i/n);if(!k(p,3)&&narazil!==-9&&Math.hypot(X(p)-X(zaklad()),Y(p)-Y(zaklad()))<cs*1.100)buch(p);if(!tah)return}tah.x=x;tah.y=y;tah.pohol=true}
         else if(v>26){tah.x=x;tah.y=y;tah.pohol=true;bez(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)])}};
-      const pusti=e=>{if(!tah||tah.id!==e.pointerId)return;const t=tah;tah=null;if(e.type==="pointerup"&&!t.pohol&&!t.drzi){fr=[];if(!k(pol(t.x,t.y),6)&&narazil!==-9){stav("Chyť Nudiho a ťahaj ho chodbou.");mood($("gn"),"jump",700)}}};
+      const pusti=e=>{if(!tah||tah.id!==e.pointerId)return;const t=tah;tah=null;if(e.type==="pointerup"&&!t.pohol&&!t.drzi){fr=[];if(!k(pol(t.x,t.y),6)&&narazil!==-9){stav("Chyť ‹Nudiho¦Nudinku› a ťahaj ‹ho¦ju› chodbou.");mood($("gn"),"jump",700)}}};
       bp.onpointerup=bp.onpointercancel=pusti;
       /* nápoveda: pár krokov k najbližšiemu cieľu */
       $("bh").onclick=()=>{if(koniec||!nap)return;fr=[];const CI=M.Z.filter(z=>!zb.has(z));if(u.k&&!kluc)CI.push(M.kluc);const P=(CI.length&&bludCesta(M,poz,CI,kluc))||bludCesta(M,poz,[M.B],kluc);if(!P)return;if(L){nap--;pom++}sfx.magic();
         $("bn2").innerHTML=P.slice(1,L?9:7).map((c,i)=>`<i class="bnap" style="left:${X(c)}px;top:${Y(c)}px;--d:${i*110}ms"></i>`).join("");stav();C.po(()=>{if($("bn2"))$("bn2").innerHTML=""},4200)};
-      $("bx").onclick=()=>{C.stop();naKlav=null;rozlucka(el,q?`Nudi prešiel ${q===1?"jedno bludisko":"dve bludiská"}. Hviezdu získate, keď prejde všetky tri.`:"Nudi sa teší na ďalšie bludisko.",kolo)};
-      const hotovo=()=>{koniec=true;fr=[];tah=null;naKlav=null;spolu+=Math.round((Date.now()-t0)/1000);bp.classList.add("svetlo");$("bc").classList.add("je");stav(["Výborne!","Nudi to našiel!","Super cesta!"][rnd(3)]);mood($("gn"),"dance");sfx.win();const r=$("bn").getBoundingClientRect();spark(r.left,r.top,20);confetti();
+      $("bx").onclick=()=>{C.stop();naKlav=null;rozlucka(el,q?`‹Nudi prešiel¦Nudinka prešla› ${q===1?"jedno bludisko":"dve bludiská"}. Hviezdu získate, keď prejde všetky tri.`:"‹Nudi¦Nudinka› sa teší na ďalšie bludisko.",kolo)};
+      const hotovo=()=>{koniec=true;fr=[];tah=null;naKlav=null;spolu+=Math.round((Date.now()-t0)/1000);bp.classList.add("svetlo");$("bc").classList.add("je");stav(["Výborne!","‹Nudi to našiel¦Nudinka to našla›!","Super cesta!"][rnd(3)]);mood($("gn"),"dance");sfx.win();const r=$("bn").getBoundingClientRect();spark(r.left,r.top,20);confetti();
         C.po(()=>{if(++q<U.U.length)return kolo();const s=Math.max(1,spolu),st=R[L],rek=st&&s<st;if(!st||rek){R[L]=s;save()}
-          win(`Nudi prešiel všetky tri bludiská za ${cas(s)}!`,U.h+(L&&!pom?1:0),[rek?`Nový rekord! Predtým ${cas(st)}.`:st?`Rekord: ${cas(st)}.`:"",L?pom?"Bez nápovedy je hviezda navyše.":"Bez nápovedy! Hviezda navyše.":""].filter(Boolean).join(" "))},calmMotion()?900:2000)};
+          win(`‹Nudi prešiel¦Nudinka prešla› všetky tri bludiská za ${cas(s)}!`,U.h+(L&&!pom?1:0),[rek?`Nový rekord! Predtým ${cas(st)}.`:st?`Rekord: ${cas(st)}.`:"",L?pom?"Bez nápovedy je hviezda navyše.":"Bez nápovedy! Hviezda navyše.":""].filter(Boolean).join(" "))},calmMotion()?900:2000)};
       stav();poloz();kresliStopu();
     };
     kolo();
   };
-  el.innerHTML=`<p class="big">Bludisko</p><div class="gn" id="gn"></div><p class="ktip">Chyť Nudiho prstom a preveď ho z bodu A do bodu B.</p>${urovne(BLUD.map((b,i)=>[b.n,`${b.p}<br>${i?`najviac ${b.h+1} ⭐`:"1 ⭐"}${R[i]?`, rekord ${cas(R[i])}`:""}`]),[5,7,9])}`;
+  el.innerHTML=`<p class="big">Bludisko</p><div class="gn" id="gn"></div><p class="ktip">Chyť ‹Nudiho¦Nudinku› prstom a preveď ‹ho¦ju› z bodu A do bodu B.</p>${urovne(BLUD.map((b,i)=>[b.n,`${b.p}<br>${i?`najviac ${b.h+1} ⭐`:"1 ⭐"}${R[i]?`, rekord ${cas(R[i])}`:""}`]),[5,7,9])}`;
   mountNudi($("gn"),store.wear);el.querySelector(".plev").onclick=e=>{const b=e.target.closest("[data-l]");if(b){ac();hraj(+b.dataset.l)}};
   return()=>{C.stop();naKlav=null;removeEventListener("keydown",klav);el.classList.remove("blud")};
 }});

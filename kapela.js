@@ -90,7 +90,7 @@ async function ulozSubor(f){
   const u=URL.createObjectURL(f),l=document.createElement("a");l.href=u;l.download=f.name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return true;
 }
 
-HRY.push({k:"kapela",n:"Nudiho kapela",v:"od 1 roka",c:"#c7b8f5",e:"🥁",run(el,win){
+HRY.push({k:"kapela",n:"‹Nudiho¦Nudinkina› kapela",v:"od 1 roka",c:"#c7b8f5",e:"🥁",run(el,win){
   let sada=0,n=0,t=0,z=null,zc=null,rec=null,RT=0,hra=null,viaP=0;const mp3={};
   const zvuk=()=>{const a=ac();if(a&&zc!==a){zc=a;z=nastroje(a,mix(a))}return a};
   const tanec=()=>{const g=$("gn");if(!g)return;if(g.dataset.mood!=="dance")mood(g,"dance");clearTimeout(t);t=setTimeout(()=>{if($("gn"))mood($("gn"),"happy")},900)};

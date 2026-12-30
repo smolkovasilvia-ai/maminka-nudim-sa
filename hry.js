@@ -92,22 +92,22 @@ const HRY=[
   const dance=()=>{if(!L.length)L=shuffle(PES);if(L[L.length-1]===P)L.reverse();P=L.pop();step=0;el.classList.remove("ice");$("gq").textContent=P.n;$("gn").style.setProperty("--dt",P.d);mood($("gn"),"dance");mus=setInterval(beat,P.t);T=setTimeout(freeze,3800+rnd(4500))};
   const freeze=()=>{clearInterval(mus);el.classList.add("ice");$("gq").textContent="Zamrzni!";mood($("gn"),"freeze");sfx.stop();T=setTimeout(lad,3000)};
   /* Nudi ostal v ľade: vyťukať ho treba štyrikrát, inak sa po chvíli roztopí sám */
-  const lad=()=>{K=0;$("gq").textContent="Nudi primrzol! Vyťukaj ho z ľadu!";const b=document.createElement("button");b.type="button";b.className="kocka";b.setAttribute("aria-label","Rozbiť ľad");b.innerHTML=LAD(0);el.querySelector(".ladw").append(b);b.onclick=()=>{K++;sfx.sklo();const q=b.getBoundingClientRect();spark(q.left+q.width/2,q.top+q.height/2,8);if(K>=4)return von();b.innerHTML=LAD(K);b.classList.remove("nie");void b.offsetWidth;b.classList.add("nie")};T=setTimeout(von,9000)};
+  const lad=()=>{K=0;$("gq").textContent="‹Nudi primrzol¦Nudinka primrzla›! Vyťukaj ‹ho¦ju› z ľadu!";const b=document.createElement("button");b.type="button";b.className="kocka";b.setAttribute("aria-label","Rozbiť ľad");b.innerHTML=LAD(0);el.querySelector(".ladw").append(b);b.onclick=()=>{K++;sfx.sklo();const q=b.getBoundingClientRect();spark(q.left+q.width/2,q.top+q.height/2,8);if(K>=4)return von();b.innerHTML=LAD(K);b.classList.remove("nie");void b.offsetWidth;b.classList.add("nie")};T=setTimeout(von,9000)};
   const LAD=k=>`<svg viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true"><path d="M22 14L176 8l16 172-172 12z" fill="#d9f4ffb0" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M40 34l34-4M38 56l16-2M160 150l-4 24" stroke="#fff" stroke-width="7" stroke-linecap="round"/><g fill="none" stroke="#2474d4" stroke-width="3" stroke-linejoin="round">${["","M100 8l-14 40 22 20-12 34","M192 90l-44 8-14 24-40-6M96 102l-30 26 8 32","M20 130l40-10 14 24M108 68l40-22M74 160l-10 32"].slice(1,k+1).map(d=>`<path d="${d}"/>`).join("")}</g></svg>`;
   const von=()=>{clearTimeout(T);const b=el.querySelector(".kocka");if(b){const q=b.getBoundingClientRect();skrupiny(q.left+q.width/2,q.top+q.height/2,["#d9f4ff","#8fd8ff"]);b.remove()}el.classList.remove("ice");r++;dots();sfx.sklo();mood($("gn"),"jump",700);$("gq").textContent="Hurá, som voľný!";T=setTimeout(()=>r===5?win("Ty si majster zamŕzania!"):dance(),1100)};
   $("gs").onclick=()=>{ac();$("gs").remove();dance()};
   return()=>{clearInterval(mus);clearTimeout(T);el.classList.remove("ice")};
 }},
-{k:"kaze",n:"Nudiho príkazy",v:"od 2 rokov",c:"#ffd23f",e:"📣",run(el,win){
+{k:"kaze",n:"‹Nudiho¦Nudinkine› príkazy",v:"od 2 rokov",c:"#ffd23f",e:"📣",run(el,win){
   const cmds=shuffle(POVELY).slice(0,10);let i=0,T=0,stopC=()=>{};
   const go=()=>{
     const [pic,c,k]=cmds[i];stopC();
-    el.innerHTML=`<p>Príkaz ${i+1} z ${cmds.length}</p><div class="cvikw" id="gc"></div><p class="big">${esc(c)} <span aria-hidden="true">${pic}</span></p><p class="ktip">Rob to, čo Nudi!</p><button type="button" class="cta kzel" id="gs">Splnené!</button><button type="button" class="act" id="gi">Iný príkaz</button>`;
+    el.innerHTML=`<p>Príkaz ${i+1} z ${cmds.length}</p><div class="cvikw" id="gc"></div><p class="big">${esc(c)} <span aria-hidden="true">${pic}</span></p><p class="ktip">Rob to, čo ‹Nudi¦Nudinka›!</p><button type="button" class="cta kzel" id="gs">Splnené!</button><button type="button" class="act" id="gi">Iný príkaz</button>`;
     stopC=cvik($("gc"),k);babble(6);
     $("gi").onclick=()=>{const L=POVELY.filter(x=>!cmds.includes(x));cmds[i]=L[rnd(L.length)];go()};
     $("gs").onclick=()=>{$("gs").disabled=$("gi").disabled=true;const r=$("gs").getBoundingClientRect();spark(r.left+r.width/2,r.top,18);sfx.magic();stopC();stopC=cvik($("gc"),"tanec");T=setTimeout(()=>++i===cmds.length?win("Všetky príkazy splnené!"):go(),1100)};
   };
-  el.innerHTML=`<div class="gn" id="gn"></div><p class="big">Nudi rozkazuje, ty plníš!</p><button type="button" class="cta" id="gz">Začať!</button>`;
+  el.innerHTML=`<div class="gn" id="gn"></div><p class="big">‹Nudi¦Nudinka› rozkazuje, ty plníš!</p><button type="button" class="cta" id="gz">Začať!</button>`;
   mountNudi($("gn"),store.wear);$("gz").onclick=()=>{ac();go()};
   return()=>{clearTimeout(T);stopC()};
 }},

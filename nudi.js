@@ -21,7 +21,7 @@ const OUTFITS=[
 
 /* p = časť tela; z jednej časti má Nudi najviac jednu vec, rôzne časti sa vrstvia v poradí VRSTVY.
    a:1 = súradnice celého obrázka (900 × 849) namiesto hlavy. */
-const VRSTVY=["chrbat","brucho","nohy","usi","krk","brada","oci","hlava"];
+const VRSTVY=["chrbat","nohy","brucho","krk","usi","brada","oci","hlava","ruka"];
 const CASTI={okuliare:"oci",pirat:"oci",maska:"oci",ciapka:"hlava",koruna:"hlava",kuchar:"hlava",klobuk:"hlava",motylik:"krk",sluchadla:"usi",fuzy:"brada"};
 OUTFITS.push(
 {k:"sal",n:"Teplý šál",s:0,p:"krk",a:1,d:'<path d="M268 596l-34 158q34 22 74 12l26-150z" fill="#e0372c"/><path d="M238 734q36 18 74 10" stroke="#ffd23f" stroke-width="15"/><path d="M160 520q170 104 400 84v66q-250 22-392-78z" fill="#ff6f59"/><path d="M226 562l-10 62M306 592l-8 66M388 608l-4 68M470 612v68" stroke="#ffd23f" stroke-width="15"/>'},
@@ -44,6 +44,20 @@ OUTFITS.sort((a,b)=>a.s-b.s);OUTFITS.forEach(o=>o.p=o.p||CASTI[o.k]);
 const naSebe=w=>(w||"").split(" ").map(k=>OUTFITS.find(o=>o.k===k)).filter(Boolean);
 const oblec=(w,k)=>{const o=OUTFITS.find(x=>x.k===k),L=naSebe(w);return (L.includes(o)?L.filter(x=>x!==o):[...L.filter(x=>x.p!==o.p),o]).map(x=>x.k).join(" ")};
 
+/* Texty sú pre Nudiho aj Nudinku: ‹Nudi¦Nudinka›. Strážca stránky vyberie správny tvar skôr, než ho vidno,
+   a pri prepnutí postavičky prepíše aj to, čo už na stránke je. */
+const nn=t=>String(t).replace(/‹([^¦›]*)¦([^›]*)›/g,(_,a,b)=>store.kto==="ona"?b:a);
+const NNT=new Map();
+function nnUzol(n){const t=n.data;if(t.includes("¦")){const v=nn(t);NNT.set(n,[t,v]);n.data=v}else if(NNT.has(n)&&NNT.get(n)[1]!==t)NNT.delete(n)}
+function nnPopis(e){for(const a of["aria-label","placeholder"]){const t=e.getAttribute(a);if(t&&t.includes("¦")){e.setAttribute("data-nn-"+a,t);e.setAttribute(a,nn(t))}}}
+function nnStrom(e){
+  if(e.nodeType===3)return nnUzol(e);if(e.nodeType!==1)return;nnPopis(e);if(!e.firstChild||!e.innerHTML.includes("¦"))return;
+  const w=document.createTreeWalker(e,5);let n;while(n=w.nextNode())n.nodeType===3?nnUzol(n):nnPopis(n);
+}
+function prekto(){for(const[n,[t]]of[...NNT]){if(!n.isConnected){NNT.delete(n);continue}const v=nn(t);NNT.set(n,[t,v]);n.data=v}
+  for(const a of["aria-label","placeholder"])document.querySelectorAll(`[data-nn-${a}]`).forEach(e=>e.setAttribute(a,nn(e.getAttribute("data-nn-"+a))))}
+new MutationObserver(L=>{for(const m of L){if(m.type==="characterData")nnUzol(m.target);else if(m.type==="attributes")nnPopis(m.target);else m.addedNodes.forEach(nnStrom)}if(NNT.size>600)for(const n of NNT.keys())if(!n.isConnected)NNT.delete(n)}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["aria-label","placeholder"]});
+
 /* Postavička = pôvodný obrázok + kreslené oči, viečka a oblečenie. */
 let nudiN=0;
 /* farba kožúška okolo úst a obočia, aby sa dala nakresliť iná tvár: ústa vľavo, vpravo, obočie vľavo, vpravo */
@@ -58,11 +72,12 @@ function vyrazy(col,u){
   <g class="vy v-smiech">${na(331,372,'<path d="M-40 16Q0-40 40 16"/>')}${na(560,426,'<path d="M-40 16Q0-40 40 16"/>')}</g>
   <g class="vy v-spi" fill="#5a35a8" stroke="#fff" stroke-width="8" paint-order="stroke" font-family="'Baloo 2',sans-serif" font-weight="800"><text class="z1" x="690" y="250" font-size="90">z</text><text class="z2" x="750" y="160" font-size="120">z</text></g>`;
 }
-function nudiSVG(wear){
-  const col=store.color&&LIDS[store.color]?store.color:"",L=LIDS[col],u="n"+(++nudiN),W=naSebe(wear).sort((a,b)=>VRSTVY.indexOf(a.p)-VRSTVY.indexOf(b.p));
-  const kus=o=>o.a?`<g fill="none" ${o.p==="chrbat"?"":`clip-path="url(#${u}k)"`}>${o.d}</g>`:`<g class="wear" fill="none" transform="translate(445 395) rotate(13.4)">${o.d}</g>`;
+/* o = iná farba, vzor alebo postavička, než má dieťa práve zvolenú (ukážky v šatníku) */
+function nudiSVG(wear,o={}){
+  const c0="col"in o?o.col:store.color,col=c0&&LIDS[c0]?c0:"",vz="vz"in o?o.vz:store.vzor,ona=(o.kto||store.kto)==="ona",obr=`nudi${col?"-"+col:""}.webp`,L=LIDS[col],u="n"+(++nudiN),W=naSebe(wear).sort((a,b)=>VRSTVY.indexOf(a.p)-VRSTVY.indexOf(b.p));
+  const kus=o=>o.a?`<g fill="none" ${o.p==="chrbat"||o.p==="ruka"||o.vz?"":`clip-path="url(#${u}k)"`}>${o.d}</g>`:`<g class="wear" fill="none" transform="translate(445 395) rotate(13.4)">${o.d}</g>`;
   const eye=(cx,cy,ix,iy,k)=>`<g clip-path="url(#${u+k})"><ellipse cx="${cx}" cy="${cy}" rx="66" ry="70" fill="#fdf8f1"/><g class="iris"><circle cx="${ix}" cy="${iy}" r="48" fill="#0b7f94"/><path d="M${ix-40} ${iy+22}a48 48 0 0080 0 60 60 0 01-80 0z" fill="#25d3d0"/><circle cx="${ix}" cy="${iy-3}" r="35" fill="#081425"/><circle cx="${ix-14}" cy="${iy-26}" r="15" fill="#fff"/><circle cx="${ix+22}" cy="${iy+4}" r="7" fill="#fff"/></g><rect class="lid" x="${cx-80}" y="${cy-230}" width="160" height="152" fill="${L[0]}" stroke="${L[1]}" stroke-width="7"/></g>`;
-  return `<svg class="nudi" viewBox="0 -70 900 920" role="img" aria-label="Nudi"><defs><clipPath id="${u}a"><ellipse cx="331" cy="367" rx="63" ry="68" transform="rotate(8 331 367)"/></clipPath><clipPath id="${u}b"><ellipse cx="560" cy="422" rx="66" ry="68" transform="rotate(8 560 422)"/></clipPath><clipPath id="${u}k"><path d="M-200-200H1100V440H640L616 482 501 682Q500 694 512 702L634 766 1100 900V1100H-200z"/></clipPath></defs><g class="body">${W.filter(o=>o.p==="chrbat").map(kus).join("")}<image href="nudi${col?"-"+col:""}.webp" width="900" height="849"/>${eye(331,367,338,376,"a")}${eye(560,422,552,428,"b")}${vyrazy(col,u)}${W.filter(o=>o.p!=="chrbat").map(kus).join("")}</g></svg>`;
+  return `<svg class="nudi" viewBox="0 -70 900 920" role="img" aria-label="${ona?"Nudinka":"Nudi"}"><defs><clipPath id="${u}a"><ellipse cx="331" cy="367" rx="63" ry="68" transform="rotate(8 331 367)"/></clipPath><clipPath id="${u}b"><ellipse cx="560" cy="422" rx="66" ry="68" transform="rotate(8 560 422)"/></clipPath><clipPath id="${u}k"><path d="M-200-200H1100V440H640L616 482 501 682Q500 694 512 702L634 766 1100 900V1100H-200z"/></clipPath>${W.some(o=>o.p==="ruka")?`<clipPath id="${u}r"><path d="M52 398L150 384 214 420 236 560H60z"/></clipPath>`:""}</defs><g class="body">${W.filter(o=>o.p==="chrbat").map(kus).join("")}${ona?onaVzadu(col):""}<image href="${obr}" width="900" height="849"/>${vz&&VZORKY.some(v=>v[0]===vz)?`<image href="vzor-${vz}.webp" width="900" height="849"/>`:""}${eye(331,367,338,376,"a")}${eye(560,422,552,428,"b")}${vyrazy(col,u)}${ona?onaVpredu():""}${W.filter(o=>o.p!=="chrbat").map(kus).join("")}${W.some(o=>o.p==="ruka")?`<g clip-path="url(#${u}r)"><image href="${obr}" width="900" height="849"/>${vz&&VZORKY.some(v=>v[0]===vz)?`<image href="vzor-${vz}.webp" width="900" height="849"/>`:""}</g>`:""}</g></svg>`;
 }
 function mountNudi(el,wear){el.innerHTML=nudiSVG(wear)}
 /* nálady: happy, sleepy, dance, jump, freeze, eat, sad, hnev, cud, smiech, toci */
@@ -90,6 +105,16 @@ function zobudZvuk(){
   const a=snd.ac;if(!a||!snd.on)return;const t=a.currentTime;if(a.state!=="running")a.resume().catch(()=>{});
   clearTimeout(snd.T);snd.T=setTimeout(()=>{if(snd.ac===a&&!document.hidden&&a.currentTime===t){snd.ac=null;a.close().catch(()=>{})}},700);
 }
+/* staršie iPhony nepoznajú audioSession: tichá nahrávka v slučke prepne telefón na „prehrávanie“, takže appku počuť aj pri vypnutom zvonení */
+let tichoA=null;
+function tichoIOS(){
+  if(navigator.audioSession||!snd.on||!(/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))return;
+  if(!tichoA){const N=4000,b=new Uint8Array(44+N).fill(128),v=new DataView(b.buffer),w=(o,s)=>[...s].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,"RIFF");v.setUint32(4,36+N,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,N,true);
+    tichoA=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));tichoA.loop=true;tichoA.setAttribute("playsinline","");tichoA.setAttribute("x-webkit-airplay","deny")}
+  if(tichoA.paused)tichoA.play().catch(()=>{});
+}
+["touchend","click"].forEach(e=>addEventListener(e,tichoIOS,{capture:true,passive:true}));
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&tichoA)tichoA.pause()});
 ["touchend","click","keydown"].forEach(e=>addEventListener(e,zobudZvuk,{capture:true,passive:true}));
 document.addEventListener("visibilitychange",()=>{const a=snd.ac;if(!a)return;if(document.hidden){clearTimeout(snd.T);a.suspend().catch(()=>{})}else if(snd.on)a.resume().catch(()=>{})});
 function tone(f,at=0,len=.2,type="sine",vol=.18,to){

@@ -9,7 +9,7 @@ const nah=(n,f=()=>true)=>shuffle(JEDLA.filter(f)).slice(0,n);
 const velke=s=>s[0].toUpperCase()+s.slice(1);
 /* objednávka: t = text, r = jedno správne riešenie (aby bolo v ponuke), viac = lákadlá, zle(p) = čo nesedí, alebo "" */
 const presne=(L,t,x={})=>({t,r:L.flatMap(([j,n])=>Array(n).fill(j)),viac:L.flatMap(([j])=>[j,j]),zle:p=>{
-  const zly=p.find(y=>!L.some(l=>l[0]===y));if(zly)return `${zly.e} som nechcel.`;
+  const zly=p.find(y=>!L.some(l=>l[0]===y));if(zly)return `${zly.e} som ‹nechcel¦nechcela›.`;
   for(const[j,n]of L){const m=poctx(p,j);if(m<n)return `Ešte chýba ${j.e}!`;if(m>n)return `${j.e} je priveľa!`}return ""},...x});
 const skupina=(n,f,t,rozne,x={})=>{const S=JEDLA.filter(f),r=rozne?shuffle(S).slice(0,n):Array.from({length:n},()=>S[rnd(S.length)]);return {t,r,viac:S,zle:p=>{
   const zly=p.find(y=>!f(y));if(zly)return `${zly.e} sem nepatrí.`;if(rozne&&new Set(p).size<p.length)return "Každý druh má byť iný.";
@@ -24,11 +24,11 @@ const OBJ={
   farba(){const c=["červené","žlté","oranžové","zelené"][rnd(4)],n=2+rnd(3);return skupina(n,x=>x.c===c,`Dám si ${n} ${c} veci.`,false,{jasne:1})},
   rozne(){const k="oz"[rnd(2)],n=3;return skupina(n,x=>x.k===k,`Chcem ${n} rôzne druhy ${DRUH[k]}.`,true)},
   mix(){const[a]=nah(1,x=>x.k!=="s"),n=2+rnd(2);const S=x=>x.k==="s";return {t:`Prosím si ${kolko(n,a)} a 1 sladkosť.`,r:[...Array(n).fill(a),nah(1,S)[0]],viac:[a,a,...JEDLA.filter(S)],zle:p=>{
-    const z=p.find(y=>y!==a&&!S(y)),m=poctx(p,a),s=p.filter(S).length;return z?`${z.e} som nechcel.`:m<n?`Ešte chýba ${a.e}!`:m>n?`${a.e} je priveľa!`:!s?"Chýba sladkosť!":s>1?"Len jednu sladkosť!":""}}},
+    const z=p.find(y=>y!==a&&!S(y)),m=poctx(p,a),s=p.filter(S).length;return z?`${z.e} som ‹nechcel¦nechcela›.`:m<n?`Ešte chýba ${a.e}!`:m>n?`${a.e} je priveľa!`:!s?"Chýba sladkosť!":s>1?"Len jednu sladkosť!":""}}},
   pamat(){const[a,b,c]=nah(3),n=[2+rnd(2),1+rnd(3),1+rnd(2)];return presne([[a,n[0]],[b,n[1]],[c,n[2]]],`${velke(kolko(n[0],a))}, ${kolko(n[1],b)} a ${kolko(n[2],c)}.`,{tajne:1})},
   okrem(){const n=3+rnd(3);return skupina(n,x=>x.k==="o"&&x.c!=="červené",`Dám si ${kusy(n,"o")}, ale nič červené!`,false,{lak:JEDLA.filter(x=>x.c==="červené")})},
   dokopy(){const[a]=nah(1,x=>x.k==="o"),n=1+rnd(3),d=n+2+rnd(2),Z=x=>x.k==="z";return {t:`Dokopy ${d} ${d<5?"veci":"vecí"}: ${kolko(n,a)} a zvyšok zelenina.`,r:[...Array(n).fill(a),...Array.from({length:d-n},()=>nah(1,Z)[0])],viac:[a,a,...JEDLA.filter(Z)],zle:p=>{
-    const z=p.find(y=>y!==a&&!Z(y)),m=poctx(p,a);return z?`${z.e} som nechcel.`:m<n?`Ešte chýba ${a.e}!`:m>n?`${a.e} je priveľa!`:p.length<d?`Dokopy má byť ${d}. Je toho málo!`:p.length>d?`Dokopy má byť ${d}. Je toho priveľa!`:""}}},
+    const z=p.find(y=>y!==a&&!Z(y)),m=poctx(p,a);return z?`${z.e} som ‹nechcel¦nechcela›.`:m<n?`Ešte chýba ${a.e}!`:m>n?`${a.e} je priveľa!`:p.length<d?`Dokopy má byť ${d}. Je toho málo!`:p.length>d?`Dokopy má byť ${d}. Je toho priveľa!`:""}}},
   oviac(){const[a,b]=nah(2),n=1+rnd(2),o=1+rnd(2);return presne([[a,n],[b,n+o]],`${velke(kolko(n,a))} a o ${o} viac ${b.f[2]}.`)},
   polka(){const[a]=nah(1),n=2+rnd(3);return presne([[a,n]],`Polovicu ${n===4?"z":"zo"} ${n*2} ${a.f[2]}.`)},
   priklad(){const[a]=nah(1),n=2+rnd(4),b=2+rnd(7);return presne([[a,n]],`Toľko ${a.f[2]}, koľko je ${n+b} − ${b}.`)}
@@ -46,7 +46,7 @@ function ponuka(o,N){
   while(p.length<N)p.push(nah(1,ok)[0]);return shuffle(p);
 }
 
-HRY.unshift({k:"nakrm",n:"Nakŕm Nudiho",v:"od 3 rokov",c:"#ff9f8e",e:"🍽️",run(el,win){
+HRY.unshift({k:"nakrm",n:"Nakŕm ‹Nudiho¦Nudinku›",v:"od 3 rokov",c:"#ff9f8e",e:"🍽️",run(el,win){
   let T=[],iv=0;const later=(f,ms)=>T.push(setTimeout(f,ms));
   const hraj=L=>{
     const U=JEDALEN[L],O=objednavky(L);let i=0,zle=0,dobre=0,o,menu,tan,stoj=true,plny=0;
@@ -64,11 +64,11 @@ HRY.unshift({k:"nakrm",n:"Nakŕm Nudiho",v:"od 3 rokov",c:"#ff9f8e",e:"🍽️",
     /* pamäťová objednávka sa po chvíli schová */
     const ukaz=ms=>{bub(o.t,obr());if(o.tajne){const moja=o;$("gb").insertAdjacentHTML("beforeend","<small>Zapamätaj si to!</small>");later(()=>{if(o===moja&&!stoj&&$("gb"))bub("Pamätáš si, čo som chcel?")},ms)}};
     const cas=()=>{clearInterval(iv);if(!U.cas)return;const t0=Date.now();iv=setInterval(()=>{if(!$("gc"))return clearInterval(iv);const z=1-(Date.now()-t0)/1000/U.cas;$("gc").style.width=Math.max(0,z*100)+"%";
-      if(z<=0){clearInterval(iv);stoj=true;bodik();sfx.bell();bub("Čas vypršal!",`<small>Chcel som: ${o.t}</small>`);mood($("gn"),"sleepy");later(dalej,2600)}},100)};
+      if(z<=0){clearInterval(iv);stoj=true;bodik();sfx.bell();bub("Čas vypršal!",`<small>‹Chcel¦Chcela› som: ${o.t}</small>`);mood($("gn"),"sleepy");later(dalej,2600)}},100)};
     const nova=()=>{o=O[i];menu=ponuka(o,U.N);tan=[];stoj=false;
       $("gt").innerHTML=menu.map((x,k)=>`<button type="button" data-m="${k}" aria-label="${x.f[0]}">${x.e}</button>`).join("");kresli();ukaz(5000);babble(5);cas()};
     const dalej=()=>{if(!$("gn"))return;i++;if(i<O.length){mood($("gn"),"happy");return nova()}
-      if(!L)return win("Mňam! Nudi má plné bruško.",U.h);
+      if(!L)return win("Mňam! ‹Nudi¦Nudinka› má plné bruško.",U.h);
       win(dobre===O.length?"Mňam! Najlepší čašník na svete!":`Mňam! Splnené objednávky: ${dobre} z ${O.length}.`,Math.max(1,U.h-(O.length-dobre)+(zle?0:1)),zle?`Červené bodíky: ${zle}. Bez nich je hviezda navyše.`:"Ani jeden červený bodík! Hviezda navyše.")};
     /* Nudi zje jedlo po jednom a rastie mu bruško */
     const hotovo=()=>{stoj=true;clearInterval(iv);dobre++;bub(["Ďakujem, mňam!","Presne toto som chcel!","To je dobrota!"][rnd(3)]);
@@ -89,7 +89,7 @@ HRY.unshift({k:"nakrm",n:"Nakŕm Nudiho",v:"od 3 rokov",c:"#ff9f8e",e:"🍽️",
     nova();
   };
   const deti=store.kids.map(k=>[menoD(k),k.age<5?0:k.age<8?1:2]);
-  el.innerHTML=`<p class="big">Nudi je hladný!</p><div class="hlad"><div class="gn" id="gn" data-base="sad"></div><span class="mysli" aria-hidden="true"><i>🍎</i><i>🍪</i><i>🥕</i></span></div><div class="plev">${JEDALEN.map((U,i)=>{const d=deti.filter(x=>x[1]===i).map(x=>esc(x[0])).join(", ");return `<button type="button" data-l="${i}" ><b>${U.n}</b><span>${U.p}</span><small>Od ${U.vek} rokov, ${i?`najviac ${U.h+1}`:1} ⭐</small>${d?`<br><small class="kto">${d}</small>`:""}</button>`}).join("")}</div>`;
+  el.innerHTML=`<p class="big">‹Nudi je hladný¦Nudinka je hladná›!</p><div class="hlad"><div class="gn" id="gn" data-base="sad"></div><span class="mysli" aria-hidden="true"><i>🍎</i><i>🍪</i><i>🥕</i></span></div><div class="plev">${JEDALEN.map((U,i)=>{const d=deti.filter(x=>x[1]===i).map(x=>esc(x[0])).join(", ");return `<button type="button" data-l="${i}" ><b>${U.n}</b><span>${U.p}</span><small>Od ${U.vek} rokov, ${i?`najviac ${U.h+1}`:1} ⭐</small>${d?`<br><small class="kto">${d}</small>`:""}</button>`}).join("")}</div>`;
   el.querySelector(".plev").onclick=e=>{const b=e.target.closest("[data-l]");if(b){ac();hraj(+b.dataset.l)}};
   mountNudi($("gn"),store.wear);mood($("gn"),"sad");sfx.skrc();$("gn").onclick=()=>{sfx.skrc();mood($("gn"),"sad")};
   return()=>{T.forEach(clearTimeout);clearInterval(iv);el.classList.remove("jed")};

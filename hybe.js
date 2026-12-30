@@ -51,7 +51,7 @@ const OCI={oci:'<g fill="#fff" stroke="#2b2140" stroke-width="3"><ellipse cx="-1
 function cvik(el,k){
   const M=POHYBY[k].map(p=>({...POZA,...p})),c=(LIDS[store.color||""]||LIDS[""])[0];
   const pero=Array.from({length:15},(_,i)=>{const a=i/15*6.283;return `<circle cx="${(Math.cos(a)*35).toFixed(1)}" cy="${(Math.sin(a)*32).toFixed(1)}" r="9"/>`}).join("");
-  el.innerHTML=`<svg class="cvik" viewBox="-104 -124 208 232" aria-hidden="true"><ellipse class="ct" cy="101" rx="40" ry="6" fill="#2b214022"/><g class="cw">${RUKA("cl",c,0)}${RUKA("cp",c,0)}<g fill="${c}" stroke="#2b2140" stroke-width="3"><ellipse class="clb" rx="13" ry="8"/><ellipse class="cpb" rx="13" ry="8"/></g><g class="cT"><ellipse rx="29" ry="33" fill="${c}" stroke="#2b2140" stroke-width="3"/><ellipse class="cbr" cy="6" rx="18" ry="19" fill="#fff" opacity=".45"/></g><g class="cH"><path d="M0-38q-2-14 8-20" fill="none" stroke="#2b2140" stroke-width="4" stroke-linecap="round"/><path transform="translate(11 -64)" d="M0-13l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z" fill="#fffbe0" stroke="#2b2140" stroke-width="3" stroke-linejoin="round"/><g fill="${c}" stroke="#2b2140" stroke-width="6"><circle cx="-41" cy="-15" r="9"/><circle cx="41" cy="-15" r="9"/>${pero}</g><g fill="${c}">${pero}<ellipse rx="38" ry="35"/><circle cx="-41" cy="-15" r="8"/><circle cx="41" cy="-15" r="8"/></g><g class="ctv"><g fill="#ff9f8e"><circle cx="-29" cy="11" r="6"/><circle cx="29" cy="11" r="6"/></g><g class="co"></g><ellipse class="cn" cy="6" rx="6" ry="4.500" fill="#ff7f6b" stroke="#2b2140" stroke-width="2.500"/><g class="cm"></g></g></g>${RUKA("cL",c,9)}${RUKA("cP",c,9)}</g><text class="cf" font-size="34" text-anchor="middle"></text></svg>`;
+  el.innerHTML=`<svg class="cvik" viewBox="-104 -124 208 232" aria-hidden="true"><ellipse class="ct" cy="101" rx="40" ry="6" fill="#2b214022"/><g class="cw">${RUKA("cl",c,0)}${RUKA("cp",c,0)}<g fill="${c}" stroke="#2b2140" stroke-width="3"><ellipse class="clb" rx="13" ry="8"/><ellipse class="cpb" rx="13" ry="8"/></g><g class="cT"><ellipse rx="29" ry="33" fill="${c}" stroke="#2b2140" stroke-width="3"/><ellipse class="cbr" cy="6" rx="18" ry="19" fill="#fff" opacity=".45"/></g><g class="cH"><path d="M0-38q-2-14 8-20" fill="none" stroke="#2b2140" stroke-width="4" stroke-linecap="round"/><path transform="translate(11 -64)" d="M0-13l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1z" fill="#fffbe0" stroke="#2b2140" stroke-width="3" stroke-linejoin="round"/><g fill="${c}" stroke="#2b2140" stroke-width="6"><circle cx="-41" cy="-15" r="9"/><circle cx="41" cy="-15" r="9"/>${pero}</g><g fill="${c}">${pero}<ellipse rx="38" ry="35"/><circle cx="-41" cy="-15" r="8"/><circle cx="41" cy="-15" r="8"/></g>${jeOna()?'<path d="M24-38c-6-13-20-12-19 1 1 11 13 8 19-1zM24-38c6-13 20-12 19 1-1 11-13 8-19-1z" fill="#ff5d9e" stroke="#2b2140" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="-38" r="4" fill="#ffd23f" stroke="#2b2140" stroke-width="2.500"/>':""}<g class="ctv"><g fill="#ff9f8e"><circle cx="-29" cy="11" r="6"/><circle cx="29" cy="11" r="6"/></g><g class="co"></g>${jeOna()?'<path d="M-26-15l-7-5M-23-19l-4-6M26-15l7-5M23-19l4-6" stroke="#2b2140" stroke-width="3" stroke-linecap="round"/>':""}<ellipse class="cn" cy="6" rx="6" ry="4.500" fill="#ff7f6b" stroke="#2b2140" stroke-width="2.500"/><g class="cm"></g></g></g>${RUKA("cL",c,9)}${RUKA("cP",c,9)}</g><text class="cf" font-size="34" text-anchor="middle"></text></svg>`;
   const q=s=>el.querySelector("."+s),qa=s=>el.querySelectorAll("."+s),E={w:q("cw"),T:q("cT"),H:q("cH"),o:q("co"),m:q("cm"),n:q("cn"),f:q("cf"),t:q("ct"),lb:q("clb"),pb:q("cpb")},R={};
   for(const x of["cl","cp","cL","cP"])R[x]=[qa(x),q(x+"k")];
   const svg=el.firstChild,mix2=(a,b,t)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*t):a+(b-a)*t;let tv="",oc="",fk="";
@@ -99,12 +99,6 @@ sfx.hmf=()=>zahrajZvuk((z,t)=>{z.hlas(t,[190,130],.22,1,400,900,.01);z.hlas(t+.2
 sfx.chrr=()=>zahrajZvuk((z,t)=>{z.sum(t,.8,.4,[300,700],"bandpass",.3);z.ton(t+.85,[700,420],.6,.12,"sine",.1)});
 sfx.sklo=()=>{noise(.12,.3,5200);[2100,2700,3300].forEach((f,i)=>tone(f+rnd(300),i*.03,.16,"triangle",.09))};
 
-/* ---------- Nudi reaguje zakaždým inak ---------- */
-const REAKCIE=[["smiech",1500,sfx.haha,"Hahaha, to šteklí!"],["cud",1300,sfx.jej,"Ó! Čo to bolo?"],["hnev",1500,sfx.hmf,"Hmf! Spinkal som!"],["sleepy",2300,sfx.chrr,"Chrrr… ešte chvíľku…"],["dance",1600,()=>babble(6),"Poď tancovať!"],["jump",700,sfx.giggle,"Hop!"],["toci",900,sfx.magic,"Motá sa mi hlava!"]];
-let reakL=[],reakP=null;
-function reaguj(el){if(!reakL.length){reakL=shuffle(REAKCIE);if(reakL[reakL.length-1]===reakP)reakL.reverse()}const r=reakP=reakL.pop();ac();mood(el,r[0],r[1]);r[2]();return r[3]}
-document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest("#fn,.shead .gn,#bn");if(g)reaguj(g)});
-
 /* ---------- Oslavy ---------- */
 function platno(kresli,ms){
   const c=document.createElement("canvas");c.className="conf";document.body.append(c);
@@ -140,37 +134,116 @@ function prelet(z,na,e,ms=420){
 }
 
 /* ---------- Party v čarovnom svete ----------
-   t = dĺžka jednej doby, w = farba tónu, m = melódia (stupne stupnice, . = ticho), n = ako tancujú nálepky, b = čo robí pozadie, f = čo lieta, h = 1 letí hore */
-const PARTY={
-les:{t:170,w:"triangle",m:"0.24.421.35.531.",n:"skace",b:"stromy",f:"🍃🍂🌸",h:0},
-more:{t:215,w:"sine",m:"0247.42.1358.53.",n:"plava",b:"vlni",f:"🫧🫧🐟",h:1},
-vesmir:{t:230,w:"triangle",m:"0.4.7.4.2.5.8.5.",n:"vznas",b:"pulz",f:"⭐✨🌟",h:1},
-dzungla:{t:145,w:"square",m:"00.3.35.44.2.21.",n:"skace",b:"hojda",f:"🍌🌺🍃",h:0},
-lad:{t:200,w:"sine",m:"7.5.4.2.6.4.3.1.",n:"klze",b:"pulz",f:"❄️❄️✨",h:0},
-rozpravka:{t:190,w:"triangle",m:"0.24.27.54.2.1.0",n:"toci",b:"pulz",f:"💖🌸✨",h:0},
-dino:{t:220,w:"sawtooth",m:"0.0.3.2.0.0.4.3.",n:"dupe",b:"trasie",f:"🔥☁️🔥",h:1},
-farma:{t:150,w:"square",m:"0024.4420113.331",n:"skace",b:"hojda",f:"🌾🌻🥚",h:0},
-mesto:{t:155,w:"square",m:"0.7.0.7.2.5.4.2.",n:"klze",b:"trasie",f:"🎈🎈🚦",h:1},
-cukor:{t:165,w:"triangle",m:"4.424.75.313.64.",n:"toci",b:"hojda",f:"🍬🍭🍬",h:0},
-hrad:{t:215,w:"sawtooth",m:"0.3.2.0.5.4.3.1.",n:"vznas",b:"pulz",f:"🦇👻🦇",h:1},
-pirat:{t:180,w:"square",m:"0.0.4.4.5.54.2.0",n:"klze",b:"vlni",f:"💰⭐💎",h:0}
+   Každý svet má vlastnú skladbu. v = hlasitosť, t = dĺžka jednej doby v ms, d = počet dôb v slučke, s = stupnica, m = melódia (stupne, a = 10, . = ticho),
+   r = základné tóny basu po štyroch (v trojdobých po šiestich) dobách, h(z, t, k, T, M, B) = čo v dobe k zaznie: T = výška stupňa, M = tón melódie alebo null, B = tón basu,
+   n = ako tancujú nálepky, b = čo robí pozadie, f = čo lieta, h1 = 1 letí hore. */
+const LAD={dur:[0,2,4,5,7,9,11],moll:[0,2,3,5,7,8,10],penta:[0,2,4,7,9],dor:[0,2,3,5,7,9,10],harm:[0,2,3,5,7,8,11],lyd:[0,2,4,6,7,9,11]};
+const BUB={
+kopak:(z,t,v=1)=>{z.ton(t,[140,46],.26,.75*v,"sine",.003)},
+hrk:(z,t,v=1)=>z.sum(t,.05,.13*v,7500,"highpass",.012),
+tlesk:(z,t,v=1)=>{z.sum(t,.02,.4*v,1500);z.sum(t+.018,.12,.45*v,1400,"bandpass",.002,1.2)},
+bongo:(z,t,f,v=1)=>z.ton(t,[f*1.5,f],.17,.5*v,"sine",.002),
+drevo:(z,t,v=1)=>{z.ton(t,[1150,980],.06,.3*v,"triangle",.002)},
+rolnicky:(z,t,v=1)=>{z.ton(t,3520,.12,.05*v);z.ton(t,4700,.1,.04*v);z.sum(t,.08,.07*v,8500,"highpass")},
+dupot:(z,t,v=1)=>{z.ton(t,[86,34],.42,1*v,"sine",.003);z.sum(t,.12,.4*v,180,"lowpass")}
 };
-const STUP=[1,1.125,1.25,1.333,1.5,1.667,1.875,2,2.25],MOLL=[1,1.125,1.2,1.333,1.5,1.6,1.8,2,2.25];
+const PARTY={
+/* flauta, brnkanie a kukučka */
+les:{v:0.88,t:165,d:32,s:"dur",f0:392,m:"4.24.24.5.42....3.13.13.4.20....",r:"00334400",n:"skace",b:"stromy",f:"🍃🍂🌸",h1:0,h(z,t,k,T,M,B){
+  if(M){z.ton(t,[M*.985,M,M],.34,.2,"sine",.035);z.ton(t,M*2,.2,.03,"sine",.04);z.sum(t,.12,.035,M*2,"bandpass",.02,4)}
+  if(k%4===0)z.struna(t,B/2);if(k%4===2)z.struna(t,B);if(k%4===2)BUB.drevo(z,t,.7);if(k%2)BUB.hrk(z,t,.4);
+  if(k%32===14)[0,.24].forEach((d,i)=>z.ton(t+d,i?622:784,.2,.12,"sine",.03));if(k%32===30)[0,.1,.2].forEach(d=>z.ton(t+d,[2700,3900,3100],.08,.07,"sine",.01))}},
+/* harfa ako vlnky, šum mora a bublinky */
+more:{v:0.74,t:225,d:32,s:"dur",f0:330,m:"0.2.4.7.9.7.4.2.3.5.7.a.9.7.5.3.",r:"00005533",n:"plava",b:"vlni",f:"🫧🫧🐟",h1:1,h(z,t,k,T,M,B){
+  if(M)z.struna(t,M);if(k%8===4)z.ton(t,[T(9)*.97,T(9),T(8)],1.3,.09,"sine",.3);
+  if(k%8===0){z.ton(t,B/2,1.6,.3,"sine",.12);z.sum(t,1.7,.13,[300,1500],"bandpass",.8,.7)}
+  if(k%3===1)for(const d of[0,.09])z.ton(t+d,[380+rnd(500),1500+rnd(500)],.08,.09,"sine",.01)}},
+/* syntetizátor s ozvenou, hlboký dron a vesmírne signály */
+vesmir:{v:1.05,t:205,d:32,s:"lyd",f0:294,m:"0...4...6...5...2...4...8.7.....",r:"00001111",n:"vznas",b:"pulz",f:"⭐✨🌟",h1:1,h(z,t,k,T,M,B){
+  if(M)[0,.31,.62].forEach((d,i)=>{z.ton(t+d,M,.5,.13/(1+i*1.4),"sawtooth",.02,["lowpass",1500-i*350,5]);z.ton(t+d,M*1.006,.5,.06/(1+i*1.4),"square",.03,["lowpass",900,3])});
+  if(k%2===0)z.ton(t,T([0,4,7,4][k/2%4])*2,.12,.045,"triangle",.004);
+  if(k%16===0)z.ton(t,[B/4,B/4*1.01],3.1,.4,"sawtooth",.5,["lowpass",240,2]);if(k%8===0)BUB.kopak(z,t,.7);
+  if(k%16===11)z.ton(t,[2400,300],.3,.07,"square",.004,["lowpass",2200,2]);if(k%32===22)[0,.09,.18,.27].forEach((d,i)=>z.ton(t+d,[1200,1600,900,1900][i],.07,.06,"square",.003))}},
+/* bubny, marimba a krik opice */
+dzungla:{v:0.63,t:128,d:32,s:"penta",f0:262,m:"0.02.3.20.02.34.5.53.4.32.02.0..",r:"00002200",n:"skace",b:"hojda",f:"🍌🌺🍃",h1:0,h(z,t,k,T,M,B){
+  if(M){z.ton(t,M*2,.2,.27,"triangle",.002);z.ton(t,M*8,.05,.06,"sine",.001)}
+  const p="H.LhH.lhH.LhHhLl"[k%16];if(p!==".")BUB.bongo(z,t,{H:300,h:340,L:170,l:200}[p],p==="H"||p==="L"?1:.6);
+  if(k%8===0)BUB.kopak(z,t,.9);if(k%8===6)z.ton(t,B/2,.22,.3,"triangle",.004);BUB.hrk(z,t,k%2?.5:.9);
+  if(k%32===24)for(const d of[0,.13,.26,.39])z.hlas(t+d,[480+d*500,680+d*600],.1,.55,900,1900,.012)}},
+/* zvonkohra, rolničky a vietor */
+lad:{v:1.3,t:190,d:32,s:"dur",f0:523,m:"4.7.6.4.5...3...2.5.4.3.1...0...",r:"00331400",n:"klze",b:"pulz",f:"❄️❄️✨",h1:0,h(z,t,k,T,M,B){
+  if(M){z.ton(t,M*2,1.1,.16,"sine",.002);z.ton(t,M*5.4,.35,.035,"sine",.001);z.ton(t+.19,M*2,.7,.05,"sine",.002)}
+  if(k%2===0)BUB.rolnicky(z,t,k%4?.7:1.2);if(k%8===0){z.ton(t,B/2,1.3,.2,"triangle",.02);z.ton(t,B*1.5/2,1.2,.08,"sine",.05)}
+  if(k%16===8)z.sum(t,1.9,.08,[500,1300],"bandpass",.9,5)}},
+/* valčík: hracia skrinka, harfa a kúzelný prach */
+rozpravka:{v:1,t:172,d:48,s:"dur",f0:440,m:"4..2.34..7..6..5.45..2..3..1.23..6..5..4.31..0..",r:"04413340",tri:1,n:"toci",b:"pulz",f:"💖🌸✨",h1:0,h(z,t,k,T,M,B){
+  if(M){z.ton(t,M*2,.7,.17,"triangle",.002);z.ton(t,M*6,.2,.03,"sine",.001)}
+  if(k%6===0)z.struna(t,B/2);if(k%6===2||k%6===4){z.struna(t,B);z.ton(t,B*1.5,.2,.05,"sine",.01)}
+  if(k%24===21)[0,2,4,7,9].forEach((n,i)=>z.ton(t+i*.06,T(n)*4,.4,.06,"sine",.003))}},
+/* ťažký krok, tuba a rev */
+dino:{v:0.72,t:235,d:32,s:"moll",f0:147,m:"0...0.2.1...0...3...3.2.0.......",r:"00003400",n:"dupe",b:"trasie",f:"🔥☁️🔥",h1:1,h(z,t,k,T,M,B){
+  if(M){z.ton(t,[M*.96,M],.42,.4,"sawtooth",.03,["lowpass",620,2]);z.ton(t,M*2,.34,.1,"square",.03,["lowpass",900,1])}
+  if(k%4===0){BUB.dupot(z,t,k%8?.7:1);z.ton(t,B/2,.5,.3,"triangle",.01)}if(k%4===2)BUB.bongo(z,t,95,.8);if(k%8===7)BUB.bongo(z,t,120,.6);
+  if(k%32===26){z.hlas(t,[90,165,130,66],1.1,1,400,900,.18);z.sum(t,1,.25,[650,220],"bandpass",.2)}}},
+/* bendžo, kontrabas „um-ca“ a dvor plný zvierat */
+farma:{v:0.78,t:138,d:32,s:"dur",f0:392,m:"0124542.2343.31.0124542.4321.0..",r:"04400440",n:"skace",b:"hojda",f:"🌾🌻🥚",h1:0,h(z,t,k,T,M,B){
+  if(M)z.struna(t,M);else if(k%2)z.struna(t,T(4));
+  if(k%4===0)z.ton(t,B/2,.24,.45,"triangle",.004);if(k%4===2){BUB.tlesk(z,t,.7);z.struna(t,B*1.25)}
+  if(k%32===14)z.hlas(t,[120,150,105],.8,.75,320,700,.1);if(k%32===30)for(const d of[0,.13])z.hlas(t+d,[430,340],.08,.6,1000,2200,.01)}},
+/* diskotéka v meste: funky bas, činely a klaksón */
+mesto:{v:0.6,t:130,d:32,s:"dor",f0:294,m:"0.07..5.3.4.0...0.07..8.7.5.3...",r:"00003344",n:"klze",b:"trasie",f:"🎈🎈🚦",h1:1,h(z,t,k,T,M,B){
+  if(M)z.ton(t,M*2,.15,.12,"square",.004,["lowpass",2600,3]);
+  if("x.xx.xx."[k%8]==="x")z.ton(t,B/2*(k%8===3||k%8===6?2:1),.13,.32,"sawtooth",.004,["lowpass",520,6]);
+  if(k%4===0)BUB.kopak(z,t);if(k%8===4)BUB.tlesk(z,t);BUB.hrk(z,t,k%4===2?1.6:.6);
+  if(k%32===28)for(const d of[0,.17])[440,554].forEach(f=>z.ton(t+d,f,.12,.09,"square",.006,["lowpass",1800,1]))}},
+/* skákavá hračková hudba s praskaním cukríkov */
+cukor:{v:1.4,t:142,d:32,s:"dur",f0:523,m:"7.97.4.57.97.4..5.75.3.45.6.7...",r:"00443344",n:"toci",b:"hojda",f:"🍬🍭🍬",h1:0,h(z,t,k,T,M,B){
+  if(M){z.ton(t,[M*1.03,M],.11,.12,"square",.003,["lowpass",3600,1]);z.ton(t+.07,M*2,.07,.05,"square",.003,["lowpass",4000,1])}
+  if(k%4===0)z.ton(t,[B/2,B/2*.99],.13,.35,"triangle",.003);if(k%4===2)[1,1.25,1.5].forEach(q=>z.ton(t,B*q,.09,.07,"square",.003,["lowpass",2400,1]));
+  if(k%4===2)BUB.tlesk(z,t,.4);if(k%2)z.ton(t,[700+rnd(700),2200],.045,.12,"sine",.002)}},
+/* organ, tikanie hodín a duch */
+hrad:{v:1.35,t:220,d:32,s:"harm",f0:220,m:"0.2.4.5.4.2.1...0.2.4.6.7.......",r:"00440044",n:"vznas",b:"pulz",f:"🦇👻🦇",h1:1,h(z,t,k,T,M,B){
+  if(M)[1,2,3,4].forEach((q,i)=>z.ton(t,M*q*(1+i*.0015),.46,[.17,.1,.05,.035][i],i%2?"triangle":"sine",.03));
+  if(k%8===0)[.5,1,1.5].forEach(q=>z.ton(t,B*q,1.65,.1,"triangle",.06));z.ton(t,k%2?1700:2100,.02,.07,"square",.001,["bandpass",2600,3]);
+  if(k%32===20){z.ton(t,[380,620,520,340],1.6,.13,"sine",.3);z.ton(t,[384,630,512,338],1.6,.07,"triangle",.3)}if(k%32===30)z.ton(t,[220,196],1.2,.3,"sine",.004)}},
+/* námornícka na šesť dôb: harmonika, dupot na palube a „hej!“ */
+pirat:{v:0.98,t:158,d:48,s:"dor",f0:294,m:"0.00.12.22.34.34.54.2.0.7.77.65.54.33.21.20.....",r:"00440340",tri:1,n:"klze",b:"vlni",f:"💰⭐💎",h1:0,h(z,t,k,T,M,B){
+  if(M)[1,1.007,2].forEach((q,i)=>z.ton(t,M*q,.25,[.12,.1,.04][i],"sawtooth",.025,["lowpass",2300,1]));
+  if(k%6===0){z.ton(t,B/2,.3,.4,"triangle",.006);BUB.kopak(z,t,.8)}if(k%6===3){[1,1.5].forEach(q=>z.ton(t,B*q,.16,.09,"sawtooth",.02,["lowpass",1500,1]));BUB.drevo(z,t,1.3);BUB.bongo(z,t,110,.6)}
+  if(k%24===21)for(const f of[190,240])z.hlas(t,[f*1.1,f],.2,.55,560,1800,.012);if(k%24===0)z.sum(t,2,.1,[300,1300],"bandpass",.9,.7)}}
+};
+const tonP=(P,n)=>{const L=LAD[P.s];return P.f0*2**((L[n%L.length]+12*Math.floor(n/L.length))/12)};
 function party(sc,w,koniec){
-  const P=PARTY[w.k]||PARTY.les,S=w.k==="hrad"||w.k==="dino"?MOLL:STUP,z=w.f/(w.f>560?2:1),F=P.f.match(/.\ufe0f?/gu);
-  let k=0;sc.classList.remove("party");void sc.offsetWidth;sc.classList.add("party","p-"+P.n,"b-"+P.b);sc.style.setProperty("--tak",P.t*4+"ms");
+  const P=PARTY[w.k]||PARTY.les,F=P.f.match(/.\ufe0f?/gu),dlz=Math.max(2*P.d,P.d*Math.ceil(13000/P.t/P.d));
+  let k=0,T0=null,A=null,V=null,Z=null;sc.classList.remove("party");void sc.offsetWidth;sc.classList.add("party","p-"+P.n,"b-"+P.b);sc.style.setProperty("--tak",P.t*(P.tri?6:4)+"ms");
   sc.insertAdjacentHTML("beforeend",'<div class="disko" aria-hidden="true"></div><div class="gn pnudi" data-base="dance" aria-hidden="true"></div>');
   const g=sc.querySelector(".pnudi"),D=sc.querySelector(".disko");mountNudi(g,store.wear);mood(g,"dance");sc.querySelectorAll(".pst").forEach((b,i)=>b.style.setProperty("--d",-(i*137%800)+"ms"));
-  const lietaj=()=>{if(calmMotion())return;const s=document.createElement("i");s.className="lieta"+(P.h?" hore":"");s.textContent=F[rnd(F.length)];s.style.cssText=`left:${rnd(94)}%;font-size:${20+rnd(20)}px;--dx:${rnd(90)-45}px;animation-duration:${2.4+Math.random()*1.6}s`;s.onanimationend=()=>s.remove();sc.append(s)};
-  const doba=()=>{const n=P.m[k%16],v=k%32>15?1:0;
-    if(n!==".")tone(z*S[+n]*(v?2:1),0,P.t/600,P.w,P.w==="triangle"||P.w==="sine"?.15:.05);
-    if(k%4===0){tone(120,0,.16,"sine",.34,48);tone(z/2*S[[0,0,3,4][(k>>3)%4]],0,.2,"triangle",.14)}
-    if(k%4===2)noise(.07,.14,3800);if(k%2)noise(.025,.05,8000);
-    if(k%3===0)lietaj();if(++k>=80)stop(true)};
+  const lietaj=()=>{if(calmMotion())return;const s=document.createElement("i");s.className="lieta"+(P.h1?" hore":"");s.textContent=F[rnd(F.length)];s.style.cssText=`left:${rnd(94)}%;font-size:${20+rnd(20)}px;--dx:${rnd(90)-45}px;animation-duration:${2.4+Math.random()*1.6}s`;s.onanimationend=()=>s.remove();sc.append(s)};
+  /* tóny sa kladú podľa hodín zvuku, aby rytmus nekolísal */
+  const doba=()=>{const q=k%P.d,c=P.m[q],na=P.tri?6:4,B=tonP(P,+P.r[Math.floor(q/na)%P.r.length])/2;
+    const a=snd.on&&ac();if(a&&A!==a){A=a;T0=null;V=a.createGain();V.gain.value=P.v;V.connect(mix(a));Z=nastroje(a,V)}
+    if(a)((z,t)=>{if(T0===null)T0=t+.05-k*P.t/1000;let kde=T0+k*P.t/1000;if(kde<t){kde=t;T0=t-k*P.t/1000}P.h(z,kde,k,n=>tonP(P,n),c==="."?null:tonP(P,parseInt(c,36)),B)})(Z,a.currentTime+.02);
+    if(k%3===0)lietaj();if(++k>=dlz)stop(true)};
   const iv=setInterval(doba,P.t);doba();
-  function stop(sam){if(!iv||stop.bol)return;stop.bol=1;clearInterval(iv);sc.classList.remove("party","p-"+P.n,"b-"+P.b);g.remove();D.remove();sc.querySelectorAll(".lieta").forEach(x=>x.remove());if(sam&&koniec)koniec()}
+  function stop(sam){if(!iv||stop.bol)return;stop.bol=1;clearInterval(iv);if(V)V.gain.setTargetAtTime(0,A.currentTime,sam?.5:.08);sc.classList.remove("party","p-"+P.n,"b-"+P.b);g.remove();D.remove();sc.querySelectorAll(".lieta").forEach(x=>x.remove());if(sam&&koniec)koniec()}
   return()=>{stop(true)};
 }
+
+/* ---------- Trhanie papiera ----------
+   Papier praská v drobných zrnkách: najprv riedko, potom rýchlo za sebou, na konci sa lístok odtrhne. Dĺžka sedí s animáciou lístka. */
+function papier(R,sek){
+  const N=Math.ceil(R*(sek+.16)),d=new Float32Array(N);let i=0,sila=0;
+  while(i<R*sek){const u=i/R/sek,trh=.5+.5*Math.sin(u*31)*Math.sin(u*13+1);/* prsty ťahajú nerovnomerne */
+    sila=(.25+.75*u)*(.35+.65*trh)*(.3+.7*Math.random());const L=Math.floor(R*(.0012+Math.random()*.0045));
+    for(let j=0;j<L*3&&i+j<N;j++)d[i+j]+=(Math.random()*2-1)*sila*Math.exp(-j/L);
+    i+=Math.max(8,Math.floor(R*(-Math.log(1-Math.random()*.98))/(130+260*u)))}
+  for(let j=0;j<R*sek;j++){const u=j/R/sek;d[j]+=(Math.random()*2-1)*.075*Math.min(1,u*8)*(.5+.5*Math.sin(u*31)*Math.sin(u*13+1))}
+  const k=Math.floor(R*sek);for(let j=0;k+j<N;j++)d[k+j]+=(Math.random()*2-1)*.95*Math.exp(-j/(R*.012));
+  return d;
+}
+sfx.trhanie=(sek=.62)=>{if(!snd.on)return;const a=ac();if(!a)return;const D=papier(a.sampleRate,sek),b=a.createBuffer(1,D.length,a.sampleRate);b.getChannelData(0).set(D);
+  const s=a.createBufferSource(),h=a.createBiquadFilter(),p=a.createBiquadFilter(),v=a.createBiquadFilter(),g=a.createGain();s.buffer=b;h.type="highpass";h.frequency.value=750;p.type="peaking";p.frequency.setValueAtTime(2300,a.currentTime);p.frequency.linearRampToValueAtTime(4200,a.currentTime+sek);p.gain.value=9;p.Q.value=.8;v.type="lowpass";v.frequency.value=9500;g.gain.value=.55;
+  s.connect(h).connect(p).connect(v).connect(g).connect(a.destination);s.start()};
 
 /* ---------- Čo spraví nálepka, keď na ňu dieťa ťukne ---------- */
 const REAK={let:"🦉🦋🐞🚀🛸☄️🛰️🦜🦚🐉🧚🦇👻🧹✈️🚁🐲🦢",jazda:"🚒🚓🚑🚂🚌🏎️🚕🚚🚲🚜⛵🛷🛶",plav:"🐠🐙🐬🐢🐳🦑🦐🐡🐋🦈🦆🧜‍♀️🐊",toc:"🌟🌙🌍🪐❄️🧭🍭🍩🔮👑💎🍪🌰🎃🍬⚓",rast:"🍄🐻🐘🦛🦏🦕🦖🌋🎂🏰🦁🐯🥚🧁🍰",tras:"🤖👽🧞🧪🕯️🦴🦷🐍🕷️🦔🍮🐴🐺"};

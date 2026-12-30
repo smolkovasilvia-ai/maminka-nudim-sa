@@ -1,4 +1,4 @@
-MAMI, NUDÍM SA (verzia 43)
+MAMI, NUDÍM SA (verzia 44)
 
 Appka: https://smolkovasilvia-ai.github.io/maminka-nudim-sa/
 
@@ -17,6 +17,9 @@ oldskul.js   Lodičky, Zachráň Nudiho, Pantomíma, Piškvorky, Čo zmizlo?
 bludisko.js  hra Bludisko: generovanie bludísk, náročnosti BLUD, prostredia BSVET
 hlavolamy.js Zapamätaj si poradie (vláčik) a Nájdi votrelca (skupiny VOTR, kreslené úlohy KRES)
 rozdiely.js  Nájdi rozdiely: kreslené scény SCENY, náročnosti ROZD
+reakcie.js   dotyky na postavičku: hladkanie, šteklenie, spánok a ich zvuky
+satnik.js    šatník, farby (KOZE), vzory (VZORKY), oblečenie, kostýmy, výber Nudi / Nudinka
+koleso.js    Koleso výziev: úlohy VYZVY
 naradie.js   stopky, minútka a body v hrách
 svety.js     čarovné vajíčka, nálepky a svety
 app.js       výber nápadov, karty, koleso, režim hry, denník, menu, nastavenia a záloha
@@ -27,3 +30,6 @@ fresh-start.html  záchranná stránka, ak mobil ukazuje starú verziu
 Súbory HRY_*.json, QA_* a CONTENT_AUDIT* patria k augustovej verzii a appka ich nepoužíva.
 
 Odznaky vznikajú samy zo zoznamov HRY (hry.js) a KLASIKY (klasiky.js): nová hra má hneď aj svoj odznak.
+
+Texty s postavičkou píšte v oboch tvaroch: ‹Nudi¦Nudinka›, ‹Nudiho¦Nudinku›. Appka sama ukáže ten správny (nudi.js, nn).
+Hry sa v zozname zoraďujú podľa veku z popisu v („od 3 rokov“).

@@ -60,7 +60,7 @@ run(el,win){
       const tuk=id=>{const od=vag.indexOf(V[id]);if(od>=0)return daj(id,-1);const v=vag.findIndex(x=>!x);v<0?sfx.no():daj(id,v)};
       /* klávesnica a čítačka: klik bez dotyku */
       el.onclick=e=>{const b=e.target.closest(".pvec");if(b&&!b.disabled&&stav==="hraj"&&Date.now()-mimo>400)tuk(+b.dataset.x)};
-      $("vx").onclick=()=>{C.stop();zrus();upr();rozlucka(el,q?`Odišlo vláčikov: ${q}. Hviezdu získaš, keď odídu všetky štyri.`:"Nudi sa teší na ďalší vláčik.",kolo)};
+      $("vx").onclick=()=>{C.stop();zrus();upr();rozlucka(el,q?`Odišlo vláčikov: ${q}. Hviezdu získaš, keď odídu všetky štyri.`:"‹Nudi¦Nudinka› sa teší na ďalší vláčik.",kolo)};
       text(u.o?"Pozor, dnes sa bude ukladať naopak!":"Vláčik prichádza!");C.po(()=>{if($("vv")){$("vv").classList.remove("pride");ukazka()}},calmMotion()?300:1150);
     };
     kolo();
@@ -156,7 +156,7 @@ run(el,win){
         $("oq").textContent=["Prichytený!","Mám ťa, votrelec!","Detektív ako hrom!"][rnd(3)];$("od").innerHTML=`<p class="khelp"><span>Votrelec: <b>${esc(x.n)}</b>.<br>Všetko ostatné ${esc(z.p)}.</span></p><button type="button" class="cta" id="on">Ďalej</button>`;$("on").onclick=dalej;if(L<2)C.po(dalej,3600)};
       /* pomoc: prezradí pravidlo a dve veci, ktoré do skupiny patria, zhasnú */
       $("oh").onclick=()=>{pom=1;sfx.magic();$("oh").disabled=true;$("oq").textContent=`Všetko ostatné ${z.p}.`;shuffle(B.filter(b=>!T[+b.dataset.i].v&&!b.disabled)).slice(0,L?2:1).forEach(b=>{b.disabled=true;b.classList.add("nie")})};
-      $("ox").onclick=()=>{C.stop();rozlucka(el,q?`Chytených votrelcov: ${q}. Hviezdu získaš, keď ich chytíš ${U.N}.`:"Nudi detektív sa teší na ďalší prípad.",kolo)};
+      $("ox").onclick=()=>{C.stop();rozlucka(el,q?`Chytených votrelcov: ${q}. Hviezdu získaš, keď ich chytíš ${U.N}.`:"‹Nudi detektív¦Nudinka detektívka› sa teší na ďalší prípad.",kolo)};
     };
     kolo();
   };

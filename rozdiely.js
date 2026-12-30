@@ -65,13 +65,13 @@ run(el,win){
         naj.add(d);zle=[];el.querySelectorAll(".rnap").forEach(n=>n.remove());zn(d,"rkr");cink(Math.min(5,naj.size),naj.size===N);spark(e.clientX,e.clientY,10);mood($("gn"),"jump",700);const zv=N-naj.size;stav(zv?`${RDRUH[d.t]} Ešte ${zv}.`:"Máš všetky!");if(!zv)hotovo()};
       el.querySelector(".rob2").onclick=tuk;
       $("rh").onclick=()=>{const d=shuffle(R.D.filter(d=>!naj.has(d)))[0];if(!d||!nap||stop)return;if(L){nap--;pom++}sfx.magic();el.querySelectorAll(".rnap").forEach(n=>n.remove());const o=d.r*.5;zn({x:d.x+(Math.random()-.5)*o,y:d.y+(Math.random()-.5)*o,r:d.r+6},"rnap");stav("Pozri sa do žltého kruhu!");C.po(()=>el.querySelectorAll(".rnap").forEach(n=>n.remove()),3600)};
-      $("rx").onclick=()=>{C.stop();onresize=null;rozlucka(el,q?`Hotové obrázky: ${q}. Hviezdu získaš za všetky tri.`:"Nudi sa teší na ďalšie obrázky.",kolo)};
+      $("rx").onclick=()=>{C.stop();onresize=null;rozlucka(el,q?`Hotové obrázky: ${q}. Hviezdu získaš za všetky tri.`:"‹Nudi¦Nudinka› sa teší na ďalšie obrázky.",kolo)};
       const hotovo=()=>{stop=true;$("rh").disabled=true;sfx.win();confetti();mood($("gn"),"dance");C.po(()=>{if(++q<U.R.length)return kolo();onresize=null;win("Všetky rozdiely nájdené!",U.h+(L&&!pom?1:0),L?pom?"Bez pomoci je hviezda navyše.":"Bez pomoci! Hviezda navyše.":mimo?"":"A ani raz vedľa!")},calmMotion()?900:2100)};
       stav(`Nájdi ${N} ${N<5?"rozdiely":"rozdielov"}!`);
     };
     kolo();
   };
-  el.innerHTML=`<p class="big">Nájdi rozdiely</p><div class="detek"><div class="gn" id="gn"></div><span aria-hidden="true">🔍</span></div><p class="ktip">Dva obrázky vyzerajú rovnako, ale Nudi v nich niečo pomenil. Ťukni na miesto, kde sa líšia.</p>${urovne(ROZD.map((b,i)=>[b.n,`${b.p}<br>${i?`najviac ${b.h+1} ⭐`:"1 ⭐"}`]),[5,7,9])}`;
+  el.innerHTML=`<p class="big">Nájdi rozdiely</p><div class="detek"><div class="gn" id="gn"></div><span aria-hidden="true">🔍</span></div><p class="ktip">Dva obrázky vyzerajú rovnako, ale ‹Nudi v nich niečo pomenil¦Nudinka v nich niečo pomenila›. Ťukni na miesto, kde sa líšia.</p>${urovne(ROZD.map((b,i)=>[b.n,`${b.p}<br>${i?`najviac ${b.h+1} ⭐`:"1 ⭐"}`]),[5,7,9])}`;
   mountNudi($("gn"),store.wear);el.querySelector(".plev").onclick=e=>{const b=e.target.closest("[data-l]");if(b){ac();hraj(+b.dataset.l)}};
   return()=>{C.stop();onresize=null;el.classList.remove("rzd","cakaj")};
 }});

@@ -397,8 +397,8 @@ function openPouk(x){
   const t=()=>{$("tkh").textContent=x.used?"Sľub je splnený!":"Ukáž lístok rodičovi!";$("tkg").textContent=x.used?"Hotovo":"Použiť teraz";$("tkz").textContent=x.used?"Vrátiť medzi nepoužité":"Nechať na neskôr"};t();
   $("tkg").onclick=()=>{
     if(x.used)return closeOver();
-    x.used=Date.now();save();t();$("tkb").classList.add("trh");noise(.25,.3,2600);
-    setTimeout(()=>{if(!$("tkb"))return;sfx.magic();confetti();mood($("tkn"),"dance",2200)},calmMotion()?0:450);
+    x.used=Date.now();save();t();$("tkb").classList.add("trh");sfx.trhanie();
+    setTimeout(()=>{if(!$("tkb"))return;sfx.magic();confetti();mood($("tkn"),"dance",2200)},calmMotion()?0:820);
   };
   $("tkz").onclick=()=>{if(x.used){x.used=0;save();sfx.pop();openPouk(x)}else closeOver()};
 }

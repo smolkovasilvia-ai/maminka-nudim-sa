@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Mami, nudím sa</title>
-<meta name="description" content="Appka pre rodičov a deti 0–12 rokov. Vyberiete vek a miesto a maskot Nudi navrhne hru, ktorú prejdete krok za krokom. Deti majú vlastný svet s kolesom šťastia, minihrami a oblečením pre Nudiho.">
+<meta name="description" content="Appka pre rodičov a deti 0–12 rokov. Vyberiete vek a miesto a maskot Nudi navrhne hru, ktorú prejdete krok za krokom. Deti majú vlastný svet s kolesom výziev, minihrami a oblečením pre Nudiho.">
 <meta name="theme-color" content="#ffd23f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mami, nudím sa">
@@ -18,11 +18,12 @@
 </head>
 <body>
 <button type="button" class="burger" id="burger" aria-label="Otvoriť menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<div class="lista" id="lista" aria-hidden="true"></div>
 <main>
 <section id="ideas" class="view">
   <header class="hero"><div class="wrap">
     <div class="htxt"><h1>Mami, nudím sa</h1><p class="bubble" id="hello"></p></div>
-    <button type="button" class="nbtn" id="homeNudi" aria-label="Pohladkať Nudiho"></button>
+    <button type="button" class="nbtn" id="homeNudi" aria-label="Pohladkať ‹Nudiho¦Nudinku›"></button>
   </div></header>
   <div class="wrap">
     <div id="homeEgg"></div>
@@ -50,12 +51,12 @@
   <div class="world"><div class="wrap">
     <p class="stars"><svg class="hvi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.300l7-.8z" fill="#ffc21a" stroke="#d98f00" stroke-width="1.500" stroke-linejoin="round"/></svg><b id="starN">0</b> hviezd</p>
     <p class="bubble" id="kidHello">Ahoj! Ťukni na mňa!</p>
-    <button type="button" class="nbtn big" id="kidNudi" aria-label="Poštekliť Nudiho"></button>
+    <button type="button" class="nbtn big" id="kidNudi" aria-label="Poštekliť ‹Nudiho¦Nudinku›"></button>
   </div></div>
   <div class="wrap">
-    <section class="sek"><h2 id="svety">Čarovné svety</h2><div id="eggs"></div><p class="hint">Za dohrané hry získaš vajíčka a z nich sa liahnu nálepky a prekvapenia. Za 8 nálepiek v jednom svete dostane Nudi novú farbu alebo oblečenie. Za všetkých 12 je veľká oslava! <b id="zbier"></b></p><div class="worlds" id="worlds"></div></section>
+    <section class="sek"><h2 id="svety">Čarovné svety</h2><div id="eggs"></div><p class="hint">Za dohrané hry získaš vajíčka a z nich sa liahnu nálepky a prekvapenia. Za 8 nálepiek v jednom svete dostane ‹Nudi¦Nudinka› novú farbu alebo oblečenie. Za všetkých 12 je veľká oslava! <b id="zbier"></b></p><div class="worlds" id="worlds"></div></section>
     <section class="sek"><h2 id="poukazky">Moje poukážky</h2><p class="hint" id="poukHint"></p><div class="pouk" id="pouk"></div></section>
-    <section class="sek"><h2 id="satnik">Nudiho šatník</h2><p class="hint" id="wearHint"></p><button type="button" class="act on" id="satBtn">Otvoriť šatník</button></section>
+    <section class="sek"><h2 id="satnik">‹Nudiho¦Nudinkin› šatník</h2><p class="hint" id="wearHint"></p><button type="button" class="act on" id="satBtn">Otvoriť šatník</button></section>
     <section class="sek"><h2 id="nalepky">Odznaky</h2><p class="hint">Hraj hru znova a znova a jej odznak bude bronzový, strieborný a potom zlatý.</p><p class="aleg" id="albLeg"></p><div id="album"></div></section>
     <label class="switch"><input type="checkbox" id="sound"> Zvuky</label>
   </div>
@@ -64,8 +65,8 @@
 <section id="hryv" class="view" hidden>
   <header class="hero hh"><div class="wrap"><h1>Hry</h1><p class="stars" id="hryStars"></p></div></header>
   <div class="wrap">
-    <button type="button" class="wbtn" id="hryWheel"><span aria-hidden="true">🎡</span><b>Koleso šťastia<small>Zatoč a uvidíš, čo sa budete hrať</small></b></button>
-    <h2 id="hry">Hry s Nudim</h2><p class="hint">Za každú dohranú hru získaš hviezdy a čarovné vajíčko.</p><div class="games" id="games"></div>
+    <button type="button" class="wbtn" id="hryWheel"><span aria-hidden="true">🎡</span><b>Koleso výziev<small>Zatoč a splň bláznivú úlohu</small></b></button>
+    <h2 id="hry">Hry s ‹Nudim¦Nudinkou›</h2><p class="hint">Za každú dohranú hru získaš hviezdy a čarovné vajíčko.</p><div class="games" id="games"></div>
     <h2 id="klasiky">Overené klasiky</h2><p class="hint">Hry, ktoré pozná každý. Za 5, 10 a 15 bodov získaš poukážku od rodiča.</p><div class="games" id="klas"></div>
   </div>
 </section>
@@ -77,16 +78,16 @@
 </section>
 
 <section id="sos" class="view" hidden>
-  <header class="hero red"><div class="wrap"><div class="htxt"><h1>Krízový režim</h1><p>Keď dieťa plače, zúri alebo sa nevie upokojiť. Vyberte, čo sa práve deje.</p></div></div></header>
+  <header class="hero red"><div class="wrap"><div class="htxt"><h1>Pomóóóc!</h1><p>Keď dieťa plače, zúri alebo sa nevie upokojiť. Vyberte, čo sa práve deje.</p></div></div></header>
   <div class="wrap">
-    <div class="breath"><div id="brN" class="brn"></div><div><p id="bText">Dýchajte s Nudim</p><p class="hint">Nádych, keď Nudi rastie. Dlhý výdych, keď sa zmenšuje.</p><button type="button" class="act on" id="bBtn">Začať dýchať</button></div></div>
+    <div class="breath"><div id="brN" class="brn"></div><div><p id="bText">Dýchajte s ‹Nudim¦Nudinkou›</p><p class="hint">Nádych, keď ‹Nudi¦Nudinka› rastie. Dlhý výdych, keď sa zmenšuje.</p><button type="button" class="act on" id="bBtn">Začať dýchať</button></div></div>
     <h2>Čo sa deje?</h2><div class="ctiles" id="ctiles"></div><div id="cpanel"></div>
     <p class="hint">Sú to všeobecné rady z rodičovskej praxe. Ak máte o dieťa obavy, poraďte sa s pediatrom. Pri ohrození života volajte 112 alebo 155.</p>
   </div>
 </section>
 
 <section id="about" class="view" hidden><div class="wrap top"><h1>O appke</h1>
-  <p>Appka pomáha v chvíľach, keď dieťa nemá čo robiť a vám dochádzajú nápady. Vyberiete, kto sa nudí a kde ste, a Nudi navrhne hru, ktorú prejdete krok za krokom.</p>
+  <p>Appka pomáha v chvíľach, keď dieťa nemá čo robiť a vám dochádzajú nápady. Vyberiete, kto sa nudí a kde ste, a ‹Nudi¦Nudinka› navrhne hru, ktorú prejdete krok za krokom.</p>
   <h2>Ako ju mať po ruke</h2><p>V mobile si stránku pridajte na plochu: v Safari cez tlačidlo Zdieľať → Pridať na plochu, v Chrome cez menu (tri bodky) → Pridať na plochu. Po prvom otvorení funguje aj bez internetu.</p>
   <h2>Bezpečnosť</h2><p>Pri malých deťoch buďte vždy nablízku, najmä pri vode a drobných predmetoch. „Zvládne samo“ znamená, že sa nemusíte hrať s dieťaťom, nie že môže ostať bez dozoru.</p>
   <h2>Vaše údaje</h2><p>Mená a vek detí, denník aj fotky sa ukladajú iba v tomto zariadení. Nikam sa neposielajú. Ak vymažete údaje prehliadača, zmiznú, preto si v menu v časti Nastavenia môžete uložiť zálohu.</p>
@@ -104,10 +105,12 @@
 <script src="data.js"></script>
 <script src="nudi.js"></script>
 <script src="hybe.js"></script>
+<script src="reakcie.js"></script>
 <script src="hry.js"></script>
 <script src="kapela.js"></script>
 <script src="nakrm.js"></script>
 <script src="svety.js"></script>
+<script src="satnik.js"></script>
 <script src="naradie.js"></script>
 <script src="klasiky.js"></script>
 <script src="mesto.js"></script>
@@ -115,6 +118,7 @@
 <script src="bludisko.js"></script>
 <script src="hlavolamy.js"></script>
 <script src="rozdiely.js"></script>
+<script src="koleso.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
