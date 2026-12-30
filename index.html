@@ -66,8 +66,20 @@
   <header class="hero hh"><div class="wrap"><h1>Hry</h1><p class="stars" id="hryStars"></p></div></header>
   <div class="wrap">
     <button type="button" class="wbtn" id="hryWheel"><span aria-hidden="true">🎡</span><b>Koleso výziev<small>Zatoč a splň bláznivú úlohu</small></b></button>
+    <button type="button" class="wbtn cvb1" id="hryCvic"><span aria-hidden="true">📖</span><b>Cvičebnica<small>Písmenká, čísla, logika a dnešná strana</small></b></button>
     <h2 id="hry">Hry s ‹Nudim¦Nudinkou›</h2><p class="hint">Za každú dohranú hru získaš hviezdy a čarovné vajíčko.</p><div class="games" id="games"></div>
     <h2 id="klasiky">Overené klasiky</h2><p class="hint">Hry, ktoré pozná každý. Za 5, 10 a 15 bodov získaš poukážku od rodiča.</p><div class="games" id="klas"></div>
+  </div>
+</section>
+
+<section id="cvic" class="view" hidden>
+  <header class="hero hh"><div class="wrap"><h1>Cvičebnica</h1><p class="stars" id="cvStars"></p></div></header>
+  <div class="wrap">
+    <div id="cvKto"></div>
+    <div id="cvDen"></div>
+    <h2 id="cvH">Čo si precvičíme?</h2><div class="cvpr" id="cvPred" role="group" aria-label="Predmety"></div>
+    <div class="cvzo" id="cvZoz"></div>
+    <details class="more cvro" id="cvRod"></details>
   </div>
 </section>
 
@@ -124,6 +136,9 @@
 <script src="chyt.js"></script>
 <script src="pocty.js"></script>
 <script src="hladaj.js"></script>
+<script src="cvicebnica.js"></script>
+<script src="cviky.js"></script>
+<script src="kresba.js"></script>
 <script src="koleso.js"></script>
 <script src="app.js"></script>
 </body>

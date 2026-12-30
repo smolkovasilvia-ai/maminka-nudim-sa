@@ -1,4 +1,4 @@
-MAMI, NUDÍM SA (verzia 46)
+MAMI, NUDÍM SA (verzia 47)
 
 Appka: https://smolkovasilvia-ai.github.io/maminka-nudim-sa/
 
@@ -25,6 +25,9 @@ tiene.js     Tieňohra: zvieratá TIEZ, veci TIEV, náročnosti TIUR
 chyt.js      Chyť Nudiho: náročnosti CHYT
 pocty.js     Učíme sa počítať: lekcie LEKC, slovné úlohy SLU
 hladaj.js    Kde to je?: preplnené obrázky HLAD, náročnosti HLUR
+cvicebnica.js  Cvičebnica: predmety PRED, denná strana, pečiatky, prehľad pre rodiča; návod na nové cvičenie je hore v súbore
+cviky.js     úlohy do Cvičebnice: slabiky, čítanie, pravopis, hodiny, peniaze, rady, sudoku, detektív, príšerky, pamäť, farby, kvíz
+kresba.js    Cvičebnica: čiary, dokresli polovicu, kreslíme krok za krokom
 koleso.js    Koleso výziev: úlohy VYZVY
 naradie.js   stopky, minútka a body v hrách
 svety.js     čarovné vajíčka, nálepky a svety
@@ -39,5 +42,6 @@ Odznaky vznikajú samy zo zoznamov HRY (hry.js) a KLASIKY (klasiky.js): nová hr
 
 Texty s postavičkou píšte v oboch tvaroch: ‹Nudi¦Nudinka›, ‹Nudiho¦Nudinku›. Appka sama ukáže ten správny (nudi.js, nn).
 Hry sa v zozname zoraďujú podľa veku z popisu v („od 3 rokov“), alebo podľa od (Bubliny).
+Staršie hry, ktoré patria do Cvičebnice, sú v CVHRY (cvicebnica.js). Na stránke Hry sa už neukazujú.
 Hra so skry:1 sa neponúka (‹Nudiho¦Nudinkine› príkazy). Kto má za ňu odznak, tomu ostáva.
 Nahrávky kapely si pamätajú číslo zvuku: v SADY nič nemazať ani nepresúvať, čo sa ukazuje, určujú KARTY.
