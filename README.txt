@@ -1,4 +1,4 @@
-MAMI, NUDÍM SA (verzia 47)
+MAMI, NUDÍM SA (verzia 48)
 
 Appka: https://smolkovasilvia-ai.github.io/maminka-nudim-sa/
 
@@ -43,5 +43,6 @@ Odznaky vznikajú samy zo zoznamov HRY (hry.js) a KLASIKY (klasiky.js): nová hr
 Texty s postavičkou píšte v oboch tvaroch: ‹Nudi¦Nudinka›, ‹Nudiho¦Nudinku›. Appka sama ukáže ten správny (nudi.js, nn).
 Hry sa v zozname zoraďujú podľa veku z popisu v („od 3 rokov“), alebo podľa od (Bubliny).
 Staršie hry, ktoré patria do Cvičebnice, sú v CVHRY (cvicebnica.js). Na stránke Hry sa už neukazujú.
+Novinky na vyskúšanie sú v data.js v zozname V48 (NOVE): štyri do čakárne, štyri do vlaku, štyri na nákup.
 Hra so skry:1 sa neponúka (‹Nudiho¦Nudinkine› príkazy). Kto má za ňu odznak, tomu ostáva.
 Nahrávky kapely si pamätajú číslo zvuku: v SADY nič nemazať ani nepresúvať, čo sa ukazuje, určujú KARTY.

@@ -209,6 +209,111 @@ A("planzajtra","stavanie","Zajtrajšok po mojom",[4],"spanie doma",10,"calm","pa
 const EXTRA9={ludia:"auto",prstove:"kupanie",spev:"rad more obchod",kniha:"restauracia rad",kukuc:"more",mravec:"lekar",ozvena:"navsteva",tanecnar:"lekar",cervene:"vonku",vidim:"vonku",dvepravdy:"spanie",hadaj:"spanie",sifra:"doma",kresliar:"lekar"};
 for(const [id,ps] of Object.entries(EXTRA9)){const x=[...DB,...V9].find(d=>d.id===id);if(x)x.p.push(...ps.split(" "))}
 DB.push(...V9);
+/* Novinky na vyskúšanie: hry bez pomôcok. Prvý krok je vždy veta, ktorou sa dá hneď začať.
+   Overené presuňte medzi ostatné (zmažte ich id z NOVE), slabé vymažte. */
+const V48=[
+A("misia","hladanie","Prísne tajná misia",[2,3,4],"cakaren lekar rad restauracia lietadlo vlak",10,"calm","nič","nic",1,"spolu",
+["Pošepkajte: „Mám pre teba tajnú misiu. Nikto okolo nesmie zistiť, že niečo skúmaš. Berieš ju?“",
+"Prvá misia: „Bez ukazovania zisti, koľko ľudí tu má okuliare. Výsledok mi pošepkaj.“",
+"Druhá misia je na čas: „Skôr než v duchu narátaš do dvadsať, nájdi tri okrúhle veci.“",
+"Tretia misia je tip: „Čo sa stane skôr? Otvoria sa dvere, alebo niekto zakašle?“ Tipnite si obaja a potichu čakajte.",
+"Kto uhádol, vymýšľa ďalšiu misiu pre toho druhého."],
+"Dieťa sa nudí, lebo sa nič nedeje. Misia mu dá dôvod všímať si okolie a tajomstvo ho prirodzene stíši.",
+"Veľkým deťom dajte misiu na pamäť: „Pozri sa okolo seba, zavri oči a odpovedz mi na tri otázky o tejto miestnosti.“",
+"O ľuďoch okolo len šepkajte a neukazujte na nich."),
+A("ovladac","dotyk","Ovládač na rodiča",[1,2],"cakaren lekar rad vlak lietadlo restauracia doma navsteva chore obchod",5,"calm","nič","nic",1,"spolu",
+["Povedzte: „Pozor, mám na tvári gombíky. Skús stlačiť nos!“",
+"Keď dieťa stlačí nos, potichu zatrúbte. Ucho nech urobí „mňau“ a brada otvorí ústa dokorán.",
+"Nechajte ho skúšať dookola. Ten istý gombík robí vždy to isté, aby ho mohlo ovládať.",
+"Potom sa pokazte: nos zrazu mňauká. Tvárte sa prekvapene a nechajte sa opraviť pohladením.",
+"Vymeňte sa. Teraz má gombíky dieťa."],
+"Malé dieťa počas dňa skoro o ničom nerozhoduje. Tu ovláda veľkého človeka a pokazený gombík ho rozosmeje.",
+"Pridajte gombík na vypnutie: keď stlačí čelo, zaspíte a čakáte, kým vás zapne.",""),
+A("zakazane","slova","Zakázané áno a nie",[3,4],"cakaren lekar rad vlak auto lietadlo restauracia navsteva obchod doma vonku more",10,"calm","nič","nic",1,"spolu",
+["Vyzvite dieťa: „Stavím sa, že minútu nevydržíš bez slov áno a nie. Ideme?“",
+"Pýtajte sa rýchlo za sebou: „Voláš sa Fero? Chutí ti zmrzlina? Naozaj? Nepovedal niekto práve áno?“",
+"Nastražte pascu: uprostred hry sa spýtajte celkom obyčajne: „Nie je ti zima?“",
+"Kto zakázané slovo povie, prehral kolo a pýta sa ten druhý.",
+"V ďalšom kole pridajte tretie zakázané slovo. Vyberie ho víťaz."],
+"Mozog musí zastaviť odpoveď, ktorá je už na jazyku. Je to ťažké, rýchle a chytí sa aj dospelý.",
+"Zakážte aj kývanie hlavou, alebo hrajte bez zákazu slov, no odpovedať sa smie len otázkou.",""),
+A("kamen","dotyk","Kamenná tvár",[2,3,4],"cakaren lekar rad vlak lietadlo restauracia navsteva doma chore spanie",5,"calm","nič","nic",1,"spolu",
+["Povedzte: „Odteraz sme sochy. Kto sa prvý usmeje, prehral.“ Pozerajte si do očí.",
+"Po chvíli smie jeden šepkať. Celkom vážne povedzte: „Mám v topánke špagety.“",
+"Dieťa sa snaží nezasmiať. Potom šepká ono a sochou ste vy.",
+"Za každé vydržané kolo je bod. Hrajte do troch."],
+"Čím viac sa smiechu bránime, tým viac chce von. Vážne miesto, kde treba byť ticho, robí hru ešte lepšou.",
+"Hrajte na etapy: najprv len pohľad, potom smiešne obočie, nakoniec jedno zašepkané slovo.",""),
+A("popleteny","slova","Popletený sprievodca",[1,2,3],"vlak auto lietadlo vonku obchod cakaren more",10,"calm","nič","nic",1,"spolu",
+["Pozrite sa okolo a vážne oznámte: „Vážení cestujúci, vľavo vidíte modrú kravu, ktorá šoféruje traktor.“",
+"Počkajte, kým vás dieťa opraví. Čudujte sa: „Naozaj? A čo to teda je?“",
+"Pokračujte vecami, ktoré práve vidíte. Zo stromu spravte brokolicu, z mosta spiacu žirafu.",
+"Raz za čas povedzte pravdu a sledujte, či si to dieťa všimne.",
+"Vymeňte sa: sprievodcom je dieťa a opravujete vy."],
+"Deti milujú, keď sa pomýli dospelý a ony vedia, ako to je. Pritom samy pomenúvajú všetko, čo vidia.",
+"Školákom schovajte chybu do faktov: „Vlak má pod sebou presne tri kolesá.“",""),
+A("vestec","hladanie","Veštec",[3,4],"vlak auto lietadlo cakaren rad restauracia vonku more",15,"calm","nič","nic",1,"spolu",
+["Povedzte: „Poďme predpovedať budúcnosť. Čo uvidíme v najbližších piatich minútach?“",
+"Každý má tri veštby: istú za 1 bod, možnú za 2 body a bláznivú za 5 bodov. Napríklad auto, pes a muž s rebríkom.",
+"Pozerajte sa a čakajte. Splnenú veštbu treba oznámiť hneď, inak neplatí.",
+"Po piatich minútach spočítajte body a vymyslite nové veštby.",
+"Pred ďalším kolom sa dohodnite, ktorá veštba bola príliš ľahká."],
+"Obyčajný pohľad z okna sa zmení na napätie. Dieťa sa pritom učí odhadnúť, čo je pravdepodobné.",
+"Kto chce riskovať, môže celé kolo staviť na jednu veštbu za 10 bodov. Druhý musí súhlasiť, že je dosť ťažká.",""),
+A("film","rozpravka","Film za oknom",[3,4],"vlak auto lietadlo cakaren restauracia vonku",10,"calm","nič","nic",1,"spolu",
+["Tajomným hlasom šepkajte, čo práve vidíte: „V mestečku, kde nikto nespí, čaká jeden muž na autobus…“",
+"Povedzte dieťaťu: „Toto bol napínavý film. Teraz ty, ale ako prírodopisný dokument.“",
+"Dieťa opisuje to isté miesto novým štýlom: „Samec v modrej bunde opatrne vyčkáva pri stĺpiku…“",
+"Druhý kedykoľvek povie „Strih!“ a vyberie iný štýl: rozprávku, šport, správy alebo reklamu.",
+"Na záver spolu vymyslite názov filmu."],
+"Veľké deti rady parodujú to, čo poznajú z obrazovky. Štýl im dá nápad a okolie dodáva stále nový dej.",
+"Hrajte na hádanie: jeden rozpráva, druhý má zistiť, aký štýl si vybral.",
+"O ľuďoch okolo hovorte milo a potichu."),
+A("prstik","dotyk","Vláčik Prstík",[1,2],"vlak auto lietadlo cakaren lekar rad restauracia chore spanie",5,"calm","nič","nic",1,"spolu",
+["Položte prst dieťaťu na ruku: „Vláčik Prstík je pripravený. Povieš mu, kedy má ísť?“",
+"Na povel dieťaťa sa pohnite a potichu robte „š-š-š“. Na slovo „stoj“ okamžite zastavte.",
+"Hláste stanice: „Stanica Lakeť. Nástup ukončený. Ďalšia stanica Koleno!“",
+"Raz za čas urobte zastávku navyše: na bruchu vystupujú mravčeky a trochu to šteklí.",
+"Vláčik potom riadi dieťa a chodí po vás."],
+"Slovo stoj naozaj funguje a dieťa má dotyk pod kontrolou. Preto ho to upokojí aj rozosmeje.",
+"Zavrite dieťaťu oči a nech háda, na ktorej stanici vláčik stojí.",
+"Keď dieťa povie dosť, vláčik ide do depa. V aute túto hru hrá len ten, kto sedí vedľa dieťaťa."),
+A("robot","pohyb","Robot na nákupe",[2,3],"obchod doma vonku navsteva",10,"energy","nič","nic",0,"spolu",
+["Stuhnite a povedzte: „Som nákupný robot. Bez presných povelov sa ani nepohnem.“",
+"Dieťa stojí vedľa vás a riadi: „Dva kroky dopredu. Vpravo. Zastav. Zober chlieb.“",
+"Plňte povely doslova. Na „zober mlieko“ sa spýtajte: „Ktorou rukou? A kam ho mám dať?“",
+"Raz sa zaseknite a opakujte jedno slovo. Opraví vás pohladenie po chrbte.",
+"Povel „robot, pokladňa“ hru ukončí a robot sa poďakuje."],
+"Dieťa v obchode väčšinou počuje „nechytaj“ a „poď“. Teraz velí ono a nákup sa pritom naozaj deje.",
+"Školák smie použiť na každú vec najviac päť povelov. Podarí sa mu to?",
+"Vozík držte stále vy a robot chodí pomaly. V plnej uličke hru prerušte."),
+A("uhorka","rozpravka","Hovoriaca uhorka",[1,2],"obchod doma restauracia",10,"calm","nič","nic",1,"spolu",
+["Vezmite z nákupu uhorku a tenkým hlasom povedzte: „Ahoj! Kam ma to vezieš?“",
+"Nechajte dieťa odpovedať. Uhorka sa čuduje všetkému: „V chladničke? A svieti sa tam v noci?“",
+"Každá ďalšia vec má iný hlas. Zemiak hovorí hlboko a pomaly, jogurt sa stále chichoce.",
+"Veci majú priania: „Prosím, polož ma vedľa banána!“ Dieťa ich vo vozíku ukladá.",
+"Pri pokladni sa všetky veci dieťaťu poďakujú za odvoz."],
+"Pre malé dieťa je uhorka na chvíľu naozaj živá. Dostane kamaráta aj úlohu a menej ho lákajú regály.",
+"Dieťa vyberie, kto prehovorí ďalší, a poradí mu, čoho sa bojí.",
+"Krehké a ťažké veci ukladajte vy."),
+A("reklama","slova","Najlepšia reklama na nudnú vec",[3,4],"obchod doma cakaren vlak restauracia rad navsteva",10,"learn","nič","nic",1,"spolu",
+["Ukážte na najnudnejšiu vec naokolo, napríklad na hubku alebo soľ: „Dokážeš ma presvedčiť, že bez tohto nemôžem žiť?“",
+"Dieťa má pol minúty na reklamu. Nesmie však povedať, ako sa tá vec volá.",
+"Buďte nepríjemný zákazník: „To už mám doma. A prečo je to také drahé?“",
+"Vymeňte sa. Druhý predáva vec, ktorú mu vyberie dieťa.",
+"Vyhlásite víťaza za najdrzejší sľub a najlepší slogan."],
+"Presviedčať dospelého je pre veľké deti zábava. Zároveň zistia, akými trikmi na ne pôsobia skutočné reklamy.",
+"Predávajte vec na celkom iný účel, napríklad hubku ako posteľ pre škrečka.",""),
+A("pravidlo","pocty","Tajné pravidlo",[3,4],"obchod cakaren vlak auto lietadlo restauracia rad lekar navsteva doma",15,"learn","nič","nic",1,"spolu",
+["V duchu si vyberte pravidlo, napríklad „len červené veci“. Povedzte: „Do môjho vozíka smú len niektoré veci. Zisti ktoré!“",
+"Dieťa sa pýta: „Smie doň paradajka?“ Odpovedáte len „smie“ alebo „nesmie“. Vozík si môžete aj predstavovať.",
+"Dve veci mu prezraďte na začiatok: „Jahoda smie, banán nesmie.“",
+"Keď si myslí, že pravidlo pozná, povie ho. Zlý tip stojí jeden bod z piatich.",
+"Potom vymýšľa pravidlo dieťa a hádate vy."],
+"Hra je ako detektívka: každá otázka niečo vylúči. Najlepšie pravidlá vymýšľajú deti a dospelí sa pri nich potrápia.",
+"Pre skúsených sú pravidlá o slovách: len slová s písmenom K alebo len slová s dvomi slabikami.","")
+];
+const NOVE=V48.map(x=>x.id);DB.push(...V48);
 /* kaviareň a reštaurácia sú jedno miesto */
 for(const x of [...DB,...SEASON])x.p=[...new Set(x.p.map(k=>k==="kaviaren"?"restauracia":k))];
 
@@ -310,7 +415,7 @@ pocty:["#ff9f8e",'<rect x="16" y="16" width="32" height="32" rx="7"/><path d="M2
 sviatky:["#ffd23f",'<path d="M32 12l5.5 12.5L51 26l-10 9 3 14-12-7-12 7 3-14-10-9 13.5-1.5z"/>']};
 const THEME_IDS={hladanie:"kukuc cervene vidim hadaj detektiv bingo kavbingo tvary geocaching obaly stopy svetla vajicka taska rad cena kilo okno",pohyb:"konik hlava zvierata kapitan zamrzni draha basket trener kaluze tunel hubka listy snehsocha",kreslenie:"obrusok diktat kresliar vlocky dennik",hudba:"orchester spev",varenie:"kuchar varim medovniky cukor vaha pena",slova:"abeceda mesto futbal pribeh dvepravdy ktosom sifra reporter kritik zvuky tridobre nakup",priroda:"trava koruna poklady naramok musle semienko gastany",stavanie:"most pevnost unikovka stopmotion hrad lodka",dotyk:"mysicka satka odliepanie zrkadlo ponozky telo dychanie ruka blizko",rozpravka:"kniha hrdina ponozka tiene audio plysak doktor",voda:"voda plava umyvanie vodamal zamrznute",pocty:"farba rozpocet bodky navigator kosik",sviatky:"skutky"};
 const THEME_OF={};for(const [t,ids] of Object.entries(THEME_IDS))ids.split(" ").forEach(id=>THEME_OF[id]=t);
-V9.forEach(x=>THEME_OF[x.id]=x.th);THEME_OF.paska="stavanie";THEME_OF.hostitel="varenie";
+[...V9,...V48].forEach(x=>THEME_OF[x.id]=x.th);THEME_OF.paska="stavanie";THEME_OF.hostitel="varenie";
 
 const CRISIS=[
 {k:"babo",n:"Plače bábätko",sub:"0–12 mesiacov",
@@ -354,4 +459,4 @@ why:"Dieťa sa upokojuje podľa vás. Keď sa na chvíľu postaráte o seba, pom
 ];
 
 /* obrázok ku každej hre, ukazuje sa na kolese */
-const EMO={};"kukuc 🙈 orchester 🥁 nakup 🛒 obaly 🐮 zrkadlo 🤪 trava 🦶 koruna 🌳 okno 🚂 konik 🐴 spev 🎤 satka 🧣 mysicka 🐭 kniha 🐱 tunel 🚇 voda 🫗 paska 🛣️ ponozky 🧦 plysak 🧸 poklady 🌰 hlava 💃 cervene 🔴 cukor 🍬 kosik 🧺 zvuky 🐄 odliepanie 🩹 kaluze 🌧️ zvierata 🐻 taska 👜 kapitan 🫡 hadaj 🤔 detektiv 🕵️ farba 🚗 kuchar 🥣 obrusok ✏️ ponozka 🎭 vidim 👀 draha 🏃 zamrzni 🥶 naramok 🌼 tiene 🔦 hrdina 🦸 hostitel 🤵 bingo 🌲 pevnost ⛺ basket 🏀 abeceda 🔤 mesto 🏙️ most 🌉 rozpocet 💰 diktat 🖍️ tvary 🔺 bodky 🟦 futbal ⚽ reporter 👵 cena 🏷️ vaha ⚖️ navigator 🧭 unikovka 🗝️ varim 🍲 kritik 🍽️ dvepravdy 🤥 geocaching 📍 stopmotion 🎬 ktosom ❓ kilo 🧮 dennik 📔 trener 🏋️ pribeh 📖 sifra 🔐 ruka 🤝 blizko 🤗 doktor 🩺 dychanie 🌬️ telo 😴 tridobre 💛 plava 🛟 pena 🧁 umyvanie 🧽 lodka ⛵ rad ⏳ hrad 🏰 musle 🐚 kresliar 🎨 audio 🎧 kavbingo ☕ dotyky 🪶 lietadielko ✈️ bicykel 🚲 brusko 👶 ozvena 🗣️ tanecnar 🎶 prstove 🖐️ dazdik 🚿 clap 💦 uterak 🫣 plavacik 🚤 uspavanka 🌙 masaz 🧴 dobrunoc 💡 svetielko ✨ vozik 🛑 doVozika 🍎 vona 👃 piesok 🏖️ vlnky 🌊 vietor 🍃 predne 📢 motory 🏎️ ludia 🚶 nahanacka 🐾 semafor 🚦 mravec 🐜 zvukolov 👂 balon 🎈 upratovanie 🧹 agent 😎 chrbat 🖌️ ostrov 🏝️ patveci 5️⃣ sibenica 🎈 pantomima 🎭 piskvorky ❌ lodicky 🐳 zmizlo 🔍 ucesy 💇 ponorka 🤿 odhadvoda 🥛 fontana ⛲ radiovana 📻 ladvana 🧊 hotel 🛎️ etikety 🌍 sefkuchar 🧑‍🍳 tetris 🧱 ninja 🥷 sto 💯 choreo 🕺 olympiada 🥇 fotovyzva 📸 sprievodca 🦯 golf ⛳ reliefy 🗿 kuzelnik 🪙 otazka 💬 hlava2 🧠 planzajtra 📅 medovniky 🍪 skutky 🎁 vlocky ❄️ svetla 🎄 zamrznute 💎 snehsocha ⛄ stopy 👣 semienko 🌱 vajicka 🥚 vodamal 💧 hubka 🪣 gastany 🦔 listy 🍂".split(" ").forEach((v,i,a)=>{if(i%2)EMO[a[i-1]]=v});
+const EMO={};"misia 🤫 ovladac 🎛️ zakazane 🙊 kamen 🗿 popleteny 🤡 vestec 🔮 film 🎬 prstik 🚂 robot 🤖 uhorka 🥒 reklama 📣 pravidlo 🧠".split(" ").forEach((v,i,a)=>i%2||(EMO[v]=a[i+1]));"kukuc 🙈 orchester 🥁 nakup 🛒 obaly 🐮 zrkadlo 🤪 trava 🦶 koruna 🌳 okno 🚂 konik 🐴 spev 🎤 satka 🧣 mysicka 🐭 kniha 🐱 tunel 🚇 voda 🫗 paska 🛣️ ponozky 🧦 plysak 🧸 poklady 🌰 hlava 💃 cervene 🔴 cukor 🍬 kosik 🧺 zvuky 🐄 odliepanie 🩹 kaluze 🌧️ zvierata 🐻 taska 👜 kapitan 🫡 hadaj 🤔 detektiv 🕵️ farba 🚗 kuchar 🥣 obrusok ✏️ ponozka 🎭 vidim 👀 draha 🏃 zamrzni 🥶 naramok 🌼 tiene 🔦 hrdina 🦸 hostitel 🤵 bingo 🌲 pevnost ⛺ basket 🏀 abeceda 🔤 mesto 🏙️ most 🌉 rozpocet 💰 diktat 🖍️ tvary 🔺 bodky 🟦 futbal ⚽ reporter 👵 cena 🏷️ vaha ⚖️ navigator 🧭 unikovka 🗝️ varim 🍲 kritik 🍽️ dvepravdy 🤥 geocaching 📍 stopmotion 🎬 ktosom ❓ kilo 🧮 dennik 📔 trener 🏋️ pribeh 📖 sifra 🔐 ruka 🤝 blizko 🤗 doktor 🩺 dychanie 🌬️ telo 😴 tridobre 💛 plava 🛟 pena 🧁 umyvanie 🧽 lodka ⛵ rad ⏳ hrad 🏰 musle 🐚 kresliar 🎨 audio 🎧 kavbingo ☕ dotyky 🪶 lietadielko ✈️ bicykel 🚲 brusko 👶 ozvena 🗣️ tanecnar 🎶 prstove 🖐️ dazdik 🚿 clap 💦 uterak 🫣 plavacik 🚤 uspavanka 🌙 masaz 🧴 dobrunoc 💡 svetielko ✨ vozik 🛑 doVozika 🍎 vona 👃 piesok 🏖️ vlnky 🌊 vietor 🍃 predne 📢 motory 🏎️ ludia 🚶 nahanacka 🐾 semafor 🚦 mravec 🐜 zvukolov 👂 balon 🎈 upratovanie 🧹 agent 😎 chrbat 🖌️ ostrov 🏝️ patveci 5️⃣ sibenica 🎈 pantomima 🎭 piskvorky ❌ lodicky 🐳 zmizlo 🔍 ucesy 💇 ponorka 🤿 odhadvoda 🥛 fontana ⛲ radiovana 📻 ladvana 🧊 hotel 🛎️ etikety 🌍 sefkuchar 🧑‍🍳 tetris 🧱 ninja 🥷 sto 💯 choreo 🕺 olympiada 🥇 fotovyzva 📸 sprievodca 🦯 golf ⛳ reliefy 🗿 kuzelnik 🪙 otazka 💬 hlava2 🧠 planzajtra 📅 medovniky 🍪 skutky 🎁 vlocky ❄️ svetla 🎄 zamrznute 💎 snehsocha ⛄ stopy 👣 semienko 🌱 vajicka 🥚 vodamal 💧 hubka 🪣 gastany 🦔 listy 🍂".split(" ").forEach((v,i,a)=>{if(i%2)EMO[a[i-1]]=v});

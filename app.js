@@ -1,5 +1,5 @@
 /* číslo verzie: rovnaké ako v sw.js a README.txt */
-const VERZIA=47;
+const VERZIA=48;
 /* ---------- Uložené údaje ---------- */
 const LS="mamiNudimSa.v1";
 let store={fav:[],liked:{},last:null,hidden:{},kids:[],diary:[],games:{},stars:0,seen:{},wear:"",sound:true,eggs:null,got:{},pos:{},day:{},color:"",wheel:[],kto:"",vzor:""};
@@ -139,7 +139,7 @@ function score(x){
   if(st.time)s+=bucket(x.t)===st.time?2:bucket(x.t)<st.time?.8:-1.5;
   if(st.mood&&x.m===st.mood)s+=2.2;
   if(st.have.length){const need=x.g.filter(g=>g!=="nic"&&!(g==="dom"&&HOMEP.includes(st.place)));s+=need.every(g=>st.have.includes(g))?(need.length?1.5:2):-3}
-  if(x.sez)s+=.8;
+  if(x.sez)s+=.8;if(NOVE.includes(x.id))s+=2;
   s+=Math.max(-2,Math.min(store.liked[x.id]||0,3))*.4;
   const seen=store.seen[x.id];if(seen){const h=(Date.now()-seen)/36e5;s-=h<24?4:h<96?2:0}
   return s;
@@ -174,7 +174,7 @@ function own(t){const n=mena();return n.length?t.replace(/(^|[^\p{L}])(Ema|Lucka
 /* pozor pri hre + pozor pre zvolené miesto */
 const pozor=x=>{const m=x.p.includes(st.place)&&MIESTO_POZOR[st.place];return [x.w,m&&!(x.w||"").includes(m)?m:""].filter(Boolean).join(" ")};
 const plain=x=>`${x.n}\n\n${steps(x).map((s,i)=>`${i+1}. ${own(s)}`).join("\n")}\n\nPrečo to funguje: ${x.why}${x.v?`\n\nInak: ${x.v}`:""}${pozor(x)?`\n\nPozor: ${pozor(x)}`:""}`;
-const tags=x=>`<div class="tags"><span>${x.t>=60?"hodina a viac":x.t+" min"}</span><span>${x.need==="nič"?"nič netreba":x.need}</span><span>${x.r==="spolu"?"hráte sa spolu":x.a[0]<2?"hrá sa popri vás":"zvládne samo"}</span>${x.od&&(st.ages.includes(0)||!st.ages.length)?`<span>bábätko: ${OD[x.od]}</span>`:""}</div>`;
+const tags=x=>`<div class="tags">${NOVE.includes(x.id)?'<span class="nov">Novinka</span>':""}<span>${x.t>=60?"hodina a viac":x.t+" min"}</span><span>${x.need==="nič"?"nič netreba":x.need}</span><span>${x.r==="spolu"?"hráte sa spolu":x.a[0]<2?"hrá sa popri vás":"zvládne samo"}</span>${x.od&&(st.ages.includes(0)||!st.ages.length)?`<span>bábätko: ${OD[x.od]}</span>`:""}</div>`;
 
 /* ---------- Okno cez celú obrazovku ---------- */
 let overEnd=null,overBack=null,lastFocus=null;
@@ -224,6 +224,17 @@ function shareText(t){t=nn(t);
   const copy=()=>{try{navigator.clipboard.writeText(t).then(()=>toast("Skopírované. Vložte to do správy."),()=>toast("Kopírovanie tu nie je povolené."))}catch(e){toast("Kopírovanie tu nie je povolené.")}};
   if(navigator.share)navigator.share({text:t}).catch(e=>{if(e.name!=="AbortError")copy()});else copy();
 }
+
+/* ---------- Novinky na vyskúšanie ---------- */
+const novHod=id=>{const d=store.diary.find(z=>z.aid===id&&z.r);return d?d.r:0},ZN={3:"👍",2:"😐",1:"👎"};
+function renderNove(){const n=NOVE.filter(novHod).length;$("novBtn").innerHTML=`<span aria-hidden="true">🧪</span><b>Novinky na vyskúšanie<small>${n?`Ohodnotené ${n} z ${NOVE.length}`:`${NOVE.length} hier, na ktoré netreba nič`}</small></b>`}
+function openNove(){
+  overBack=null;const S=[["cakaren","Do čakárne",NOVE.slice(0,4)],["vlak","Do vlaku",NOVE.slice(4,8)],["obchod","Na nákup",NOVE.slice(8)]],n=NOVE.filter(novHod).length;
+  openOver("novv",`<h2>Novinky na vyskúšanie</h2><p>Vyskúšajte hru, dohrajte ju až do konca a ťuknite, ako dieťa bavila. Slabé vyhodíme a dobré ostanú.</p>${S.map(([p,h,L])=>`<h3>${h}</h3>${L.map(id=>{const x=byId[id];return `<button type="button" class="novr" data-n="${id}" data-p="${p}"><span aria-hidden="true">${EMO[id]}</span><b>${x.n}<small>${x.a.map(a=>AGES[a][0]).join(", ")} r.</small></b><em>${ZN[novHod(id)]||""}</em></button>`}).join("")}`).join("")}${n?'<button type="button" class="act on" id="nvS">Poslať hodnotenie</button>':""}`,null,"Novinky na vyskúšanie");
+  $("overB").onclick=e=>{const b=e.target.closest("[data-n]");if(b){$("overB").onclick=null;st.place=b.dataset.p;persist();const L=S.find(q=>q[0]===b.dataset.p)[2],i=L.indexOf(b.dataset.n);openDeck([...L.slice(i),...L.slice(0,i)].map(id=>byId[id]),"");overBack=openNove;return}
+    if(e.target.id==="nvS")shareText("Ako nás bavili novinky:\n"+NOVE.filter(novHod).map(id=>`${ZN[novHod(id)]} ${byId[id].n}`).join("\n"))};
+}
+$("novBtn").addEventListener("click",openNove);
 
 /* ---------- Režim hry krok za krokom ---------- */
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
@@ -407,7 +418,7 @@ $("tabs").innerHTML=TABS.map(t=>`<button type="button" data-t="${t[0]}"><svg vie
 function renderAll(){
   $("homeEgg").innerHTML=eggBtn(0);
   const kb=$("tabs").querySelector("[data-t=kidsv]");kb.dataset.n=store.eggs||"";kb.setAttribute("aria-label","Pre deti"+(store.eggs?`, vajíčka na otvorenie: ${store.eggs}`:""));
-  if(tab==="ideas"){renderHome();mountNudi($("homeNudi"),store.wear)}if(tab==="kidsv")renderKids();if(tab==="hryv")renderHry();if(tab==="cvic")renderCvic();if(tab==="diary")renderDiary();if(tab==="sos")renderSos()}
+  if(tab==="ideas"){renderHome();renderNove();mountNudi($("homeNudi"),store.wear)}if(tab==="kidsv")renderKids();if(tab==="hryv")renderHry();if(tab==="cvic")renderCvic();if(tab==="diary")renderDiary();if(tab==="sos")renderSos()}
 function show(v){
   document.body.dataset.v=v;
   $("lista").textContent=NAZVY[v]||"";tab=v;if(br)brStop();clearTimeout(kidT);
