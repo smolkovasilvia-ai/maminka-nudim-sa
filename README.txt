@@ -1,4 +1,4 @@
-MAMI, NUDÍM SA (verzia 45)
+MAMI, NUDÍM SA (verzia 46)
 
 Appka: https://smolkovasilvia-ai.github.io/maminka-nudim-sa/
 
@@ -20,6 +20,11 @@ rozdiely.js  Nájdi rozdiely: kreslené scény SCENY, náročnosti ROZD
 reakcie.js   dotyky na postavičku: hladkanie, šteklenie, spánok a ich zvuky
 satnik.js    šatník, farby (KOZE), vzory (VZORKY), oblečenie, kostýmy, výber Nudi / Nudinka
 abeceda.js   hra AbECeDA: písmenká a čísla (ABC, CIF), ťahy na obťahovanie (TAH), slová SLOVA
+spajacka.js  Spájačka: obrázky z bodov (SPOJ), náročnosti SPUR
+tiene.js     Tieňohra: zvieratá TIEZ, veci TIEV, náročnosti TIUR
+chyt.js      Chyť Nudiho: náročnosti CHYT
+pocty.js     Učíme sa počítať: lekcie LEKC, slovné úlohy SLU
+hladaj.js    Kde to je?: preplnené obrázky HLAD, náročnosti HLUR
 koleso.js    Koleso výziev: úlohy VYZVY
 naradie.js   stopky, minútka a body v hrách
 svety.js     čarovné vajíčka, nálepky a svety

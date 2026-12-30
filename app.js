@@ -1,5 +1,5 @@
 /* číslo verzie: rovnaké ako v sw.js a README.txt */
-const VERZIA=45;
+const VERZIA=46;
 /* ---------- Uložené údaje ---------- */
 const LS="mamiNudimSa.v1";
 let store={fav:[],liked:{},last:null,hidden:{},kids:[],diary:[],games:{},stars:0,seen:{},wear:"",sound:true,eggs:null,got:{},pos:{},day:{},color:"",wheel:[],kto:"",vzor:""};
@@ -418,7 +418,7 @@ const SKINY=[["","Slniečko","#ffd23f","#ff6f59"],["jahodka","Jahôdka","#ffa8b8
 const skin=()=>{const s=SKINY.find(x=>x[0]===store.skin)||SKINY[0],d=document.documentElement;if(s[0])d.dataset.skin=s[0];else delete d.dataset.skin;document.querySelector("meta[name=theme-color]").content=s[2]};
 skin();
 /* ---------- Záloha ---------- */
-const ZTYP={fav:[],kids:[],diary:[],wheel:[],pouk:[],adults:[],liked:{},hidden:{},games:{},seen:{},got:{},pos:{},day:{},trb:{},klas:{},klasN:{},klasO:{},abc:{},last:{},stars:0,eggs:0,od:0,wear:"",color:"",theme:"",skin:"",sound:true,kto:"",vzor:"",outf:[],kol:0};
+const ZTYP={fav:[],kids:[],diary:[],wheel:[],pouk:[],adults:[],liked:{},hidden:{},games:{},seen:{},got:{},pos:{},day:{},trb:{},klas:{},klasN:{},klasO:{},abc:{},poc:{},chyt:{},last:{},stars:0,eggs:0,od:0,wear:"",color:"",theme:"",skin:"",sound:true,kto:"",vzor:"",outf:[],kol:0};
 const druh=v=>Array.isArray(v)?"pole":v===null?"nic":typeof v;
 async function ulozZalohu(){
   const d=new Date(),meno=`nudi-zaloha-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`,f=new File([JSON.stringify({appka:"mami-nudim-sa",verzia:VERZIA,udaje:store})],meno,{type:"application/json"});
@@ -438,7 +438,7 @@ function citajZalohu(t){
 }
 const nanovo=(d,m)=>{store=d;save();try{sessionStorage.setItem("nudi-sprava",m)}catch(e){}location.reload()};
 /* odznaky za hry naozaj sa počítajú z denníka, preto si pamätáme, odkedy */
-function odznova(){const d={...store,stars:0,eggs:null,got:{},pos:{},day:{},trb:{},games:{},wear:"",color:"",vzor:"",wheel:[],od:Date.now()};for(const k of["pouk","bol","klas","klasN","klasO","outf","kol","pex","pexk","pexv","abc"])delete d[k];nanovo(d,"Začíname odznova. Nech sa darí!")}
+function odznova(){const d={...store,stars:0,eggs:null,got:{},pos:{},day:{},trb:{},games:{},wear:"",color:"",vzor:"",wheel:[],od:Date.now()};for(const k of["pouk","bol","klas","klasN","klasO","outf","kol","pex","pexk","pexv","abc","poc","chyt"])delete d[k];nanovo(d,"Začíname odznova. Nech sa darí!")}
 let zData=null;
 const jump=id=>$(id).scrollIntoView({behavior:"auto",block:"start"});
 const diaryTab=t=>{dTab=t;show("diary")};
