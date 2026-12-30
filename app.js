@@ -1,5 +1,5 @@
 /* číslo verzie: rovnaké ako v sw.js a README.txt */
-const VERZIA=44;
+const VERZIA=45;
 /* ---------- Uložené údaje ---------- */
 const LS="mamiNudimSa.v1";
 let store={fav:[],liked:{},last:null,hidden:{},kids:[],diary:[],games:{},stars:0,seen:{},wear:"",sound:true,eggs:null,got:{},pos:{},day:{},color:"",wheel:[],kto:"",vzor:""};
@@ -281,22 +281,23 @@ const ODZ=[3,10,20],KOVY=["bronz","striebro","zlato"],KOVA=["Bronzový","Striebo
 const NAOZAJ=[{k:"doma",n:"Hry doma",e:"🏠",c:"#ffd9a0",kde:"doma",m:"doma"},{k:"vonku",n:"Hry vonku",e:"🌳",c:"#bfe8a8",kde:"vonku",m:"vonku",p:["vonku","more"]},{k:"cesty",n:"Hry na cestách",e:"🚗",c:"#b5d8ff",kde:"na cestách",m:"auto",p:["auto","vlak","lietadlo","restauracia","kaviaren","cakaren","obchod","lekar","rad"]}];
 const kdeOdz=p=>(NAOZAJ.find(o=>o.p&&o.p.includes(p))||NAOZAJ[0]).k;
 const pocetNaozaj=k=>store.diary.filter(d=>d.ts>(store.od||0)&&kdeOdz(d.place)===k).length;
-/* hry sú vždy od najmladších po najstaršie; vek sa číta z ich popisu („od 3 rokov“) */
-const podlaVeku=L=>{const v=h=>+(h.v.match(/\d+/)||[99])[0];return [...L].sort((a,b)=>v(a)-v(b))};
-const odznaky=()=>[["Hry naozaj",NAOZAJ.map(o=>({...o,r:1,x:pocetNaozaj(o.k)}))],["Hry s ‹Nudim¦Nudinkou›",podlaVeku(HRY).map(h=>({...h,x:store.games[h.k]||0}))],["Overené klasiky",podlaVeku(KLASIKY).map(h=>({...h,x:store.games[h.k]||0}))]];
+/* hry sú vždy od najmladších po najstaršie; vek sa číta z ich popisu („od 3 rokov“) alebo z od; hry so skry sa neponúkajú */
+const vidno=h=>!h.skry;
+const podlaVeku=L=>{const v=h=>h.od||+(h.v.match(/\d+/)||[99])[0];return [...L].sort((a,b)=>v(a)-v(b))};
+const odznaky=()=>[["Hry naozaj",NAOZAJ.map(o=>({...o,r:1,x:pocetNaozaj(o.k)}))],["Hry s ‹Nudim¦Nudinkou›",podlaVeku(HRY).filter(h=>vidno(h)||stupen(store.games[h.k]||0)).map(h=>({...h,x:store.games[h.k]||0}))],["Overené klasiky",podlaVeku(KLASIKY).map(h=>({...h,x:store.games[h.k]||0}))]];
 const stupen=x=>ODZ.filter(m=>x>=m).length;
 const dias=x=>`<span class="dia" aria-hidden="true">${ODZ.map((m,i)=>diam(i,x>=m)).join("")}</span>`;
 const novyOdz=x=>{const i=ODZ.indexOf(x);return i<0?"":`<p class="ndia">${diam(i,1)} ${KOVA[i]} odznak!</p>`};
 function openOdznak(o){
   overBack=null;ac();const s=stupen(o.x),z=ODZ[s]-o.x,kolko=z===1?"ešte raz":`ešte ${z}-krát`;
-  openOver("magic odzv",`<p class="big">${o.n}</p><div class="odz s${s}"><span class="em" style="background:${o.c}" aria-hidden="true">${o.e}</span></div>${dias(o.x)}<p class="big">${s?`Máš ${KOVY[s-1]}!`:"Tento odznak ešte len čaká"}</p><p class="plus">${s===3?"Vyššie sa už nedá. Si majster!":o.r?`Dohraj hru ${o.kde} ${kolko} a získaš ${KOVY[s]}! Rátajú sa hry z Nápadov, ktoré hráte naozaj.`:`Zahraj túto hru ${kolko} a získaš ${KOVY[s]}!`}</p><button type="button" class="cta" id="oH">${o.r?"Vybrať hru":"Hrať"}</button>`,null,"Odznak: "+o.n);
+  openOver("magic odzv",`<p class="big">${o.n}</p><div class="odz s${s}"><span class="em" style="background:${o.c}" aria-hidden="true">${o.e}</span></div>${dias(o.x)}<p class="big">${s?`Máš ${KOVY[s-1]}!`:"Tento odznak ešte len čaká"}</p><p class="plus">${o.skry?"Túto hru sme už odložili, ale odznak ti ostáva.":s===3?"Vyššie sa už nedá. Si majster!":o.r?`Dohraj hru ${o.kde} ${kolko} a získaš ${KOVY[s]}! Rátajú sa hry z Nápadov, ktoré hráte naozaj.`:`Zahraj túto hru ${kolko} a získaš ${KOVY[s]}!`}</p>${o.skry?"":`<button type="button" class="cta" id="oH">${o.r?"Vybrať hru":"Hrať"}</button>`}`,null,"Odznak: "+o.n);
   $("over").style.setProperty("--g",o.c);
-  $("oH").onclick=()=>{if(!o.r)return playGame([...HRY,...KLASIKY].find(h=>h.k===o.k));if(kdeOdz(st.place)!==o.k){st.place=o.m;persist()}closeOver();show("ideas")};
+  if($("oH"))$("oH").onclick=()=>{if(!o.r)return playGame([...HRY,...KLASIKY].find(h=>h.k===o.k));if(kdeOdz(st.place)!==o.k){st.place=o.m;persist()}closeOver();show("ideas")};
 }
 /* stránka Hry: nová kategória = ďalší nadpis a .games v index.html a riadok tu */
 function renderHry(){
   const dlazd=h=>`<button type="button" data-g="${h.k}" style="background:${h.c}"><span class="em" aria-hidden="true">${h.e}</span><b>${h.n}</b><small>${h.v}</small></button>`;
-  $("games").innerHTML=podlaVeku(HRY).map(dlazd).join("");$("klas").innerHTML=podlaVeku(KLASIKY).map(dlazd).join("");
+  $("games").innerHTML=podlaVeku(HRY.filter(vidno)).map(dlazd).join("");$("klas").innerHTML=podlaVeku(KLASIKY).map(dlazd).join("");
   $("hryStars").innerHTML=`${HVIEZDA}<b>${store.stars}</b> ${hv(store.stars)}`;
 }
 function renderKids(){
@@ -417,7 +418,7 @@ const SKINY=[["","Slniečko","#ffd23f","#ff6f59"],["jahodka","Jahôdka","#ffa8b8
 const skin=()=>{const s=SKINY.find(x=>x[0]===store.skin)||SKINY[0],d=document.documentElement;if(s[0])d.dataset.skin=s[0];else delete d.dataset.skin;document.querySelector("meta[name=theme-color]").content=s[2]};
 skin();
 /* ---------- Záloha ---------- */
-const ZTYP={fav:[],kids:[],diary:[],wheel:[],pouk:[],adults:[],liked:{},hidden:{},games:{},seen:{},got:{},pos:{},day:{},trb:{},klas:{},klasN:{},klasO:{},last:{},stars:0,eggs:0,od:0,wear:"",color:"",theme:"",skin:"",sound:true,kto:"",vzor:"",outf:[],kol:0};
+const ZTYP={fav:[],kids:[],diary:[],wheel:[],pouk:[],adults:[],liked:{},hidden:{},games:{},seen:{},got:{},pos:{},day:{},trb:{},klas:{},klasN:{},klasO:{},abc:{},last:{},stars:0,eggs:0,od:0,wear:"",color:"",theme:"",skin:"",sound:true,kto:"",vzor:"",outf:[],kol:0};
 const druh=v=>Array.isArray(v)?"pole":v===null?"nic":typeof v;
 async function ulozZalohu(){
   const d=new Date(),meno=`nudi-zaloha-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`,f=new File([JSON.stringify({appka:"mami-nudim-sa",verzia:VERZIA,udaje:store})],meno,{type:"application/json"});
@@ -437,7 +438,7 @@ function citajZalohu(t){
 }
 const nanovo=(d,m)=>{store=d;save();try{sessionStorage.setItem("nudi-sprava",m)}catch(e){}location.reload()};
 /* odznaky za hry naozaj sa počítajú z denníka, preto si pamätáme, odkedy */
-function odznova(){const d={...store,stars:0,eggs:null,got:{},pos:{},day:{},trb:{},games:{},wear:"",color:"",vzor:"",wheel:[],od:Date.now()};for(const k of["pouk","bol","klas","klasN","klasO","outf","kol","pex","pexk","pexv"])delete d[k];nanovo(d,"Začíname odznova. Nech sa darí!")}
+function odznova(){const d={...store,stars:0,eggs:null,got:{},pos:{},day:{},trb:{},games:{},wear:"",color:"",vzor:"",wheel:[],od:Date.now()};for(const k of["pouk","bol","klas","klasN","klasO","outf","kol","pex","pexk","pexv","abc"])delete d[k];nanovo(d,"Začíname odznova. Nech sa darí!")}
 let zData=null;
 const jump=id=>$(id).scrollIntoView({behavior:"auto",block:"start"});
 const diaryTab=t=>{dTab=t;show("diary")};

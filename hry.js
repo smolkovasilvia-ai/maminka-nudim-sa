@@ -6,11 +6,17 @@ const FARBY=[["červené","#e5383b","#fff"],["modré","#2474d4","#fff"],["zelen�
 const POVELY=[["👃","Dotkni sa nosa!","nos"],["👏","Zatlieskaj trikrát!","tlesk"],["🦘","Skoč do výšky!","skok"],["🌀","Otoč sa dookola!","otoc"],["🦩","Stoj na jednej nohe!","noha"],["👋","Zamávaj!","mavaj"],["🐸","Urob drep!","drep"],["😋","Pohladkaj si brucho!","brucho"],["🦶","Dotkni sa prstov na nohách!","prsty"],["🦆","Zakývaj zadkom!","zadok"],["🤪","Urob smiešnu tvár!","tvar"],["😌","Zavri oči!","oci"],["🙌","Ruky hore!","hore"],["🤗","Objím sám seba!","objatie"],["😛","Vyplaz jazyk!","jazyk"],["🐻","Prejdi sa ako medveď!","medved"],["🦅","Mávaj rukami ako krídlami!","kridla"],["🐱","Natiahni sa ako mačka!","natiahni"],["🐘","Dupni päťkrát ako slon!","dupni"],["🤫","Buď ticho ako myška!","ticho"],["💪","Ukáž svaly!","svaly"],["🚂","Prejdi sa ako vláčik!","vlacik"],["🐍","Zasyč ako had!","syc"],["😂","Zasmej sa nahlas!","smiech"],["💃","Zatancuj!","tanec"],["🤖","Kráčaj ako robot!","robot"],["👂","Chyť sa za uši!","usi"],["🐧","Kráčaj ako tučniak!","tucniak"],["😘","Pošli niekomu pusu!","pusa"],["🦁","Zarev ako lev!","rev"],["🧍","Stoj rovno ako vojak!","vojak"]];
 const tvar=(n,f)=>n===1?f[0]:n<5?f[1]:f[2];
 
-/* bubliny: s, ds = veľkosť, t = trvanie letu, i = ako často pribúdajú, naraz = najviac na obrazovke */
-const BUBL=[{n:"Všetky bubliny",p:"Od 1 roka",max:15,s:120,ds:36,t:8,i:750,naraz:6,w:"Všetky bubliny sú prasknuté!"},
-{n:"Len správnu farbu",p:"Od 3 rokov",max:20,s:88,ds:26,t:6.5,i:560,naraz:8,w:"Farby poznáš výborne!"},
-{n:"Čísla po poradí",p:"Od 6 rokov",max:20,s:80,ds:14,t:6,i:520,naraz:6,w:"Všetky čísla po poradí!"},
-{n:"Výsledky príkladov",p:"Od 9 rokov",max:10,s:80,ds:14,t:7,i:560,naraz:6,w:"Desať príkladov, si počtár!"}];
+/* bubliny: s, ds = veľkosť; U = úrovne: m = koľko praskať, t = trvanie letu, i = ako často pribúdajú, naraz = najviac na obrazovke, k = hojdanie v bodoch, z = zmenšenie,
+   c = po koľkých sa mení farba, f = koľko farieb pláva, r = číselný rad, sk = ďalšie číslo treba uhádnuť, p = druhy príkladov */
+const rada=(od,krok,n=10)=>Array.from({length:n},(_,i)=>od+i*krok);
+const BUBL=[{n:"Všetky bubliny",p:"Od 1 roka",s:120,ds:36,w:"Všetky bubliny sú prasknuté!",U:[
+  {n:"Pokojné bubliny",m:8,t:8.5,i:800,naraz:5},{n:"Bublín je viac",m:10,t:8,i:560,naraz:7},{n:"Bubliny sa hojdajú",m:10,t:7.5,i:560,naraz:7,k:22},{n:"Menšie a rýchlejšie",m:12,t:6.5,i:500,naraz:8,k:22,z:.8},{n:"Bublinová búrka",m:15,t:5.5,i:380,naraz:9,k:34,z:.75}]},
+{n:"Len správnu farbu",p:"Od 3 rokov",s:88,ds:26,w:"Farby poznáš výborne!",U:[
+  {n:"Tri farby",m:8,t:7.5,i:640,naraz:7,c:4,f:3},{n:"Päť farieb",m:10,t:6.8,i:560,naraz:8,c:5,f:5},{n:"Bubliny sa hojdajú",m:10,t:6.5,i:540,naraz:8,c:5,f:5,k:26},{n:"Rýchlejšie bubliny",m:12,t:5.4,i:460,naraz:9,c:4,f:5,k:26},{n:"Farba sa mení stále",m:12,t:5,i:420,naraz:9,c:3,f:5,k:36,z:.9}]},
+{n:"Čísla po poradí",p:"Od 6 rokov",s:80,ds:14,w:"Všetky čísla po poradí!",U:[
+  {n:"Od 1 do 10",m:10,t:6.5,i:540,naraz:6,r:()=>rada(1,1)},{n:"Od 11 do 20",m:10,t:6,i:500,naraz:6,k:18,r:()=>rada(11,1)},{n:"Odzadu od 10",m:10,t:6,i:480,naraz:6,k:26,r:()=>rada(10,-1)},{n:"Po dvoch, uhádni ďalšie",m:10,t:6,i:480,naraz:6,k:26,sk:1,r:()=>rada(2,2)},{n:"Po piatich, uhádni ďalšie",m:10,t:5.2,i:440,naraz:7,k:34,sk:1,r:()=>rada(5,5)}]},
+{n:"Výsledky príkladov",p:"Od 9 rokov",s:80,ds:14,w:"Dvadsať príkladov, si počtár!",U:[
+  {n:"Plus a mínus do 50",m:4,t:8,i:560,naraz:5,p:["+","-"],d:50},{n:"Plus a mínus do 100",m:4,t:7.5,i:540,naraz:6,k:18,p:["+","-"],d:100},{n:"Násobilka",m:4,t:7,i:520,naraz:6,k:24,p:["x"]},{n:"Delenie",m:4,t:6.5,i:500,naraz:6,k:30,p:[":"]},{n:"Dva kroky naraz",m:4,t:7,i:480,naraz:7,k:34,p:["x+"]}]}];
 const BFARBY=[["červené",2,"82% 58%/.92)"],["modré",212,"85% 56%/.92)"],["zelené",130,"50% 45%/.92)"],["žlté",48,"100% 58%/.95)"],["fialové",272,"60% 60%/.92)"]];
 /* pexeso: p = počet dvojíc, c = hranice pokusov, h = hviezdy (do prvej hranice, do druhej, viac) */
 /* druhy obrázkov do pexesa, v každom 24; mix berie zo všetkých */
@@ -29,55 +35,79 @@ const PEX=[{k:"l",n:"Ľahké",p:4,c:[7,10],h:[3,2,1]},{k:"s",n:"Stredné",p:6,c:
 const pexStupen=(L,m)=>m<=L.c[0]?0:m<=L.c[1]?1:2;
 const pokusov=n=>n+(n===1?" pokus":n<5?" pokusy":" pokusov");
 const HRY=[
-{k:"bubliny",n:"Bubliny",v:"od 1 roka",c:"#a9d8ff",e:"🫧",run(el,win){
-  let t=0,kon=()=>{};
+{k:"bubliny",n:"Bubliny",v:"pre všetky vekové kategórie",od:1,c:"#a9d8ff",e:"🫧",run(el,win){
+  let t=0,ts=0,T=[];const po=(f,ms)=>T.push(setTimeout(f,ms)),stoj=()=>{clearInterval(t);clearInterval(ts);T.splice(0).forEach(clearTimeout)};
   const hraj=L=>{
-    const U=BUBL[L];let n=0,zle=0,ciel=null,vys=0,X=null;const von=()=>[...el.querySelectorAll(".bub:not(.popd):not(.spec)")];
-    el.classList.add("sea");el.innerHTML=`<div class="bhead"><p class="big" id="gq" aria-live="polite"></p><p class="bcnt"><b id="gc"></b><span id="gz"></span></p></div>`;
-    const priklad=()=>{const k=rnd(3);if(k===0){const a=2+rnd(8),b=2+rnd(8);vys=a*b;return `${a} × ${b}`}const a=11+rnd(60),b=3+rnd(27);if(k===1){vys=a+b;return `${a} + ${b}`}vys=a;return `${a+b} − ${b}`};
-    /* nová úloha: farba sa mení po piatich, príklad po každom */
-    const uloha=()=>{
-      if(L===0)$("gq").textContent="Praskni bubliny!";
-      if(L===1&&n%5===0){let c;do c=BFARBY[rnd(BFARBY.length)];while(c===ciel);ciel=c;$("gq").innerHTML=`Praskaj ${c[0]}! <i class="bsw" style="background:hsl(${c[1]} ${c[2]}"></i>`}
-      if(L===2)$("gq").textContent=`Praskni číslo ${n+1}!`;
-      if(L===3){$("gq").textContent=priklad()+" = ?";von().forEach(b=>b.remove());X=null}
-      $("gc").textContent=`${n} z ${U.max}`};
-    const dobra=b=>L===0||(L===1?b.dataset.v===ciel[0]:L===2?+b.dataset.v===n+1:+b.dataset.v===vys);
-    const add=()=>{
-      const V=von();if(V.length>=U.naraz)return;
-      const b=document.createElement("button"),s=U.s+rnd(U.ds);b.type="button";b.className="bub"+(L?" plna":"");let v="Bublina",f=rnd(360)+" 90% 82%/.55)";
-      if(L===1){const c=!V.some(dobra)||Math.random()<.4?ciel:BFARBY[rnd(BFARBY.length)];v=c[0];f=c[1]+" "+c[2]}
-      if(L===2){const m=V.map(x=>+x.dataset.v),w=[1,2,3,4,5].map(i=>n+i).filter(x=>x<=U.max&&!m.includes(x));if(!w.length)return;v=w[0]===n+1?w[0]:w[rnd(w.length)]}
-      if(L===3){const m=V.map(x=>+x.dataset.v);if(!m.includes(vys)&&(V.length>1||Math.random()<.5))v=vys;else{do v=Math.max(1,vys+[-10,-3,-2,-1,1,2,3,10][rnd(8)]);while(v===vys);if(m.includes(v))return}}
-      if(L>1)b.textContent=v;b.dataset.v=v;b.setAttribute("aria-label",v);
-      /* vodorovne čo najďalej od poslednej, aby sa neprekrývali */
-      let x;do x=2+Math.random()*(96-s/el.clientWidth*100);while(X!==null&&Math.abs(x-X)<22);X=x;
-      b.style.cssText=`width:${s}px;height:${s}px;left:${x}%;--f:hsl(${f};animation-duration:${U.t+Math.random()*3}s`;
-      b.onanimationend=e=>{if(e.animationName==="rise")b.remove()};
-      const pop=b.pop=()=>{if(b.dataset.x||n>=U.max)return;
-        b.dataset.x=1;
-        /* nesprávna bublina praskne tiež, ale dá červený bodík */
-        if(!dobra(b)){zle++;sfx.no();b.classList.add("popd","zla");setTimeout(()=>b.remove(),180);$("gz").innerHTML="<i></i>".repeat(Math.min(zle,10));$("gz").setAttribute("role","img");$("gz").setAttribute("aria-label","Červené bodíky: "+zle);return}
-        sfx.pop();b.classList.add("popd");setTimeout(()=>b.remove(),180);n++;
-        if(n===U.max){$("gc").textContent=`${n} z ${U.max}`;clearInterval(t);return win(U.w,L+1+(L&&!zle?1:0),L?zle?`Červené bodíky: ${zle}. Bez nich je hviezda navyše.`:"Ani jeden červený bodík! Hviezda navyše.":"")}uloha();if(L===3){add();add()}};
-      b.onpointerdown=pop;b.onclick=pop;el.append(b);
+    const B=BUBL[L];let ur=0,zle=0;overBack=()=>playGame(HRY.find(h=>h.k==="bubliny"));
+    const hviezdy=n=>Math.min(L+1,n)+(n===B.U.length?1+(L&&!zle?1:0):0);
+    const koniec=n=>win(n===B.U.length?B.w:`Zvládnuté úrovne: ${n} z ${B.U.length}!`,hviezdy(n),n<B.U.length?"Keď prejdeš všetky úrovne, hviezd bude viac.":L?zle?`Červené bodíky: ${zle}. Bez nich je hviezda navyše.`:"Ani jeden červený bodík! Hviezda navyše.":"");
+    const uroven=()=>{
+      stoj();const U=B.U[ur],R=U.r?U.r():null,FF=shuffle(BFARBY).slice(0,U.f||5);let n=0,ciel=null,vys=0,X=null,pauza=false;const von=()=>[...el.querySelectorAll(".bub:not(.popd):not(.spec)")];
+      el.classList.add("sea");el.classList.remove("pauza");el.style.setProperty("--hl",ur);el.style.removeProperty("--cf");
+      el.innerHTML=`<div class="bhead"><p class="bur">Úroveň ${ur+1} z ${B.U.length}: ${U.n}</p><p class="big" id="gq" aria-live="polite"></p><p class="bcnt"><b id="gc"></b><span id="gz"></span></p></div>`;
+      const bodky=()=>{$("gz").innerHTML="<i></i>".repeat(Math.min(zle,10));$("gz").setAttribute("role","img");$("gz").setAttribute("aria-label","Červené bodíky: "+zle)};if(zle)bodky();
+      const priklad=()=>{const k=U.p[rnd(U.p.length)],a=2+rnd(8),b=2+rnd(8);
+        if(k==="x"){vys=a*b;return `${a} × ${b}`}if(k===":"){vys=a;return `${a*b} : ${b}`}
+        if(k==="x+"){const c=2+rnd(9);if(rnd(2)&&a*b-c>1){vys=a*b-c;return `${a} × ${b} − ${c}`}vys=a*b+c;return `${a} × ${b} + ${c}`}
+        const c=11+rnd(U.d-30),d=3+rnd(Math.min(27,U.d-c-3));if(k==="+"){vys=c+d;return `${c} + ${d}`}vys=c;return `${c+d} − ${d}`};
+      /* nová farba: bubliny na chvíľu zastanú, farba vyskočí cez celú obrazovku a potom ostane hore aj po okrajoch */
+      const nova=prva=>{const f=`hsl(${ciel[1]} ${ciel[2].replace(/\/.*\)/,")")}`,tm=["žlté","zelené"].includes(ciel[0])?"#2b2140":"#fff";pauza=true;el.classList.add("pauza","farba");el.style.setProperty("--cf",f);el.style.setProperty("--ct",tm);
+        const d=document.createElement("div");d.className="bnova";d.innerHTML=`<div><small>${prva?"Praskaj":"Pozor, zmena! Teraz"}</small>${ciel[0]}!</div>`;el.append(d);
+        [523,784,1047].forEach((x,i)=>tone(x,i*.1,.25,"triangle",.17));po(()=>{d.remove();el.classList.remove("pauza");pauza=false},prva?1300:1700)};
+      const uloha=()=>{
+        if(L===0)$("gq").textContent="Praskni bubliny!";
+        if(L===1&&n%U.c===0){let c;do c=FF[rnd(FF.length)];while(c===ciel);ciel=c;$("gq").textContent=`Praskaj ${c[0]}!`;nova(!n)}
+        if(L===2)$("gq").textContent=U.sk&&n>1?`${R[n-2]}, ${R[n-1]}, ?`:`Praskni číslo ${R[n]}!`;
+        if(L===3){$("gq").textContent=priklad()+" = ?";von().forEach(b=>b.remove());X=null}
+        $("gc").textContent=`${n} z ${U.m}`};
+      const dobra=b=>L===0||(L===1?b.dataset.v===ciel[0]:L===2?+b.dataset.v===R[n]:+b.dataset.v===vys);
+      /* bublina praskne tam, kde práve je */
+      const praskni=b=>{const c=getComputedStyle(b);b.style.transform=c.transform;b.style.translate=c.translate;b.classList.add("popd");setTimeout(()=>b.remove(),180)};
+      const umiestni=(b,s,f,t)=>{const W=el.clientWidth||360,k=Math.min(U.k||0,(W-s)/4),od=k+6,sir=Math.max(1,W-s-2*od);let x,i=0;
+        /* vodorovne čo najďalej od poslednej, aby sa neprekrývali */
+        do x=od+Math.random()*sir;while(X!==null&&Math.abs(x-X)<W*.22&&++i<20);X=x;
+        b.style.cssText=`width:${s}px;height:${s}px;left:${x}px;--f:${f};--k:${rnd(2)?k:-k}px;animation-duration:${t}s,${1+Math.random()*.7}s`;b.onanimationend=e=>{if(e.animationName==="rise")b.remove()}};
+      const add=()=>{
+        const V=von();if(pauza||n>=U.m||V.length>=U.naraz)return;
+        const b=document.createElement("button"),s=Math.round((B.s+rnd(B.ds))*(U.z||1));b.type="button";b.className="bub"+(L?" plna":"")+(U.k?" hojd":"");let v="Bublina",f=rnd(360)+" 90% 82%/.55)";
+        if(L===1){const c=!V.some(dobra)||Math.random()<.4?ciel:FF[rnd(FF.length)];v=c[0];f=c[1]+" "+c[2]}
+        if(L===2){const m=V.map(x=>+x.dataset.v),d=R[n];let w=R.slice(n,n+5);if(U.sk)w=[d,d-1,d+1,d+2,R[n+1]||d+3];w=w.filter(x=>x>0&&!m.includes(x));if(!w.length)return;v=!m.includes(d)&&(V.length>1||Math.random()<.5)?d:w[rnd(w.length)]}
+        if(L===3){const m=V.map(x=>+x.dataset.v);if(!m.includes(vys)&&(V.length>1||Math.random()<.5))v=vys;else{do v=Math.max(1,vys+[-10,-3,-2,-1,1,2,3,10][rnd(8)]);while(v===vys);if(m.includes(v))return}}
+        if(L>1)b.textContent=v;b.dataset.v=v;b.setAttribute("aria-label",v);umiestni(b,s,`hsl(${f}`,U.t+Math.random()*2);
+        const pop=b.pop=()=>{if(pauza||b.dataset.x||n>=U.m)return;
+          b.dataset.x=1;
+          /* nesprávna bublina praskne tiež, ale dá červený bodík */
+          if(!dobra(b)){zle++;sfx.no();b.classList.add("zla");praskni(b);bodky();return}
+          sfx.pop();praskni(b);n++;
+          if(n===U.m){$("gc").textContent=`${n} z ${U.m}`;clearInterval(t);clearInterval(ts);return po(hotova,350)}
+          uloha();if(L===3){add();add()}};
+        b.onpointerdown=pop;b.onclick=pop;el.append(b);
+      };
+      /* občas pripláva niečo zvláštne: dúhová bublina praskne všetky správne naraz, z rybacej vypláva zvieratko; nikdy sa za ne nič neberie */
+      let sp=0;const zvlastna=()=>{
+        if(pauza||n>=U.m||el.querySelector(".spec"))return;const duha=L<2&&sp++%2===0,b=document.createElement("button"),s=L?96:130;b.type="button";b.className="bub spec "+(duha?"duha":"ryba");
+        const z=["🐠","🐙","🐢","🦀","🐬"][rnd(5)];b.textContent=duha?"":z;b.setAttribute("aria-label",duha?"Dúhová bublina":"Bublina s prekvapením");umiestni(b,s,"#ffffff55",U.t+1);
+        const pop=()=>{if(pauza||b.dataset.x)return;b.dataset.x=1;const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;spark(x,y,18);praskni(b);
+          if(duha){sfx.magic();von().forEach((q,i)=>po(()=>{if(pauza||!q.isConnected||q.dataset.x||n>=U.m)return;if(dobra(q))q.pop();else{q.dataset.x=1;praskni(q)}},i*90))}
+          else{sfx.jej();if(!calmMotion()){const f=document.createElement("span");f.className="prelet";f.textContent=z;f.style.cssText=`left:${x}px;top:${y}px;font-size:70px`;document.body.append(f);f.animate([{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) translate(-70px,-50px) rotate(-12deg)"},{transform:"translate(-50%,-50%) translate(110vw,-120px)"}],{duration:1500,easing:"ease-in"}).onfinish=()=>f.remove();setTimeout(()=>f.remove(),1700)}}};
+        b.onpointerdown=pop;b.onclick=pop;el.append(b)};
+      ts=setInterval(zvlastna,6500);uloha();t=setInterval(add,U.i);add();add();
     };
-    /* občas pripláva niečo zvláštne: dúhová bublina praskne všetky správne naraz, z rybacej vypláva zvieratko; nikdy sa za ne nič neberie */
-    let sp=0;const zvlastna=()=>{
-      if(n>=U.max||el.querySelector(".spec"))return;const duha=L<2&&sp++%2===0,b=document.createElement("button"),s=L?96:130;b.type="button";b.className="bub spec "+(duha?"duha":"ryba");
-      const z=["🐠","🐙","🐢","🦀","🐬"][rnd(5)];b.textContent=duha?"":z;b.setAttribute("aria-label",duha?"Dúhová bublina":"Bublina s prekvapením");
-      b.style.cssText=`width:${s}px;height:${s}px;left:${8+rnd(55)}%;--f:#ffffff55;animation-duration:${U.t+1}s`;b.onanimationend=e=>{if(e.animationName==="rise")b.remove()};
-      const pop=()=>{if(b.dataset.x)return;b.dataset.x=1;const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;spark(x,y,18);b.classList.add("popd");setTimeout(()=>b.remove(),180);
-        if(duha){sfx.magic();von().forEach((q,i)=>setTimeout(()=>{if(!q.isConnected||q.dataset.x||n>=U.max)return;if(dobra(q))q.pop();else{q.dataset.x=1;q.classList.add("popd");setTimeout(()=>q.remove(),180)}},i*90))}
-        else{sfx.jej();if(!calmMotion()){const f=document.createElement("span");f.className="prelet";f.textContent=z;f.style.cssText=`left:${x}px;top:${y}px;font-size:70px`;document.body.append(f);f.animate([{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%) translate(-70px,-50px) rotate(-12deg)"},{transform:"translate(-50%,-50%) translate(110vw,-120px)"}],{duration:1500,easing:"ease-in"}).onfinish=()=>f.remove();setTimeout(()=>f.remove(),1700)}}};
-      b.onpointerdown=pop;b.onclick=pop;el.append(b)};
-    const ts=setInterval(zvlastna,6500);kon=()=>clearInterval(ts);
-    uloha();t=setInterval(add,U.i);add();add();
+    /* medzi úrovňami: pokračovať, alebo si hviezdy zobrať hneď */
+    const hotova=()=>{
+      stoj();ur++;if(ur===B.U.length)return koniec(ur);
+      el.classList.remove("farba","pauza");const h=hviezdy(ur);
+      el.innerHTML=`<div class="gn" id="gn"></div><p class="big">Úroveň ${ur} hotová!</p><div class="bkro" role="img" aria-label="${ur} z ${B.U.length}">${B.U.map((_,i)=>`<i class="${i<ur?"on":""}">${i<ur?"★":i+1}</i>`).join("")}</div><p class="bdal"><small>Ďalej ťa čaká</small>${B.U[ur].n}</p><button type="button" class="cta" id="bd">Ďalšia úroveň</button><button type="button" class="act" id="bk">Skončiť a zobrať ${h} ⭐</button>`;
+      mountNudi($("gn"),store.wear);mood($("gn"),"dance",2500);sfx.win();
+      /* chvíľu počká, aby rýchle ťukanie po bublinách nestlačilo tlačidlo */
+      el.querySelectorAll("button").forEach(b=>{b.disabled=true;po(()=>b.disabled=false,700)});
+      $("bd").onclick=uroven;$("bk").onclick=()=>koniec(ur)};
+    uroven();
   };
   const deti=store.kids.map(k=>[menoD(k),k.age<3?0:k.age<6?1:k.age<9?2:3]);
-  el.innerHTML=`<p class="big">Čo budeme praskať?</p><div class="plev">${BUBL.map((U,i)=>{const d=deti.filter(x=>x[1]===i).map(x=>esc(x[0])).join(", ");return `<button type="button" data-l="${i}" ><b>${U.n}</b><span>${U.p}, ${i?`najviac ${i+2}`:1} ⭐</span>${d?`<small class="kto">${d}</small>`:""}</button>`}).join("")}</div>`;
+  el.innerHTML=`<p class="big">Čo budeme praskať?</p><div class="plev">${BUBL.map((U,i)=>{const d=deti.filter(x=>x[1]===i).map(x=>esc(x[0])).join(", ");return `<button type="button" data-l="${i}" ><b>${U.n}</b><span>${U.p}, 5 úrovní, najviac ${i?i+3:2} ⭐</span>${d?`<small class="kto">${d}</small>`:""}</button>`}).join("")}</div>`;
   el.querySelector(".plev").onclick=e=>{const b=e.target.closest("[data-l]");if(b){ac();hraj(+b.dataset.l)}};
-  return()=>{clearInterval(t);kon();el.classList.remove("sea")};
+  return()=>{stoj();el.classList.remove("sea","farba","pauza")};
 }},
 {k:"zamrzni",n:"Tancuj a zamrzni",v:"od 2 rokov",c:"#c7b8f5",e:"🎵",run(el,win){
   let r=0,mus=0,T=0,step=0,P=null,L=[],K=0;
@@ -98,7 +128,8 @@ const HRY=[
   $("gs").onclick=()=>{ac();$("gs").remove();dance()};
   return()=>{clearInterval(mus);clearTimeout(T);el.classList.remove("ice")};
 }},
-{k:"kaze",n:"‹Nudiho¦Nudinkine› príkazy",v:"od 2 rokov",c:"#ffd23f",e:"📣",run(el,win){
+/* skry: hra sa neponúka; kto má za ňu odznak, tomu ostáva */
+{k:"kaze",skry:1,n:"‹Nudiho¦Nudinkine› príkazy",v:"od 2 rokov",c:"#ffd23f",e:"📣",run(el,win){
   const cmds=shuffle(POVELY).slice(0,10);let i=0,T=0,stopC=()=>{};
   const go=()=>{
     const [pic,c,k]=cmds[i];stopC();
@@ -150,7 +181,7 @@ const HRY=[
       const b=e.target.closest("button");if(!b||b.classList.contains("up")||open.length===2)return;
       const z=cs[b.dataset.i];b.classList.add("up");b.textContent=zv?"🔊":z[0];b.setAttribute("aria-label",zv?"Zvuk":z[1]);if(zv)zahrajZvuk((n,t)=>zahraj(n,t,z[2]));else sfx.tap();open.push([b,z]);
       if(open.length<2)return;moves++;const[a,c]=open;
-      if(a[1]===c[1]){ok++;for(const q of[a,c]){q[0].textContent=q[1][0];q[0].setAttribute("aria-label",q[1][1]);q[0].classList.add("ok")}open=[];if(!zv)sfx.pop();[659,880].forEach((f,i)=>tone(f,.1+i*.12,.25,"triangle",.14));
+      if(a[1]===c[1]){ok++;for(const q of[a,c]){q[0].innerHTML=q[1][0];q[0].setAttribute("aria-label",q[1][1]);q[0].classList.add("ok")}open=[];if(!zv)sfx.pop();[659,880].forEach((f,i)=>tone(f,.1+i*.12,.25,"triangle",.14));
         if(ok===p)T=setTimeout(()=>{const R=rek(),old=R[rk],t=pexStupen(L,moves);if(!old||moves<old){R[rk]=moves;store.pex=R}
           win(`${["Výborná pamäť!","Pekne!","Všetko nájdené!"][t]} ${L.n} pexeso na ${pokusov(moves)}.`,L.h[t],old&&moves<old?`Nový rekord! Predtým ${pokusov(old)}.`:t?`Na ${L.h[0]} hviezd${L.h[0]<5?"y":""} treba najviac ${pokusov(L.c[0])}.`:"")},1500)}
       else T=setTimeout(()=>{open.forEach(([b])=>{b.classList.remove("up");b.textContent="";b.setAttribute("aria-label","Kartička "+(+b.dataset.i+1))});open=[]},zv?1600:1000);

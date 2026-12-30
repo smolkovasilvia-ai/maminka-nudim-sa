@@ -1,4 +1,4 @@
-MAMI, NUDÍM SA (verzia 44)
+MAMI, NUDÍM SA (verzia 45)
 
 Appka: https://smolkovasilvia-ai.github.io/maminka-nudim-sa/
 
@@ -9,7 +9,7 @@ nudi.js      postavička Nudi, oblečenie, zvuky, konfety
 hybe.js      cvičiaci Nudi (POHYBY), jeho reakcie, oslavy, party vo svetoch, kúsky vajíčka
 hry.js       detské minihry
 nakrm.js     hra Nakŕm Nudiho (objednávky)
-kapela.js    Nudiho kapela: zvuky, nahrávanie, MP3
+kapela.js    Nudiho kapela: zvuky, čarovný podmaz, nahrávanie, MP3
 lame.min.js  prevod do MP3 (lamejs 1.2.1, licencia LGPL, lame-LICENSE.txt; súbor nemeniť)
 klasiky.js   overené klasiky, hry hrané v mobile
 mesto.js     hra Meno, mesto, zviera, vec (slová a nápovedy ku každému písmenu)
@@ -19,6 +19,7 @@ hlavolamy.js Zapamätaj si poradie (vláčik) a Nájdi votrelca (skupiny VOTR, k
 rozdiely.js  Nájdi rozdiely: kreslené scény SCENY, náročnosti ROZD
 reakcie.js   dotyky na postavičku: hladkanie, šteklenie, spánok a ich zvuky
 satnik.js    šatník, farby (KOZE), vzory (VZORKY), oblečenie, kostýmy, výber Nudi / Nudinka
+abeceda.js   hra AbECeDA: písmenká a čísla (ABC, CIF), ťahy na obťahovanie (TAH), slová SLOVA
 koleso.js    Koleso výziev: úlohy VYZVY
 naradie.js   stopky, minútka a body v hrách
 svety.js     čarovné vajíčka, nálepky a svety
@@ -32,4 +33,6 @@ Súbory HRY_*.json, QA_* a CONTENT_AUDIT* patria k augustovej verzii a appka ich
 Odznaky vznikajú samy zo zoznamov HRY (hry.js) a KLASIKY (klasiky.js): nová hra má hneď aj svoj odznak.
 
 Texty s postavičkou píšte v oboch tvaroch: ‹Nudi¦Nudinka›, ‹Nudiho¦Nudinku›. Appka sama ukáže ten správny (nudi.js, nn).
-Hry sa v zozname zoraďujú podľa veku z popisu v („od 3 rokov“).
+Hry sa v zozname zoraďujú podľa veku z popisu v („od 3 rokov“), alebo podľa od (Bubliny).
+Hra so skry:1 sa neponúka (‹Nudiho¦Nudinkine› príkazy). Kto má za ňu odznak, tomu ostáva.
+Nahrávky kapely si pamätajú číslo zvuku: v SADY nič nemazať ani nepresúvať, čo sa ukazuje, určujú KARTY.
